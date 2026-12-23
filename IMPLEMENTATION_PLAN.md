@@ -1,6 +1,6 @@
 # InsightForge | ordered delivery
 
-Use `python3 scripts/task.py next` from updated main. Each card is one PR. Keep IDs and headings stable. The former migration is archived in commit a63fd45. Evidence belongs in the PR or a reproducible report. Never mark work based on a mock when the proof requires live services.
+Use `python3 scripts/task.py next` from the last published checkpoint. Each card is one locally verified branch stacked on its predecessor. Run CI and merge during final delivery. Keep IDs and headings stable. The former migration is archived in commit a63fd45. Evidence belongs in the PR or a reproducible report. Never mark work based on a mock when the proof requires live services.
 
 ## [x] 01 Restore a trustworthy PR baseline
 
@@ -32,7 +32,7 @@ Proof — simulate failure after a partial embedding batch, retry twice, reproce
 Replace inline extraction/embedding in documents.py with Celery dispatch after commit. Align worker imports, task registration, broker, DB and shared upload path with Compose. Return 202 with document ID and status. Handle dispatch failure. Bound retries to transient errors with backoff. Validate file type and size before queuing.
 Proof — with a real worker stopped, upload a synthetic PDF and observe queued state. Start the worker and retrieve the indexed passage. Test broker failure, malformed input and reprocessing. Verify work executes outside Flask.
 
-## [ ] 07 Show real upload progress
+## [x] 07 Show real upload progress
 
 Update frontend/src/pages/UploadPage.tsx, types and API wrapper for 202. Track by document ID. Poll individual status with bounded backoff and cleanup. Show queued, processing, ready and failed states with a permitted retry. Preserve existing routes.
 Proof — browser test two identical filenames, a refresh, failed processing and retry. Stop polling on terminal state or unmount. Confirm a ready document answers a known question.

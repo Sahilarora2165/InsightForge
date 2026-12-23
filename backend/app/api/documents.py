@@ -4,7 +4,7 @@ Documents API Routes
 
 import os
 
-from flask import Blueprint, Response, current_app, jsonify, request, send_file
+from flask import Blueprint, Response, abort, current_app, jsonify, request, send_file
 from sqlalchemy import func, select
 from werkzeug.utils import secure_filename
 
@@ -23,10 +23,24 @@ from app.services.upload_validation import validate_upload
 
 documents_bp = Blueprint("documents", __name__)
 ingest_service = IngestService()
+REPROCESS_ROLES = (UserRole.ADMIN, UserRole.EDITOR)
+
+
+def _document_payload(
+    document: Document, actor: User, writable: bool
+) -> dict[str, object]:
+    return {
+        **document.to_dict(),
+        "can_reprocess": writable and actor.role in REPROCESS_ROLES,
+    }
 
 
 def _job_response(
-    document: Document | None, dispatch_failed: bool, *, duplicate: bool = False
+    document: Document | None,
+    dispatch_failed: bool,
+    *,
+    actor: User,
+    duplicate: bool = False,
 ) -> tuple[Response, int]:
     if document is None:
         return jsonify({"error": "Not Found", "message": "Document not found"}), 404
@@ -43,6 +57,7 @@ def _job_response(
             "filename": document.original_filename,
             "status": document.status.value,
             "collection_id": document.collection_id,
+            "document": _document_payload(document, actor, writable=True),
             "message": document.error_message
             or (
                 "Document already indexed"
@@ -99,7 +114,9 @@ def upload_document(actor: User) -> tuple[Response, int]:
         document, duplicate = ingest_service.save_uploaded_file(
             file=file, filename=filename, user_id=actor.id, collection_id=collection_id
         )
-        return _job_response(*queue_document(document.id), duplicate=duplicate)
+        return _job_response(
+            *queue_document(document.id), actor=actor, duplicate=duplicate
+        )
 
     except Exception:
         db.session.rollback()
@@ -117,15 +134,15 @@ def list_documents(actor: User) -> tuple[Response, int]:
     collection_id = request.args.get("collection_id") or None
     if collection_id:
         require_collection(collection_id, actor.id)
-    return document_list_response(actor.id, collection_id)
+    return document_list_response(actor, collection_id)
 
 
 def document_list_response(
-    user_id: str, collection_id: str | None
+    actor: User, collection_id: str | None
 ) -> tuple[Response, int]:
     page = max(1, request.args.get("page", 1, type=int))
     per_page = max(1, min(request.args.get("per_page", 20, type=int), 100))
-    query = select(Document).where(document_scope(user_id))
+    query = select(Document).where(document_scope(actor.id))
     if collection_id:
         query = query.where(Document.collection_id == collection_id)
 
@@ -134,15 +151,18 @@ def document_list_response(
         query = query.where(Document.status == DocumentStatus(status))
 
     total = db.session.scalar(select(func.count()).select_from(query.subquery())) or 0
-    documents = db.session.scalars(
-        query.order_by(Document.created_at.desc(), Document.id)
+    documents = db.session.execute(
+        query.add_columns(document_scope(actor.id, WRITE))
+        .order_by(Document.created_at.desc(), Document.id)
         .offset((page - 1) * per_page)
         .limit(per_page)
     ).all()
 
     return jsonify(
         {
-            "documents": [doc.to_dict() for doc in documents],
+            "documents": [
+                _document_payload(doc, actor, writable) for doc, writable in documents
+            ],
             "total": total,
             "page": page,
             "per_page": per_page,
@@ -154,9 +174,17 @@ def document_list_response(
 @documents_bp.route("/<document_id>", methods=["GET"])
 @require_document_user
 def get_document(actor: User, document_id: str) -> tuple[Response, int]:
-    document = require_document(document_id, actor.id)
-
-    return jsonify(document.to_dict()), 200
+    row = db.session.execute(
+        select(Document, document_scope(actor.id, WRITE)).where(
+            Document.id == document_id, document_scope(actor.id)
+        )
+    ).one_or_none()
+    if row is None:
+        abort(404, "Document not found")
+    document, writable = row
+    response = jsonify(_document_payload(document, actor, writable))
+    response.cache_control.no_store = True
+    return response, 200
 
 
 @documents_bp.route("/<document_id>", methods=["DELETE"])
@@ -197,7 +225,7 @@ def download_document(actor: User, document_id: str) -> Response | tuple[Respons
 @require_document_user
 def reprocess_document(actor: User, document_id: str) -> tuple[Response, int]:
     require_document(document_id, actor.id, WRITE)
-    if actor.role not in (UserRole.ADMIN, UserRole.EDITOR):
+    if actor.role not in REPROCESS_ROLES:
         return jsonify(
             {
                 "error": "Forbidden",
@@ -206,7 +234,7 @@ def reprocess_document(actor: User, document_id: str) -> tuple[Response, int]:
         ), 403
 
     try:
-        return _job_response(*queue_document(document_id, reprocess=True))
+        return _job_response(*queue_document(document_id, reprocess=True), actor=actor)
     except Exception:
         db.session.rollback()
         current_app.logger.exception("Reprocess failed for %s", document_id)

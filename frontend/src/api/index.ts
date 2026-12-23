@@ -130,8 +130,8 @@ export const documentsApi = {
     return response.data
   },
 
-  get: async (id: string): Promise<Document> => {
-    const response = await api.get(`/api/documents/${id}`)
+  get: async (id: string, signal?: AbortSignal): Promise<Document> => {
+    const response = await api.get(`/api/documents/${id}`, { signal, timeout: 8000 })
     return response.data
   },
 

@@ -114,7 +114,10 @@ def test_collection_permission_matrix(
         assert revoke.status_code == 200
 
     listing = client.get("/api/documents", headers=actor).get_json()
-    assert (test_document.id in {row["id"] for row in listing["documents"]}) is can_read
+    rows = {row["id"]: row for row in listing["documents"]}
+    assert (test_document.id in rows) is can_read
+    if can_read:
+        assert rows[test_document.id]["can_reprocess"] is can_write
     collections = client.get("/api/collections", headers=actor).get_json()
     assert (
         collection.id in {row["id"] for row in collections["collections"]}
@@ -129,6 +132,9 @@ def test_collection_permission_matrix(
     ):
         response = client.get(path, headers=actor)
         assert response.status_code == (200 if can_read else 404), path
+        if path == doc and can_read:
+            assert response.get_json()["can_reprocess"] is can_write
+            assert response.cache_control.no_store
         if path.endswith("/download") and can_read:
             assert response.data == FILE_BODY
 
@@ -144,7 +150,12 @@ def test_collection_permission_matrix(
         },
     )
     assert response.status_code == (202 if can_write else 404)
-    if not can_write:
+    if can_write:
+        receipt = response.get_json()
+        assert receipt["document"]["id"] == receipt["id"]
+        assert receipt["document"]["status"] == receipt["status"]
+        assert receipt["document"]["can_reprocess"] is True
+    else:
         assert set(upload_dir.iterdir()) == files_before
         assert db_session.query(Document).count() == docs_before
 
@@ -239,8 +250,11 @@ def test_global_reprocess_restriction_uses_current_role(
     users, _, _, _, headers = access_data
     users["editor"].role = UserRole.VIEWER
     db_session.commit()
-    path = f"/api/documents/{test_document.id}/reprocess"
-    assert client.post(path, headers=headers["editor"]).status_code == 403
+    path = f"/api/documents/{test_document.id}"
+    assert client.get(path, headers=headers["editor"]).json["can_reprocess"] is False
+    assert (
+        client.post(f"{path}/reprocess", headers=headers["editor"]).status_code == 403
+    )
     assert not vector_writes.mock_calls
 
 

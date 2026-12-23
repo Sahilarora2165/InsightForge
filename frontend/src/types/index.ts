@@ -61,6 +61,7 @@ export interface Document {
   collection_id: string | null
   created_at: string
   processed_at: string | null
+  can_reprocess: boolean
 }
 
 export interface DocumentListResponse {
@@ -77,6 +78,7 @@ export interface DocumentUploadResponse {
   status: Document['status']
   message: string
   collection_id: string | null
+  document: Document
 }
 
 // Citation Types

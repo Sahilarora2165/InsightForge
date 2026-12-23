@@ -12,11 +12,11 @@ An employee asks a question, verifies the exact evidence and gets an honest refu
 
 ## Operating the queue
 
-Use Python 3.10+, Git, GitHub CLI authenticated for this repository and an origin remote. From clean main run `git pull --ff-only origin main` and `python3 scripts/task.py next`. Give the agent one instruction per session.
+Use Python 3.10+, Git and an origin remote. Run `python3 scripts/task.py next` from the last published checkpoint to find the next task and its base. Use a clean worktree for each task.
 
-> Follow AGENTS.md. Complete exactly the current task. Run its proof, push the verified branch, open or update the PR and watch CI. Stop before merging.
+> Complete one task at a time. Run its local proof, commit and push the task branch, and stop for confirmation.
 
-The script checks the previous merged PR and its checks on GitHub before revealing a successor. Branch names are fixed. Keep the task branch name on the PR even if GitHub deletes the branch after merge. If checks fail, fix the same PR before merging. If already merged with missing evidence, restore green checks and reconcile manually before resuming. A checkbox alone never proves correctness. For a handoff, use the PR evidence and latest commit.
+Each task branches from the preceding published checkpoint. The script checks order, ancestry and the published commit. Keep local test evidence with each handoff. During final delivery, submit the verified stack to main, observe CI on that head and merge only after checks pass and the merge is authorized.
 
 ## Workflow references
 

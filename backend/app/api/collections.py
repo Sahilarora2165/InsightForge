@@ -249,4 +249,4 @@ def remove_member(
 @require_document_user
 def list_collection_documents(actor: User, collection_id: str) -> tuple[Response, int]:
     require_collection(collection_id, actor.id)
-    return document_list_response(actor.id, collection_id)
+    return document_list_response(actor, collection_id)

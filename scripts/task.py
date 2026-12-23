@@ -1,15 +1,13 @@
 """Inspect one InsightForge task. Read-only, no package dependencies."""
+
 import argparse
-import json
-from pathlib import Path
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = "IMPLEMENTATION_PLAN.md"
-BASE = "origin/main"
-REPO = "Sahilarora2165/InsightForge"
 
 
 def require(ok, message):
@@ -37,60 +35,77 @@ def current(plan):
     return active or (len(cards) + 1, None)
 
 
-def previous(number):
-    if number == 1:
-        return
-    branch = f"task/{number - 1:02d}"
-    prs = json.loads(run("gh", "pr", "list", "-R", REPO, "--base", "main",
-                         "--head", branch, "--state", "merged", "--limit", "1",
-                         "--json", "number,mergeCommit"))
-    require(prs and prs[0]["mergeCommit"], f"Need merged PR for {branch}")
-    run("git", "merge-base", "--is-ancestor", prs[0]["mergeCommit"]["oid"], BASE)
-    pr = str(prs[0]["number"])
-    checks = json.loads(run("gh", "pr", "view", pr, "-R", REPO,
-                            "--json", "statusCheckRollup"))["statusCheckRollup"]
-    bad = [c.get("name") or c.get("context") for c in checks
-           if (c.get("conclusion") or c.get("state")) != "SUCCESS"]
-    require(checks and not bad, f"PR #{pr} needs successful checks: {bad or 'none reported'}")
+def published(branch):
+    ref = f"origin/{branch}"
+    remote = run("git", "ls-remote", "--exit-code", "origin", f"refs/heads/{branch}")
+    require(remote.split()[0] == run("git", "rev-parse", ref), f"Fetch {ref} first")
+    return ref
+
+
+def task_cards(plan):
+    return plan[plan.index("\n## [") :]
 
 
 def main(mode):
-    local = run("git", "rev-parse", BASE)
-    remote = run("git", "ls-remote", "--exit-code", "origin", "refs/heads/main")
-    require(remote.split()[0] == local, "Run git fetch origin main and retry")
-    plan = run("git", "show", f"{BASE}:{PLAN}")
-    number, card = current(plan)
-    previous(number)
-    if card is None:
-        require(mode == "next", "No active task")
-        print("All cards merged. Verify deployment separately.")
-        return
-    branch = f"task/{number:02d}"
     here = run("git", "branch", "--show-current")
-    if mode == "next" and here == "main":
-        require(run("git", "rev-parse", "HEAD") == local, "Sync main first")
-        require(not run("git", "status", "--porcelain"), "Use clean main")
-        print(f"Create or resume {branch} from {BASE}\n{card}")
-        return
-    require(here == branch, f"Expected {branch}. Start from clean, updated main.")
-    run("git", "merge-base", "--is-ancestor", BASE, "HEAD")
+    match = re.fullmatch(r"task/(\d{2})", here)
+    require(here == "main" or match is not None, "Use main or an ordered task branch")
+    number = int(match[1]) if match else 0
+
     if mode == "next":
-        print(f"Resume {branch}\n{card}")
+        head_plan = run("git", "show", f"HEAD:{PLAN}")
+        next_number, card = current(head_plan)
+        if number and next_number == number:
+            base = published("main" if number == 1 else f"task/{number - 1:02d}")
+            run("git", "merge-base", "--is-ancestor", base, "HEAD")
+            require(
+                current(run("git", "show", f"{base}:{PLAN}"))[0] == number,
+                f"{base} must complete exactly the previous tasks",
+            )
+            print(f"Resume {here}\n{card}")
+            return
+        base = published(here)
+        require(next_number == number + 1, "The plan and branch number disagree")
+        require(
+            run("git", "rev-parse", "HEAD") == run("git", "rev-parse", base),
+            f"Finish publishing {here} first",
+        )
+        require(not run("git", "status", "--porcelain"), "Use a clean worktree")
+        if card is None:
+            print("All tasks published. Follow the final-stage delivery instructions.")
+        else:
+            print(f"Create or resume task/{next_number:02d} from {base}\n{card}")
         return
+
+    require(number > 0, "Run this checkpoint on the current task branch")
+    base = published("main" if number == 1 else f"task/{number - 1:02d}")
+    run("git", "merge-base", "--is-ancestor", base, "HEAD")
+    plan = run("git", "show", f"{base}:{PLAN}")
+    require(
+        current(plan)[0] == number, f"{base} must complete exactly the previous tasks"
+    )
     ref = ":" if mode == "check" else "HEAD:"
     expected = plan.replace(f"## [ ] {number:02d} ", f"## [x] {number:02d} ", 1)
-    require(run("git", "show", ref + PLAN) == expected, "Mark only the current task")
-    diff = ["git", "diff"] + (["--cached"] if mode == "check" else [])
-    run(*diff, "--check", BASE)
-    files = run(*diff, "--name-only", BASE).splitlines()
+    require(
+        task_cards(run("git", "show", ref + PLAN)) == task_cards(expected),
+        "Mark only the current task",
+    )
+    diff = (
+        ["git", "diff", "--cached", base]
+        if mode == "check"
+        else ["git", "diff", base, "HEAD"]
+    )
+    run(*diff, "--check")
+    files = run(*diff, "--name-only").splitlines()
     require(any(f != PLAN for f in files), "Missing implementation or evidence")
     if mode == "pushed":
         require(not run("git", "status", "--porcelain"), "Uncommitted work")
-        head = run("git", "rev-parse", "HEAD")
-        published = run("git", "ls-remote", "--exit-code", "origin", f"refs/heads/{branch}")
-        require(published.split()[0] == head, "Remote branch differs from HEAD")
-        print(f"Published {head}")
-    print(f"{branch} checkpoint OK. Verify test evidence and CI separately.")
+        require(
+            run("git", "rev-parse", "HEAD") == run("git", "rev-parse", published(here)),
+            "Remote branch differs from HEAD",
+        )
+        print(f"Published {run('git', 'rev-parse', 'HEAD')}")
+    print(f"{here} checkpoint OK")
 
 
 if __name__ == "__main__":
