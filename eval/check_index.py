@@ -12,10 +12,18 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import TYPE_CHECKING
 from urllib.error import URLError
 from urllib.request import urlopen
 
 from validate import ROOT, Case, require, validate_corpus
+
+if TYPE_CHECKING:
+    from app.services.rag import RAGService
+
+ChunkText = dict[str, list[tuple[int | None, str]]]
+CHUNK_SIZE = 512
+CHUNK_OVERLAP = 128
 
 
 @contextmanager
@@ -73,9 +81,11 @@ def chroma_server(root: Path) -> Iterator[int]:
                     process.wait()
 
 
-def check_index(
-    files: dict[str, Path], cases: list[Case], ollama: str, model: str
-) -> None:
+@contextmanager
+def isolated_index(
+    files: dict[str, Path], ollama: str, model: str
+) -> Iterator[tuple["RAGService", dict[str, str], ChunkText]]:
+    """Open a fresh app context with a live index of the supplied files."""
     with TemporaryDirectory(prefix="insightforge-eval-") as directory:
         root = Path(directory)
         with chroma_server(root) as port:
@@ -87,24 +97,30 @@ def check_index(
                 CHROMA_PORT=str(port),
                 OLLAMA_HOST=ollama,
                 OLLAMA_EMBED_MODEL=model,
-                RAG_CHUNK_SIZE="512",
-                RAG_CHUNK_OVERLAP="128",
+                RAG_CHUNK_SIZE=str(CHUNK_SIZE),
+                RAG_CHUNK_OVERLAP=str(CHUNK_OVERLAP),
                 ANONYMIZED_TELEMETRY="false",
             )
-            verify_evidence(files, cases)
+            with build_index(files) as index:
+                yield index
 
 
-def verify_evidence(files: dict[str, Path], cases: list[Case]) -> None:
+@contextmanager
+def build_index(
+    files: dict[str, Path],
+) -> Iterator[tuple["RAGService", dict[str, str], ChunkText]]:
     sys.path.insert(0, str(ROOT.parent / "backend"))
     from app.core.database import db
     from app.main import app
     from app.models import Chunk, DocumentStatus, User, UserRole
     from app.services.ingest import IngestService
     from app.services.rag import RAGService
+    from sqlalchemy import select
     from werkzeug.datastructures import FileStorage
 
     chunk_count = 0
-    chunks_by_file: dict[str, list[tuple[int | None, str]]] = defaultdict(list)
+    chunks_by_file: ChunkText = defaultdict(list)
+    documents: dict[str, str] = {}
     with app.app_context():
         try:
             db.create_all()
@@ -118,7 +134,8 @@ def verify_evidence(files: dict[str, Path], cases: list[Case]) -> None:
             db.session.commit()
 
             ingest = IngestService()
-            vectors = RAGService().collection
+            rag = RAGService()
+            vectors = rag.collection
             for digest, path in files.items():
                 with path.open("rb") as source:
                     document, duplicate = ingest.save_uploaded_file(
@@ -135,9 +152,10 @@ def verify_evidence(files: dict[str, Path], cases: list[Case]) -> None:
                     and indexed.index_version is not None,
                     f"{path.name} is not ready after indexing",
                 )
-                chunks = (
-                    db.session.query(Chunk).filter_by(document_id=document.id).all()
-                )
+                documents[document.id] = digest
+                chunks = db.session.scalars(
+                    select(Chunk).where(Chunk.document_id == document.id)
+                ).all()
                 require(bool(chunks), f"{path.name} has no SQL passages")
                 stored = vectors.get(
                     ids=[chunk.id for chunk in chunks], include=["documents"]
@@ -157,10 +175,13 @@ def verify_evidence(files: dict[str, Path], cases: list[Case]) -> None:
             require(
                 vectors.count() == chunk_count, "Chroma has unexpected extra vectors"
             )
+            yield rag, documents, chunks_by_file
         finally:
             db.session.remove()
             db.engine.dispose()
 
+
+def verify_evidence(cases: list[Case], chunks_by_file: ChunkText) -> None:
     for case in cases:
         for key in case.evidence:
             require(
@@ -171,8 +192,9 @@ def verify_evidence(files: dict[str, Path], cases: list[Case]) -> None:
                 f"{case.id}: evidence does not resolve to an indexed passage",
             )
     evidence_count = sum(len(case.evidence) for case in cases)
+    chunk_count = sum(len(chunks) for chunks in chunks_by_file.values())
     print(
-        f"Verified {len(files)} documents, {chunk_count} published chunks and "
+        f"Verified {len(chunks_by_file)} documents, {chunk_count} published chunks and "
         f"{evidence_count} evidence references against a fresh SQL and Chroma index."
     )
 
@@ -184,7 +206,12 @@ def main() -> None:
     options = parser.parse_args()
     try:
         files, cases = validate_corpus()
-        check_index(files, cases, options.ollama_url, options.embedding_model)
+        with isolated_index(files, options.ollama_url, options.embedding_model) as (
+            _,
+            _,
+            chunks,
+        ):
+            verify_evidence(cases, chunks)
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
 

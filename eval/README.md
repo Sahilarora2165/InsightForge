@@ -41,3 +41,17 @@ python3 eval/check_index.py
 Each run creates a fresh temporary SQLite database, upload directory and HTTP Chroma instance. It calls the production ingestion service with the application's default chunk size and overlap and uses the configured Ollama embedding model. It matches the validated evidence against published SQL chunks and their Chroma records. Use `--ollama-url` or `--embedding-model` if the installation differs. This step verifies evidence resolution and does not report retrieval quality.
 
 Both local clean-index runs published 16 chunks and resolved all 44 evidence references using `nomic-embed-text`. These results verify indexing and evidence resolution. Label approval is tracked separately.
+
+## Development retrieval benchmark
+
+With the backend environment active, Ollama running and the pinned cross-encoder snapshot cached, run:
+
+```sh
+python3 eval/benchmark.py --output eval/results/development.json
+```
+
+The snapshot is `cross-encoder/ms-marco-MiniLM-L-6-v2` at revision `c5ee24cb16019beea0893ab7796b1df96625c6b8`. The CLI runs production BM25, dense search, hybrid RRF and hybrid RRF with the cross-encoder on the same 30 development cases. Both hybrid variants use a candidate depth of 20. The CLI ranks up to 10 results per query and excludes the warmup from all metrics. It calls retrieval functions directly with answer caching disabled.
+
+Recall@5 counts unique gold evidence passages covered by the first five results. MRR@10 measures the reciprocal rank of the first result containing relevant evidence. Both ranking averages use only the 24 answerable cases, with a zero for a miss or failed answerable query. Latency includes successful retrieval of all development cases, including the six abstentions. The report records failures separately and the command exits nonzero when a mode fails, including a missing reranker.
+
+The [checked-in run](results/development.json) records environment metadata, warmups, summary metrics and per-query latency. Treat its timing as a single local measurement.

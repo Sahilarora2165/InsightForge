@@ -1,0 +1,1443 @@
+{
+  "split": "development",
+  "finished_at_utc": "2026-12-23T20:53:52Z",
+  "corpus_sha256": "3ec931624c7985d37884d740a10578b9f36c2fc1c2e645955648543cc64b21ae",
+  "questions_sha256": "e815067771f9fff70318a9091a83d3ec695f9c6a862c3e35b00a9dd368a78322",
+  "documents": 16,
+  "chunks": 16,
+  "models": {
+    "embedding": {
+      "name": "nomic-embed-text:latest",
+      "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+      "ollama_version": "0.40.25"
+    },
+    "cross_encoder": {
+      "name": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "revision": "c5ee24cb16019beea0893ab7796b1df96625c6b8"
+    }
+  },
+  "versions": {
+    "chromadb": "1.5.9",
+    "rank-bm25": "0.2.2",
+    "sentence-transformers": "5.4.1",
+    "torch": "2.11.0",
+    "tiktoken": "0.12.0"
+  },
+  "python": "3.14.4",
+  "hardware": {
+    "os": "macOS-15.8.1-arm64-arm-64bit-Mach-O",
+    "architecture": "arm64",
+    "cpu": "Apple M1",
+    "logical_cores": 8,
+    "reranker_device": "cpu",
+    "torch_threads": 1
+  },
+  "parameters": {
+    "rank_depth": 10,
+    "reranker_candidate_depth": 20,
+    "hybrid_candidate_depth": 20,
+    "rrf_k": 60,
+    "dense_weight": 0.7,
+    "warmup_queries_per_mode": 1,
+    "chunk_size": 512,
+    "chunk_overlap": 128,
+    "answer_cache": false,
+    "latency_scope": "successful queries including abstentions",
+    "failed_answerable_scoring": "zero",
+    "percentile_method": "linear interpolation"
+  },
+  "modes": {
+    "bm25": {
+      "summary": {
+        "samples": 30,
+        "answerable_samples": 24,
+        "abstention_samples": 6,
+        "successful_samples": 30,
+        "failures": 0,
+        "recall_at_5": 1.0,
+        "mrr_at_10": 0.9479166666666666,
+        "p50_ms": 0.9108545,
+        "p95_ms": 1.00056875
+      },
+      "warmups": [
+        {
+          "id": "IF-001",
+          "should_abstain": false,
+          "latency_ms": 3.290208,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        }
+      ],
+      "per_query": [
+        {
+          "id": "IF-001",
+          "should_abstain": false,
+          "latency_ms": 1.282417,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-002",
+          "should_abstain": false,
+          "latency_ms": 0.99375,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-003",
+          "should_abstain": false,
+          "latency_ms": 0.957792,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-004",
+          "should_abstain": false,
+          "latency_ms": 0.9315,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-005",
+          "should_abstain": false,
+          "latency_ms": 1.00175,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-006",
+          "should_abstain": false,
+          "latency_ms": 0.925417,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-007",
+          "should_abstain": false,
+          "latency_ms": 0.930584,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-008",
+          "should_abstain": false,
+          "latency_ms": 0.920334,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-009",
+          "should_abstain": false,
+          "latency_ms": 0.922625,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-010",
+          "should_abstain": false,
+          "latency_ms": 0.929417,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-011",
+          "should_abstain": false,
+          "latency_ms": 0.892292,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-012",
+          "should_abstain": false,
+          "latency_ms": 0.887584,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-013",
+          "should_abstain": false,
+          "latency_ms": 0.868583,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-014",
+          "should_abstain": false,
+          "latency_ms": 0.860708,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-015",
+          "should_abstain": false,
+          "latency_ms": 0.896458,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-016",
+          "should_abstain": false,
+          "latency_ms": 0.901375,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 0.25,
+          "relevant_ranks": [
+            4
+          ]
+        },
+        {
+          "id": "IF-017",
+          "should_abstain": false,
+          "latency_ms": 0.999125,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-018",
+          "should_abstain": false,
+          "latency_ms": 0.980708,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-019",
+          "should_abstain": false,
+          "latency_ms": 0.946667,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-020",
+          "should_abstain": false,
+          "latency_ms": 0.868334,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-021",
+          "should_abstain": false,
+          "latency_ms": 0.891209,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-022",
+          "should_abstain": false,
+          "latency_ms": 0.870958,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 0.5,
+          "relevant_ranks": [
+            2
+          ]
+        },
+        {
+          "id": "IF-023",
+          "should_abstain": false,
+          "latency_ms": 0.928292,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "IF-024",
+          "should_abstain": false,
+          "latency_ms": 0.939375,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "IF-025",
+          "should_abstain": true,
+          "latency_ms": 0.848667,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        },
+        {
+          "id": "IF-026",
+          "should_abstain": true,
+          "latency_ms": 0.850708,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        },
+        {
+          "id": "IF-027",
+          "should_abstain": true,
+          "latency_ms": 0.835,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        },
+        {
+          "id": "IF-028",
+          "should_abstain": true,
+          "latency_ms": 0.862416,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        },
+        {
+          "id": "IF-029",
+          "should_abstain": true,
+          "latency_ms": 0.8365,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        },
+        {
+          "id": "IF-030",
+          "should_abstain": true,
+          "latency_ms": 0.823417,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        }
+      ]
+    },
+    "dense": {
+      "summary": {
+        "samples": 30,
+        "answerable_samples": 24,
+        "abstention_samples": 6,
+        "successful_samples": 30,
+        "failures": 0,
+        "recall_at_5": 1.0,
+        "mrr_at_10": 0.8958333333333334,
+        "p50_ms": 29.441396,
+        "p95_ms": 34.09004999999999
+      },
+      "warmups": [
+        {
+          "id": "IF-001",
+          "should_abstain": false,
+          "latency_ms": 40.19075,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        }
+      ],
+      "per_query": [
+        {
+          "id": "IF-001",
+          "should_abstain": false,
+          "latency_ms": 27.338625,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-002",
+          "should_abstain": false,
+          "latency_ms": 25.879583,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-003",
+          "should_abstain": false,
+          "latency_ms": 28.261792,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-004",
+          "should_abstain": false,
+          "latency_ms": 29.137833,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-005",
+          "should_abstain": false,
+          "latency_ms": 26.322416,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-006",
+          "should_abstain": false,
+          "latency_ms": 29.70925,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-007",
+          "should_abstain": false,
+          "latency_ms": 27.356125,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-008",
+          "should_abstain": false,
+          "latency_ms": 30.231583,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 0.5,
+          "relevant_ranks": [
+            2
+          ]
+        },
+        {
+          "id": "IF-009",
+          "should_abstain": false,
+          "latency_ms": 30.551667,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 0.5,
+          "relevant_ranks": [
+            2
+          ]
+        },
+        {
+          "id": "IF-010",
+          "should_abstain": false,
+          "latency_ms": 29.931084,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-011",
+          "should_abstain": false,
+          "latency_ms": 27.623583,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-012",
+          "should_abstain": false,
+          "latency_ms": 28.426334,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 0.5,
+          "relevant_ranks": [
+            2
+          ]
+        },
+        {
+          "id": "IF-013",
+          "should_abstain": false,
+          "latency_ms": 29.993791,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-014",
+          "should_abstain": false,
+          "latency_ms": 32.941375,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-015",
+          "should_abstain": false,
+          "latency_ms": 31.506416,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-016",
+          "should_abstain": false,
+          "latency_ms": 31.015959,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 0.5,
+          "relevant_ranks": [
+            2
+          ]
+        },
+        {
+          "id": "IF-017",
+          "should_abstain": false,
+          "latency_ms": 35.029875,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-018",
+          "should_abstain": false,
+          "latency_ms": 41.014667,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-019",
+          "should_abstain": false,
+          "latency_ms": 32.78475,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-020",
+          "should_abstain": false,
+          "latency_ms": 26.965916,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-021",
+          "should_abstain": false,
+          "latency_ms": 28.531833,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-022",
+          "should_abstain": false,
+          "latency_ms": 22.310792,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 0.5,
+          "relevant_ranks": [
+            2
+          ]
+        },
+        {
+          "id": "IF-023",
+          "should_abstain": false,
+          "latency_ms": 29.554375,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "IF-024",
+          "should_abstain": false,
+          "latency_ms": 31.025333,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1,
+            3
+          ]
+        },
+        {
+          "id": "IF-025",
+          "should_abstain": true,
+          "latency_ms": 28.496208,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        },
+        {
+          "id": "IF-026",
+          "should_abstain": true,
+          "latency_ms": 27.115083,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        },
+        {
+          "id": "IF-027",
+          "should_abstain": true,
+          "latency_ms": 29.285375,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        },
+        {
+          "id": "IF-028",
+          "should_abstain": true,
+          "latency_ms": 30.657667,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        },
+        {
+          "id": "IF-029",
+          "should_abstain": true,
+          "latency_ms": 29.328417,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        },
+        {
+          "id": "IF-030",
+          "should_abstain": true,
+          "latency_ms": 31.522917,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        }
+      ]
+    },
+    "hybrid_rrf": {
+      "summary": {
+        "samples": 30,
+        "answerable_samples": 24,
+        "abstention_samples": 6,
+        "successful_samples": 30,
+        "failures": 0,
+        "recall_at_5": 1.0,
+        "mrr_at_10": 0.9375,
+        "p50_ms": 29.524354,
+        "p95_ms": 34.7005269
+      },
+      "warmups": [
+        {
+          "id": "IF-001",
+          "should_abstain": false,
+          "latency_ms": 33.922833,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        }
+      ],
+      "per_query": [
+        {
+          "id": "IF-001",
+          "should_abstain": false,
+          "latency_ms": 34.068875,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-002",
+          "should_abstain": false,
+          "latency_ms": 32.178292,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-003",
+          "should_abstain": false,
+          "latency_ms": 28.862,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-004",
+          "should_abstain": false,
+          "latency_ms": 30.7575,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-005",
+          "should_abstain": false,
+          "latency_ms": 27.757042,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-006",
+          "should_abstain": false,
+          "latency_ms": 25.862917,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-007",
+          "should_abstain": false,
+          "latency_ms": 26.177416,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-008",
+          "should_abstain": false,
+          "latency_ms": 23.759,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-009",
+          "should_abstain": false,
+          "latency_ms": 27.10325,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-010",
+          "should_abstain": false,
+          "latency_ms": 28.868041,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-011",
+          "should_abstain": false,
+          "latency_ms": 27.116583,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-012",
+          "should_abstain": false,
+          "latency_ms": 29.658375,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 0.5,
+          "relevant_ranks": [
+            2
+          ]
+        },
+        {
+          "id": "IF-013",
+          "should_abstain": false,
+          "latency_ms": 26.980125,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-014",
+          "should_abstain": false,
+          "latency_ms": 27.167292,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-015",
+          "should_abstain": false,
+          "latency_ms": 29.665291,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-016",
+          "should_abstain": false,
+          "latency_ms": 29.092583,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 0.5,
+          "relevant_ranks": [
+            2
+          ]
+        },
+        {
+          "id": "IF-017",
+          "should_abstain": false,
+          "latency_ms": 29.043625,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-018",
+          "should_abstain": false,
+          "latency_ms": 29.390333,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-019",
+          "should_abstain": false,
+          "latency_ms": 31.078209,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-020",
+          "should_abstain": false,
+          "latency_ms": 29.332458,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-021",
+          "should_abstain": false,
+          "latency_ms": 31.461584,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-022",
+          "should_abstain": false,
+          "latency_ms": 27.001459,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 0.5,
+          "relevant_ranks": [
+            2
+          ]
+        },
+        {
+          "id": "IF-023",
+          "should_abstain": false,
+          "latency_ms": 31.832375,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "IF-024",
+          "should_abstain": false,
+          "latency_ms": 35.217333,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1,
+            3
+          ]
+        },
+        {
+          "id": "IF-025",
+          "should_abstain": true,
+          "latency_ms": 30.898875,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        },
+        {
+          "id": "IF-026",
+          "should_abstain": true,
+          "latency_ms": 31.829334,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        },
+        {
+          "id": "IF-027",
+          "should_abstain": true,
+          "latency_ms": 35.294291,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        },
+        {
+          "id": "IF-028",
+          "should_abstain": true,
+          "latency_ms": 33.8735,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        },
+        {
+          "id": "IF-029",
+          "should_abstain": true,
+          "latency_ms": 32.653708,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        },
+        {
+          "id": "IF-030",
+          "should_abstain": true,
+          "latency_ms": 32.887166,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        }
+      ]
+    },
+    "hybrid_cross_encoder": {
+      "summary": {
+        "samples": 30,
+        "answerable_samples": 24,
+        "abstention_samples": 6,
+        "successful_samples": 30,
+        "failures": 0,
+        "recall_at_5": 1.0,
+        "mrr_at_10": 1.0,
+        "p50_ms": 150.858667,
+        "p95_ms": 184.6949103
+      },
+      "warmups": [
+        {
+          "id": "IF-001",
+          "should_abstain": false,
+          "latency_ms": 870.198459,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        }
+      ],
+      "per_query": [
+        {
+          "id": "IF-001",
+          "should_abstain": false,
+          "latency_ms": 133.815833,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-002",
+          "should_abstain": false,
+          "latency_ms": 164.253334,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-003",
+          "should_abstain": false,
+          "latency_ms": 134.253292,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-004",
+          "should_abstain": false,
+          "latency_ms": 158.149542,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-005",
+          "should_abstain": false,
+          "latency_ms": 181.927833,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-006",
+          "should_abstain": false,
+          "latency_ms": 184.848417,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-007",
+          "should_abstain": false,
+          "latency_ms": 176.067292,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-008",
+          "should_abstain": false,
+          "latency_ms": 176.917417,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-009",
+          "should_abstain": false,
+          "latency_ms": 132.303875,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-010",
+          "should_abstain": false,
+          "latency_ms": 132.603166,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-011",
+          "should_abstain": false,
+          "latency_ms": 149.169917,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-012",
+          "should_abstain": false,
+          "latency_ms": 133.1665,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-013",
+          "should_abstain": false,
+          "latency_ms": 165.753959,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-014",
+          "should_abstain": false,
+          "latency_ms": 182.414875,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-015",
+          "should_abstain": false,
+          "latency_ms": 154.889625,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-016",
+          "should_abstain": false,
+          "latency_ms": 152.547417,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-017",
+          "should_abstain": false,
+          "latency_ms": 134.831875,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-018",
+          "should_abstain": false,
+          "latency_ms": 182.681459,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-019",
+          "should_abstain": false,
+          "latency_ms": 181.9655,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-020",
+          "should_abstain": false,
+          "latency_ms": 139.573042,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-021",
+          "should_abstain": false,
+          "latency_ms": 148.503416,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-022",
+          "should_abstain": false,
+          "latency_ms": 184.507291,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1
+          ]
+        },
+        {
+          "id": "IF-023",
+          "should_abstain": false,
+          "latency_ms": 179.7655,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "IF-024",
+          "should_abstain": false,
+          "latency_ms": 188.155834,
+          "retrieved": 10,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0,
+          "relevant_ranks": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "IF-025",
+          "should_abstain": true,
+          "latency_ms": 135.583417,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        },
+        {
+          "id": "IF-026",
+          "should_abstain": true,
+          "latency_ms": 143.408458,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        },
+        {
+          "id": "IF-027",
+          "should_abstain": true,
+          "latency_ms": 148.492084,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        },
+        {
+          "id": "IF-028",
+          "should_abstain": true,
+          "latency_ms": 148.006667,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        },
+        {
+          "id": "IF-029",
+          "should_abstain": true,
+          "latency_ms": 145.182708,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        },
+        {
+          "id": "IF-030",
+          "should_abstain": true,
+          "latency_ms": 146.483334,
+          "retrieved": 10,
+          "recall_at_5": null,
+          "mrr_at_10": null,
+          "relevant_ranks": []
+        }
+      ]
+    }
+  }
+}

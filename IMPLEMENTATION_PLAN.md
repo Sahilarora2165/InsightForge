@@ -42,7 +42,7 @@ Proof — browser test two identical filenames, a refresh, failed processing and
 Create eval/ as an AI-audited corpus with licensed or original public sample documents and 50 JSONL questions. Include 40 answerable and 10 absent answers, exact terms, paraphrases, similar policies and multi-source cases. Record expected answer, stable evidence key (file digest, page, passage), should_abstain and fixed split. Reserve 20 cases including four refusals for final reporting.
 Proof — add a validator and run it twice after clean indexing. Check unique IDs, resolvable evidence, split counts, no overlapping questions and empty evidence for refusals. Audit each case against its source with deterministic checks and an independent AI judge. Report corrections and uncertainty. Mark complete when references resolve and no critical errors remain.
 
-## [ ] 09 Compare retrieval strategies
+## [x] 09 Compare retrieval strategies
 
 Add a CLI in eval/ using production retrieval functions. Compare BM25, dense, hybrid RRF and hybrid plus cross-encoder on the same development queries. Request at least ten ranked candidates for MRR. Disable answer caching. Record model versions, corpus digest, parameters, hardware, warmups and per-query timing.
 Proof — test hand-calculated Recall@5 and MRR@10 with misses and multiple relevant passages. Exclude absent answers from retrieval averages. Run all four modes on development data and save measured p50/p95 retrieval time, sample counts and failures. Never silently substitute a missing reranker.
