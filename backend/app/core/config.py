@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     REDIS_URL: str = "redis://localhost:6379/0"
     CELERY_BROKER_URL: str = "redis://localhost:6379/0"
     CELERY_RESULT_BACKEND: str = "redis://localhost:6379/0"
+    CELERY_BROKER_TIMEOUT: float = 3.0
     
     # Ollama - support both naming conventions
     OLLAMA_HOST: str = "http://localhost:11434"

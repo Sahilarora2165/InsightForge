@@ -3,40 +3,29 @@ Celery Tasks for Document Processing
 """
 
 import logging
-import os
 
-from celery import Celery, Task
-
-# Initialize Celery
-celery_app = Celery(
-    "worker",
-    broker=os.getenv("CELERY_BROKER_URL", "redis://redis:6379/0"),
-    backend=os.getenv("CELERY_RESULT_BACKEND", "redis://redis:6379/0"),
-)
-
-# Celery configuration
-celery_app.conf.update(
-    task_serializer="json",
-    accept_content=["json"],
-    result_serializer="json",
-    timezone="UTC",
-    enable_utc=True,
-    task_track_started=True,
-    task_time_limit=600,  # 10 minutes
-    worker_prefetch_multiplier=1,
-    task_acks_late=True,
-)
+from app.core.task_queue import PROCESS_DOCUMENT, REPROCESS_DOCUMENT, celery_app
+from celery import Task
+from celery.exceptions import Reject
 
 logger = logging.getLogger(__name__)
 
 
-def _index_document(document_id: str, *, force: bool = False) -> dict[str, str | int]:
+def _index_document(
+    document_id: str,
+    *,
+    force: bool = False,
+    job_id: str | None = None,
+    can_retry: bool = False,
+) -> dict[str, str | int]:
     from app.main import create_app
     from app.services.ingest import IngestService
 
     app = create_app()
     with app.app_context():
-        document = IngestService().process_document(document_id, force=force)
+        document = IngestService().process_document(
+            document_id, force=force, job_id=job_id, can_retry=can_retry
+        )
         if document is None:
             return {"document_id": document_id, "status": "deleted", "chunk_count": 0}
         return {
@@ -46,31 +35,58 @@ def _index_document(document_id: str, *, force: bool = False) -> dict[str, str |
         }
 
 
-@celery_app.task(bind=True, max_retries=3)
-def process_document(self: Task, document_id: str) -> dict[str, str | int]:
-    """Index a document and retry failed attempts using the same publishing path."""
-    from app.services.ingest import DocumentProcessingError
+def _run_document_job(
+    task: Task, document_id: str, job_id: str | None, *, force: bool
+) -> dict[str, str | int]:
+    from app.services.ingest import (
+        TransientDocumentProcessingError,
+        is_transient_index_error,
+    )
     from sqlalchemy.exc import SQLAlchemyError
 
+    retries = task.request.retries
+    can_retry = retries < task.max_retries
     try:
-        return _index_document(document_id)
-    except (DocumentProcessingError, SQLAlchemyError) as error:
-        logger.warning(
-            "Document task %s failed for %s (%s)",
-            self.request.id,
-            document_id,
-            type(error).__name__,
+        return _index_document(
+            document_id, force=force, job_id=job_id, can_retry=can_retry
         )
-        raise self.retry(exc=error, countdown=2**self.request.retries)
+    except (TransientDocumentProcessingError, SQLAlchemyError) as error:
+        if not can_retry or not (
+            isinstance(error, TransientDocumentProcessingError)
+            or is_transient_index_error(error)
+        ):
+            raise
+        logger.warning("Retrying document task %s for %s", task.request.id, document_id)
+        try:
+            raise task.retry(
+                exc=TransientDocumentProcessingError("Temporary indexing failure"),
+                countdown=2**retries,
+            )
+        except Reject:
+            if job_id is not None:
+                from app.main import create_app
+                from app.services.document_jobs import fail_pending_dispatch
+
+                with create_app().app_context():
+                    fail_pending_dispatch(document_id, job_id)
+            raise
 
 
-@celery_app.task(bind=True)
-def reprocess_document(self: Task, document_id: str) -> dict[str, str | int]:
-    """Replace the index version from the current source file."""
-    return _index_document(document_id, force=True)
+@celery_app.task(bind=True, name=PROCESS_DOCUMENT, max_retries=3)
+def process_document(
+    self: Task, document_id: str, job_id: str | None = None
+) -> dict[str, str | int]:
+    return _run_document_job(self, document_id, job_id, force=False)
 
 
-@celery_app.task
+@celery_app.task(bind=True, name=REPROCESS_DOCUMENT, max_retries=3)
+def reprocess_document(
+    self: Task, document_id: str, job_id: str | None = None
+) -> dict[str, str | int]:
+    return _run_document_job(self, document_id, job_id, force=True)
+
+
+@celery_app.task(name="worker.tasks.cleanup_revoked_tokens")
 def cleanup_revoked_tokens():
     """
     Cleanup expired revoked tokens from the database.
@@ -101,7 +117,7 @@ def cleanup_revoked_tokens():
             raise
 
 
-@celery_app.task
+@celery_app.task(name="worker.tasks.generate_embeddings_batch")
 def generate_embeddings_batch(chunk_ids: list[str]) -> dict[str, int]:
     """Finish affected document indexes without publishing individual chunks."""
     from app.core.database import db

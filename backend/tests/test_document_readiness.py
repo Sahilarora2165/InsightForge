@@ -10,7 +10,7 @@ import pytest
 from app.core.config import settings
 from app.core.database import db
 from app.models import Document, DocumentStatus, UserRole
-from app.services.ingest import IngestService
+from app.services.ingest import DocumentProcessingError, IngestService
 from app.services.rag import RAGService
 
 
@@ -25,7 +25,7 @@ def index_store(monkeypatch, tmp_path: Path):
 
 
 def test_upload_never_reports_ready_when_vector_write_fails(
-    client, auth_headers, index_store, monkeypatch
+    client, auth_headers, index_store, monkeypatch, dispatch
 ):
     def unavailable(*args, **kwargs):
         raise RuntimeError("Synthetic vector failure")
@@ -37,13 +37,17 @@ def test_upload_never_reports_ready_when_vector_write_fails(
         headers=auth_headers,
         data={"file": (io.BytesIO(b"Synthetic readiness evidence."), "readiness.txt")},
     )
-    assert response.status_code == 201
-    assert response.json["status"] == "failed"
+    assert response.status_code == 202
+    with pytest.raises(DocumentProcessingError):
+        IngestService().process_document(
+            *dispatch.call_args.kwargs["args"][:1],
+            job_id=dispatch.call_args.kwargs["args"][1],
+        )
     assert index_store.count() == 0
 
 
 def test_partial_index_retry_and_changed_content_use_only_the_committed_version(
-    app, client, auth_headers, db_session, test_user, index_store, monkeypatch
+    app, client, auth_headers, db_session, test_user, index_store, monkeypatch, dispatch
 ):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2]))
     from worker import tasks
@@ -51,8 +55,6 @@ def test_partial_index_retry_and_changed_content_use_only_the_committed_version(
     monkeypatch.setattr("app.main.create_app", lambda: app)
     monkeypatch.setattr("app.services.rag.VECTOR_BATCH_SIZE", 1)
     # Keep extraction real and force multiple deterministic chunks.
-    monkeypatch.setattr("app.api.documents.ingest_service.chunk_size", 10)
-    monkeypatch.setattr("app.api.documents.ingest_service.chunk_overlap", 0)
     monkeypatch.setattr(settings, "RAG_CHUNK_SIZE", 10)
     monkeypatch.setattr(settings, "RAG_CHUNK_OVERLAP", 0)
     original_upsert = type(index_store).upsert
@@ -75,16 +77,20 @@ def test_partial_index_retry_and_changed_content_use_only_the_committed_version(
     )
     with monkeypatch.context() as fault:
         fault.setattr(type(index_store), "upsert", partial_failure)
-        failed = client.post(
+        queued = client.post(
             "/api/documents",
             headers=auth_headers,
             data={"file": (io.BytesIO(source), "readiness.txt")},
         )
-    document_id = failed.json["id"]
-    assert failed.json["status"] == "failed"
-    assert "Retry reprocessing" in failed.json["message"]
+        assert queued.status_code == 202
+        document_id = queued.json["id"]
+        with pytest.raises(DocumentProcessingError):
+            IngestService().process_document(
+                document_id, job_id=dispatch.call_args.kwargs["args"][1]
+            )
     document = db_session.get(Document, document_id)
     assert document.status == DocumentStatus.FAILED
+    assert "Retry reprocessing" in document.error_message
     assert document.index_version is None
     assert document.chunks.count() == 0
     assert index_store.count() == 0
@@ -114,7 +120,14 @@ def test_partial_index_retry_and_changed_content_use_only_the_committed_version(
     replaced = client.post(
         f"/api/documents/{document_id}/reprocess", headers=auth_headers
     )
-    assert replaced.json["status"] == "processed"
+    assert replaced.json["status"] == "pending"
+    assert (
+        tasks.reprocess_document.apply(
+            args=tuple(dispatch.call_args.kwargs["args"])
+        ).get()["status"]
+        == "processed"
+    )
+    db_session.expire_all()
     current_ids = {row.id for row in document.chunks.all()}
     assert document.index_version != old_version
     assert old_ids.isdisjoint(current_ids)

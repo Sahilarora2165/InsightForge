@@ -47,13 +47,18 @@ export default function UploadPage() {
     ),
     onSuccess: (result, file) => {
       if (result.status === 'failed') toast.error(result.message)
+      else if (result.status === 'pending') toast.success(`${file.name} queued`)
       else toast.success(`${file.name} uploaded`)
       setUploadProgress(prev => { const { [file.name]: _, ...rest } = prev; return rest })
       queryClient.invalidateQueries({ queryKey: ['documents'] })
       queryClient.refetchQueries({ queryKey: ['documents'] })
       queryClient.invalidateQueries({ queryKey: ['collections'] })
     },
-    onError: () => { toast.error('Upload failed'); setUploadProgress({}) },
+    onError: () => {
+      toast.error('Could not accept upload')
+      setUploadProgress({})
+      void queryClient.invalidateQueries({ queryKey: ['documents'] })
+    },
   })
 
   const downloadMutation = useMutation({
@@ -84,7 +89,7 @@ export default function UploadPage() {
     onSuccess: (result) => {
       if (result.status === 'processed') toast.success('Document ready')
       else if (result.status === 'failed') toast.error(result.message)
-      else toast.success('Document processing')
+      else toast.success('Reprocessing queued')
     },
     onError: () => toast.error('Reprocess failed'),
     onSettled: () => {
@@ -122,7 +127,7 @@ export default function UploadPage() {
   const statusLabel = (status: Document['status']) => ({
     processed: { label: 'Ready', color: '#4ade80' },
     processing: { label: 'Processing', color: '#60a5fa' },
-    pending:    { label: 'Pending',   color: '#fbbf24' },
+    pending:    { label: 'Queued',   color: '#fbbf24' },
     failed:     { label: 'Failed',    color: '#f87171' },
   }[status])
 

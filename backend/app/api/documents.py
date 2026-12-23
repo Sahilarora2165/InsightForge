@@ -8,10 +8,10 @@ from flask import Blueprint, Response, current_app, jsonify, request, send_file
 from sqlalchemy import func, select
 from werkzeug.utils import secure_filename
 
-from app.core.config import settings
 from app.core.database import db
 from app.models import Collection, Document, DocumentStatus, User, UserRole
-from app.services.ingest import DocumentProcessingError, IngestService
+from app.services.document_jobs import queue_document
+from app.services.ingest import IngestService
 from app.services.permissions import (
     WRITE,
     document_scope,
@@ -19,16 +19,38 @@ from app.services.permissions import (
     require_document,
     require_document_user,
 )
+from app.services.upload_validation import validate_upload
 
 documents_bp = Blueprint("documents", __name__)
 ingest_service = IngestService()
 
 
-def allowed_file(filename: str) -> bool:
-    if "." not in filename:
-        return False
-    ext = filename.rsplit(".", 1)[1].lower()
-    return ext in settings.allowed_extensions_list
+def _job_response(
+    document: Document | None, dispatch_failed: bool, *, duplicate: bool = False
+) -> tuple[Response, int]:
+    if document is None:
+        return jsonify({"error": "Not Found", "message": "Document not found"}), 404
+    status_code = (
+        503
+        if dispatch_failed
+        else 200
+        if duplicate and document.status == DocumentStatus.PROCESSED
+        else 202
+    )
+    return jsonify(
+        {
+            "id": document.id,
+            "filename": document.original_filename,
+            "status": document.status.value,
+            "collection_id": document.collection_id,
+            "message": document.error_message
+            or (
+                "Document already indexed"
+                if document.status == DocumentStatus.PROCESSED
+                else "Document accepted for processing"
+            ),
+        }
+    ), status_code
 
 
 @documents_bp.route("", methods=["POST"])
@@ -56,13 +78,8 @@ def upload_document(actor: User) -> tuple[Response, int]:
             {"error": "Validation Error", "message": "No file selected"}
         ), 400
 
-    if not allowed_file(original_filename):
-        return jsonify(
-            {
-                "error": "Validation Error",
-                "message": f"File type not allowed. Allowed types: {', '.join(settings.allowed_extensions_list)}",
-            }
-        ), 400
+    filename = secure_filename(original_filename)
+    validate_upload(file, filename)
 
     # Resolve collection_id
     # collection_id can come from form data (multipart upload)
@@ -78,43 +95,11 @@ def upload_document(actor: User) -> tuple[Response, int]:
             .limit(1)
         )
 
-    filename = secure_filename(original_filename)
-
-    document: Document | None
     try:
-        document, is_duplicate = ingest_service.save_uploaded_file(
+        document, duplicate = ingest_service.save_uploaded_file(
             file=file, filename=filename, user_id=actor.id, collection_id=collection_id
         )
-
-        if is_duplicate:
-            return jsonify(
-                {
-                    "id": document.id,
-                    "filename": document.original_filename,
-                    "status": document.status.value,
-                    "collection_id": document.collection_id,
-                    "message": "Document already exists (duplicate detected)",
-                }
-            ), 200
-
-        document_id = document.id
-        try:
-            document = ingest_service.process_document(document_id)
-        except DocumentProcessingError:
-            document = db.session.get(Document, document_id)
-
-        if document is None:
-            return jsonify({"error": "Not Found", "message": "Document not found"}), 404
-
-        return jsonify(
-            {
-                "id": document.id,
-                "filename": document.original_filename,
-                "status": document.status.value,
-                "collection_id": document.collection_id,
-                "message": document.error_message or "Document uploaded",
-            }
-        ), 201
+        return _job_response(*queue_document(document.id), duplicate=duplicate)
 
     except Exception:
         db.session.rollback()
@@ -221,26 +206,7 @@ def reprocess_document(actor: User, document_id: str) -> tuple[Response, int]:
         ), 403
 
     try:
-        document = ingest_service.process_document(document_id, force=True)
-        if document is None:
-            return jsonify({"error": "Not Found", "message": "Document not found"}), 404
-
-        return jsonify(
-            {
-                "id": document.id,
-                "filename": document.original_filename,
-                "status": document.status.value,
-                "message": (
-                    "Document reprocessed successfully"
-                    if document.status == DocumentStatus.PROCESSED
-                    else document.error_message or "Document processing is in progress"
-                ),
-            }
-        ), 200
-    except DocumentProcessingError as error:
-        return jsonify(
-            {"error": "Reprocess Failed", "message": str(error), "status": "failed"}
-        ), 500
+        return _job_response(*queue_document(document_id, reprocess=True))
     except Exception:
         db.session.rollback()
         current_app.logger.exception("Reprocess failed for %s", document_id)

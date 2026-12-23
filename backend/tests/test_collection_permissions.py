@@ -94,6 +94,7 @@ def test_collection_permission_matrix(
     access_data,
     test_document,
     vector_writes,
+    dispatch,
     role,
     can_read,
     can_write,
@@ -142,19 +143,20 @@ def test_collection_permission_matrix(
             "file": (io.BytesIO(b"New file"), "new.txt"),
         },
     )
-    assert response.status_code == (201 if can_write else 404)
+    assert response.status_code == (202 if can_write else 404)
     if not can_write:
         assert set(upload_dir.iterdir()) == files_before
         assert db_session.query(Document).count() == docs_before
 
     response = client.post(f"{doc}/reprocess", headers=actor)
-    assert response.status_code == (200 if can_write else 404)
+    assert response.status_code == (202 if can_write else 404)
     response = client.delete(doc, headers=actor)
     assert response.status_code == (200 if can_write else 404)
     assert file_path.exists() is not can_write
     if not can_write:
         assert db_session.get(Document, test_document.id) is not None
         assert not vector_writes.mock_calls
+        dispatch.assert_not_called()
 
     response = client.post(
         f"{base}/members",
@@ -210,7 +212,7 @@ def test_legacy_documents_are_uploader_only(
 
 
 def test_same_content_in_distinct_scopes_has_distinct_records(
-    client, access_data, vector_writes
+    client, access_data, dispatch
 ):
     _, shared, private, _, headers = access_data
 
@@ -224,8 +226,8 @@ def test_same_content_in_distinct_scopes_has_distinct_records(
     first = upload(private.id, "private.txt")
     second = upload(shared.id, "shared.txt")
     duplicate = upload(shared.id, "renamed.txt")
-    assert first.status_code == second.status_code == 201
-    assert duplicate.status_code == 200
+    assert first.status_code == second.status_code == duplicate.status_code == 202
+    assert dispatch.call_count == 2
     assert first.json["id"] != second.json["id"]
     assert second.json["filename"] == "shared.txt"
     assert duplicate.json["id"] == second.json["id"]

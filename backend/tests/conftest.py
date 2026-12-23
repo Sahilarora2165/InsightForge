@@ -127,3 +127,10 @@ def chroma_client(monkeypatch: pytest.MonkeyPatch) -> Mock:
     client = Mock()
     monkeypatch.setattr(rag.chromadb, "HttpClient", Mock(return_value=client))
     return client
+
+
+@pytest.fixture
+def dispatch(monkeypatch):
+    send = Mock()
+    monkeypatch.setattr("app.services.document_jobs.celery_app.send_task", send)
+    return send

@@ -13,11 +13,16 @@ from pathlib import Path
 from typing import Any
 
 import fitz  # PyMuPDF
+import httpx
 import markdown
+import requests
 import tiktoken
+from billiard.exceptions import SoftTimeLimitExceeded
+from chromadb.errors import ChromaError
 from docx import Document as DocxDocument
 from sqlalchemy import delete, select, update
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, OperationalError
+from sqlalchemy.exc import TimeoutError as DatabaseTimeout
 from werkzeug.datastructures import FileStorage
 
 from app.core.config import settings
@@ -30,6 +35,53 @@ logger = logging.getLogger(__name__)
 
 class DocumentProcessingError(Exception):
     """An indexing attempt failed and the document is not ready."""
+
+
+class TransientDocumentProcessingError(DocumentProcessingError):
+    """An indexing failure eligible for a bounded worker retry."""
+
+
+def is_transient_index_error(error: BaseException) -> bool:
+    if isinstance(error, requests.exceptions.SSLError):
+        return False
+    if isinstance(
+        error,
+        (
+            requests.ConnectionError,
+            requests.Timeout,
+            httpx.TimeoutException,
+            httpx.NetworkError,
+            httpx.RemoteProtocolError,
+            DatabaseTimeout,
+            SoftTimeLimitExceeded,
+        ),
+    ):
+        return True
+    if isinstance(error, (requests.HTTPError, httpx.HTTPStatusError)):
+        response = error.response
+        return response is not None and (
+            response.status_code in (408, 429) or 500 <= response.status_code < 600
+        )
+    if isinstance(error, ChromaError):
+        return error.code() in (408, 429) or 500 <= error.code() < 600
+    if isinstance(error, OperationalError):
+        code = (
+            getattr(error.orig, "pgcode", "")
+            or getattr(error.orig, "sqlstate", "")
+            or ""
+        )
+        sqlite_code = getattr(error.orig, "sqlite_errorcode", 0) or 0
+        return bool(
+            error.connection_invalidated
+            or code.startswith("08")
+            or code in ("40001", "40P01", "55P03", "57P01", "57P02", "57P03")
+            or sqlite_code & 0xFF in (5, 6)
+        )
+    # Some external clients wrap transport errors with their own exception.
+    underlying = error.__cause__
+    if underlying is None and not error.__suppress_context__:
+        underlying = error.__context__
+    return underlying is not None and is_transient_index_error(underlying)
 
 
 class IngestService:
@@ -48,7 +100,7 @@ class IngestService:
         """Save an upload and deduplicate only within its destination."""
         ext = os.path.splitext(filename)[1].lower()
         unique_filename = f"{uuid.uuid4()}{ext}"
-        file_path = Path(settings.UPLOAD_PATH) / unique_filename
+        file_path = Path(settings.UPLOAD_PATH).resolve() / unique_filename
         file_path.parent.mkdir(parents=True, exist_ok=True)
 
         # Legacy files are private to their uploader. Serialize their uploads on PostgreSQL.
@@ -103,13 +155,29 @@ class IngestService:
                 file_path.unlink(missing_ok=True)
 
     def process_document(
-        self, document_id: str, *, force: bool = False
+        self,
+        document_id: str,
+        *,
+        force: bool = False,
+        job_id: str | None = None,
+        can_retry: bool = False,
     ) -> Document | None:
         """Prepare outside the write transaction, then publish a complete index version."""
         attempt = uuid.uuid4().hex
         claim = update(Document).where(Document.id == document_id)
-        if not force:
-            claim = claim.where(~Document.ready_for_search())
+        if job_id is not None:
+            claim = claim.where(
+                Document.index_attempt == job_id,
+                Document.status.in_((DocumentStatus.PENDING, DocumentStatus.FAILED)),
+            )
+        else:
+            if not force:
+                claim = claim.where(~Document.ready_for_search())
+            # Old direct jobs may handle unreserved or legacy records only.
+            claim = claim.where(
+                Document.index_attempt.is_(None)
+                | Document.index_attempt.like("legacy-%")
+            )
         document = db.session.scalar(
             claim.values(
                 index_attempt=attempt,
@@ -207,9 +275,13 @@ class IngestService:
                 if isinstance(error, DocumentProcessingError)
                 else "Could not index this document. Retry reprocessing."
             )
-            document.index_attempt = None
-            document.status = DocumentStatus.FAILED
-            document.error_message = message
+            transient = is_transient_index_error(error)
+            retry_pending = job_id is not None and transient and can_retry
+            document.index_attempt = job_id if retry_pending else None
+            document.status = (
+                DocumentStatus.PENDING if retry_pending else DocumentStatus.FAILED
+            )
+            document.error_message = None if retry_pending else message
             db.session.commit()
             logger.warning(
                 "Index attempt %s failed for document %s (%s)",
@@ -217,7 +289,12 @@ class IngestService:
                 document_id,
                 type(error).__name__,
             )
-            raise DocumentProcessingError(message) from None
+            failure = (
+                TransientDocumentProcessingError
+                if transient
+                else DocumentProcessingError
+            )
+            raise failure(message) from None
 
     @staticmethod
     def _index_version(

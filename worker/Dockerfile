@@ -17,11 +17,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/app /app/app
 
 # Copy worker code
-COPY worker/tasks.py .
+COPY worker/tasks.py /app/worker/tasks.py
 
 # Set environment variables
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
 
 # Run Celery worker
-CMD ["celery", "-A", "tasks.celery_app", "worker", "--loglevel=info", "--concurrency=2"]
+CMD ["celery", "-A", "worker.tasks:celery_app", "worker", "--loglevel=info", "--concurrency=2"]

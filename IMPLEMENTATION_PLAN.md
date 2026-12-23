@@ -27,7 +27,7 @@ Proof — two users, session switches, membership removal and document deletion.
 Trace services/ingest.py, rag.embed_chunks, worker/tasks.py and document reprocessing. Mark ready only after embeddings persist. Filter both retrieval paths by readiness. Use deterministic per-version chunk identities and idempotent vector writes. Roll back or clean up incomplete versions. Prevent late jobs from restoring deleted files. Include reversible migration if needed.
 Proof — simulate failure after a partial embedding batch, retry twice, reprocess changed text and delete during processing. Verify exactly one searchable current version, no partial results and explicit failure state.
 
-## [ ] 06 Queue uploads and reprocessing
+## [x] 06 Queue uploads and reprocessing
 
 Replace inline extraction/embedding in documents.py with Celery dispatch after commit. Align worker imports, task registration, broker, DB and shared upload path with Compose. Return 202 with document ID and status. Handle dispatch failure. Bound retries to transient errors with backoff. Validate file type and size before queuing.
 Proof — with a real worker stopped, upload a synthetic PDF and observe queued state. Start the worker and retrieve the indexed passage. Test broker failure, malformed input and reprocessing. Verify work executes outside Flask.

@@ -74,7 +74,7 @@ export interface DocumentListResponse {
 export interface DocumentUploadResponse {
   id: string
   filename: string
-  status: string
+  status: Document['status']
   message: string
   collection_id: string | null
 }

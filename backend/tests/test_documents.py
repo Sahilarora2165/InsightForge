@@ -4,31 +4,17 @@ Tests for document API endpoints.
 
 import io
 from pathlib import Path
-from unittest.mock import Mock
 
 import fitz
-import pytest
 from flask.testing import FlaskClient
 
 from app.models import UserRole
-from app.services.rag import RAGService
-
-
-@pytest.fixture
-def document_embeddings(monkeypatch: pytest.MonkeyPatch, chroma_client: Mock) -> Mock:
-    embed = Mock()
-    monkeypatch.setattr(RAGService, "embed_chunks", embed)
-    monkeypatch.setattr(
-        RAGService, "embed_texts_batch", lambda self, texts: [[1.0, 0.0]] * len(texts)
-    )
-    monkeypatch.setattr(RAGService, "prune_document_embeddings", Mock())
-    return embed
 
 
 class TestDocumentUpload:
     """Tests for document upload endpoint."""
 
-    def test_upload_pdf(self, client: FlaskClient, auth_headers, document_embeddings):
+    def test_upload_pdf(self, client: FlaskClient, auth_headers, dispatch):
         """Test uploading a PDF document."""
         with fitz.open() as pdf:
             pdf.new_page().insert_text((72, 72), "Synthetic PDF test passage.")
@@ -39,12 +25,12 @@ class TestDocumentUpload:
             data=data,
             content_type="multipart/form-data",
         )
-        assert response.status_code == 201
+        assert response.status_code == 202
         assert response.json["id"]
-        assert response.json["status"] == "processed"
-        document_embeddings.assert_called_once()
+        assert response.json["status"] == "pending"
+        dispatch.assert_called_once()
 
-    def test_upload_txt(self, client: FlaskClient, auth_headers, document_embeddings):
+    def test_upload_txt(self, client: FlaskClient, auth_headers, dispatch):
         """Test uploading a text document."""
         data = {
             "file": (io.BytesIO(b"This is test content for the document."), "test.txt")
@@ -55,9 +41,9 @@ class TestDocumentUpload:
             data=data,
             content_type="multipart/form-data",
         )
-        assert response.status_code == 201
-        assert response.json["status"] == "processed"
-        document_embeddings.assert_called_once()
+        assert response.status_code == 202
+        assert response.json["status"] == "pending"
+        dispatch.assert_called_once()
 
     def test_upload_no_auth(self, client: FlaskClient):
         """Test upload without authentication."""
@@ -128,7 +114,7 @@ class TestDocumentDelete:
     """Tests for document deletion endpoint."""
 
     def test_delete_document(
-        self, client: FlaskClient, auth_headers, test_document, document_embeddings
+        self, client: FlaskClient, auth_headers, test_document, chroma_client
     ):
         """Test deleting a document."""
         response = client.delete(
@@ -155,7 +141,7 @@ class TestDocumentReprocessing:
         db_session,
         test_user,
         test_document,
-        document_embeddings,
+        dispatch,
     ):
         test_user.role = UserRole.EDITOR
         db_session.commit()
@@ -166,6 +152,6 @@ class TestDocumentReprocessing:
             f"/api/documents/{test_document.id}/reprocess",
             headers=auth_headers,
         )
-        assert response.status_code == 200
-        assert response.json["status"] == "processed"
-        document_embeddings.assert_called_once()
+        assert response.status_code == 202
+        assert response.json["status"] == "pending"
+        dispatch.assert_called_once()
