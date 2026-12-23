@@ -1,326 +1,93 @@
-# IMPLEMENTATION_PLAN.md — InsightForge 2.0 ordered migration plan
+# InsightForge | ordered delivery
 
-**Execution rule:** Complete one phase at a time. Do not start the next phase until the current phase's acceptance checks pass. Commit or create a clear Git checkpoint between phases.
+Use `python3 scripts/task.py next` from updated main. Each card is one PR. Keep IDs and headings stable. The former migration is archived in commit a63fd45. Evidence belongs in the PR or a reproducible report. Never mark work based on a mock when the proof requires live services.
 
-**Target:** Replace the Flask/Chroma implementation with FastAPI + PostgreSQL/pgvector while preserving the current React product and making RAG measurable.  
-**Do not:** rewrite the frontend, add agents, add paid APIs, add semantic caching, or refactor unrelated code.
+## [ ] 01 Restore a trustworthy PR baseline
 
----
+Inspect .github/workflows/ci.yml, backend/tests/{conftest,test_ask}.py, frontend/package.json and docker-compose.yml. Run the current checks first. Compare stale ask/history paths, citations and status expectations with Flask routes and the React client. Isolate model calls using deterministic fixtures. Repair actual CI setup failures without changing product behavior. Build the worker from repository root with worker/Dockerfile. Run image checks on PRs too so planned checks do not skip. Record exact setup and commands in docs/testing.md.
+Proof — fresh environments run the documented checks. Assert one successful answer and one explicit service failure separately. No blanket 200-or-503 acceptance. Verify all PR jobs, including images, complete successfully. If inherited issues require more work, isolate fixes in reviewable commits on this branch.
 
-## Phase 0 — Protect the repository and establish a baseline
+## [ ] 02 Enforce document and collection permissions
 
-**Why first:** The project already contains a working UI, a Flask API, database models, tests and sample data. A blind rewrite can destroy working functionality or local data.
+Trace backend/app/api/documents.py, collection routes, membership models and the download caller. Centralize the role decision for list, detail, download, upload, delete, reprocess and membership. Preserve private legacy documents. Send authenticated downloads through the existing API client.
+Proof — table-driven tests for owner, editor, viewer, outsider and revoked user. Assert denied operations have no side effects. In a browser open an allowed file and verify permission changes take effect.
 
-### Tasks
+## [ ] 03 Share authorized retrieval across both ask routes
 
-- [ ] Inspect `git status`, current branch and latest commit. Do not overwrite user changes.
-- [ ] Create a migration branch such as `refactor/insightforge-fastapi-v2`.
-- [ ] Make a local backup of any PostgreSQL database, SQLite database, upload directory and Chroma data that may contain useful records. Do not commit backups.
-- [ ] Inspect `frontend/src/api/index.ts`, `frontend/src/types/` and all page callers. Create a list of API routes and response fields the UI currently consumes.
-- [ ] Run existing backend tests, frontend type-check/build, lint and Docker build where possible. Record failures before making changes.
-- [ ] Inspect current models and migrations. Map existing entities to the target model in `PROJECT_SPEC.md`.
-- [ ] Inspect the current Celery task module, upload route, RAG service and Docker Compose. Confirm which flows actually execute.
-- [ ] Identify tracked runtime artifacts such as `backend/data/chroma`, uploaded PDFs, `.db` files, logs, model files or local `.env` files. Do not delete them during this phase.
-- [ ] Create a short `MIGRATION_NOTES.md` only if needed to record endpoint/schema compatibility decisions.
+In backend/app/api/ask.py and services/rag.py resolve the allowed document set once per request. Apply it to Chroma metadata filters and the BM25 SQL query before ranking. Empty scope returns no results. Route JSON and stream through the same preparation function. Bypass existing answer and serialized BM25 caches until card 13. Remove unsafe pickle reads.
+Proof — test two collections with a shared term, one shared document and one private document. Assert candidate IDs, prompt, stream, citations and JSON stay within scope. Include empty scope, revoked access and All Documents. Exercise both engines against an isolated Chroma instance and test DB.
 
-### Acceptance checks
+## [ ] 04 Keep chat history inside its original scope
 
-- [ ] Working tree is understood and user changes are safe.
-- [ ] A rollback branch/checkpoint exists.
-- [ ] Baseline failures are recorded.
-- [ ] Frontend route/contract inventory exists.
-- [ ] No code has been deleted or data reset.
+Inspect _fetch_chat_history, QAHistory, session listing, feedback and frontend/src/pages/ChatPage.tsx. Bind conversations to the authenticated user and selected collection. Restore the scope on session selection. Check source access again before reusing, displaying or exporting history. Hide unverifiable legacy answers conservatively.
+Proof — two users, session switches, membership removal and document deletion. Verify follow-up context, history, export and feedback. A revoked source never appears in a subsequent prompt.
 
-**Stop here if the baseline or data state is unclear. Report the blocker instead of guessing.**
+## [ ] 05 Make document readiness truthful
 
----
+Trace services/ingest.py, rag.embed_chunks, worker/tasks.py and document reprocessing. Mark ready only after embeddings persist. Filter both retrieval paths by readiness. Use deterministic per-version chunk identities and idempotent vector writes. Roll back or clean up incomplete versions. Prevent late jobs from restoring deleted files. Include reversible migration if needed.
+Proof — simulate failure after a partial embedding batch, retry twice, reprocess changed text and delete during processing. Verify exactly one searchable current version, no partial results and explicit failure state.
 
-## Phase 1 — FastAPI application foundation
+## [ ] 06 Queue uploads and reprocessing
 
-**Goal:** Introduce a running FastAPI application without changing the RAG algorithm or database backend in the same step.
+Replace inline extraction/embedding in documents.py with Celery dispatch after commit. Align worker imports, task registration, broker, DB and shared upload path with Compose. Return 202 with document ID and status. Handle dispatch failure. Bound retries to transient errors with backoff. Validate file type and size before queuing.
+Proof — with a real worker stopped, upload a synthetic PDF and observe queued state. Start the worker and retrieve the indexed passage. Test broker failure, malformed input and reprocessing. Verify work executes outside Flask.
 
-### Tasks
+## [ ] 07 Show real upload progress
 
-- [ ] Replace Flask app bootstrap with FastAPI app bootstrap in a controlled way.
-- [ ] Add typed settings using Pydantic Settings. Fail fast on missing production secrets; safe development defaults must not be used in production mode.
-- [ ] Add a request-scoped SQLAlchemy 2.x session dependency. Ensure sessions close after each request and transactions roll back on exceptions.
-- [ ] Add authentication dependency that validates the existing Bearer JWT contract.
-- [ ] Add consistent error response handling and request IDs.
-- [ ] Add `/health/live` and `/health/ready`. Readiness should check required dependencies, not merely return a constant success.
-- [ ] Add `/docs` through FastAPI's generated OpenAPI docs.
-- [ ] Keep route prefixes and response shapes used by the frontend. Move route groups one at a time.
-- [ ] Remove Flask-specific imports/extensions only after the equivalent FastAPI route and tests exist.
-- [ ] Do not implement vector search or Celery integration in this phase unless needed to make a minimal smoke-tested route run.
+Update frontend/src/pages/UploadPage.tsx, types and API wrapper for 202. Track by document ID. Poll individual status with bounded backoff and cleanup. Show queued, processing, ready and failed states with a permitted retry. Preserve existing routes.
+Proof — browser test two identical filenames, a refresh, failed processing and retry. Stop polling on terminal state or unmount. Confirm a ready document answers a known question.
 
-### Acceptance checks
+## [ ] 08 Build the evaluation corpus
 
-- [ ] FastAPI starts locally and in Docker.
-- [ ] `/health/live`, `/health/ready` and `/docs` work.
-- [ ] One protected test route rejects missing/invalid JWT and accepts valid JWT.
-- [ ] Frontend can reach the API base URL.
-- [ ] Existing login/refresh flow has an integration test or a documented compatibility blocker.
-- [ ] No Flask code remains on the active request path after cutover; temporary unused files are clearly documented until the phase is complete.
-
----
-
-## Phase 2 — Database foundation: SQLAlchemy 2.x + PostgreSQL + pgvector
-
-**Goal:** Make PostgreSQL the single source of truth for relational records, chunk content, vectors and full-text search.
+Create eval/ with licensed or original public sample documents and 50 human-checked JSONL questions. Include 40 answerable and 10 absent answers, exact terms, paraphrases, similar policies and multi-source cases. Record expected answer, stable evidence key (file digest, page, passage), should_abstain and fixed split. Reserve 20 cases including four refusals for final reporting.
+Proof — add a validator and run it twice after clean indexing. Check unique IDs, resolvable evidence, split counts, no overlapping questions and empty evidence for refusals. Have the owner confirm labels before claiming human review.
 
-### Tasks
+## [ ] 09 Compare retrieval strategies
 
-- [ ] Add a PostgreSQL Docker image containing the pgvector extension, matching one pinned PostgreSQL major version used by local development and CI.
-- [ ] Add the `vector` extension in an Alembic migration.
-- [ ] Create SQLAlchemy 2.x declarative models based on `PROJECT_SPEC.md`.
-- [ ] Preserve users, collections, collection members, documents, chunks, QA history, audit logs and revoked tokens only where required by existing workflows.
-- [ ] Use UUID IDs, UTC timestamps, foreign keys, unique constraints and indexes.
-- [ ] Add `vector(384)` for `all-MiniLM-L6-v2`; make the model name and dimension a paired configuration. Validate actual embedding dimension before insert.
-- [ ] Add a stored `tsvector` column for chunk text and a GIN index. Use a fixed documented text-search configuration.
-- [ ] Add B-tree indexes for collection/document joins and access filters.
-- [ ] Create Alembic migrations. Never use `metadata.create_all()` as the production schema migration mechanism.
-- [ ] Create a local database initialization command that enables extensions and runs migrations.
-- [ ] Configure tests to use PostgreSQL+pgvector. Do not rely on SQLite for vector/full-text integration tests.
-- [ ] Keep existing data safe. If old schema cannot be migrated cleanly, use a separate v2 database and write a deliberate export/reindex path. Do not drop the old database.
-
-### Acceptance checks
-
-- [ ] Empty database can be created entirely through migrations.
-- [ ] User/collection/document/chunk foreign keys and unique constraints work.
-- [ ] pgvector extension is available and a test vector can be inserted/queried.
-- [ ] Full-text search index is populated and a test query can find known text.
-- [ ] PostgreSQL integration tests pass.
-- [ ] Re-running migrations is safe and leaves schema unchanged.
-
----
-
-## Phase 3 — Authentication, collection permissions and tenant isolation
-
-**Goal:** Prove that users can only access documents and conversations they are allowed to access before any RAG work is connected.
-
-### Tasks
-
-- [ ] Port register, login, refresh, logout, current-user and password-change endpoints.
-- [ ] Preserve the frontend's JWT token field names and refresh behavior.
-- [ ] Implement a current-user dependency based only on verified JWT claims plus database lookup where required.
-- [ ] Implement reusable `require_collection_member`, `require_collection_role` and `get_accessible_document` helpers. Keep these simple and directly testable.
-- [ ] Ensure every user has a personal default collection.
-- [ ] Implement owner/editor/viewer permissions exactly as stated in `PROJECT_SPEC.md`.
-- [ ] Port list/create/get/update/delete collection and member endpoints.
-- [ ] Fix shared-collection access semantics: members can access documents in their shared collection even if another member uploaded them.
-- [ ] Every document detail/download/reprocess/delete endpoint must use collection membership/role checks, not only `uploaded_by` checks.
-- [ ] Ensure document list queries are scoped to the current user's own default collection or explicitly requested collections where membership is verified.
-- [ ] Add tests for every role and cross-user access scenario.
-
-### Acceptance checks
-
-- [ ] User A cannot access User B's private collection or documents.
-- [ ] A viewer can read/query but cannot upload/delete/manage collection members.
-- [ ] An editor can read/query/upload but cannot change collection membership/ownership.
-- [ ] An owner can manage the collection and its members.
-- [ ] A shared collection member can access documents uploaded by another member of that same collection.
-- [ ] User IDs or roles submitted in request bodies cannot override the authenticated identity.
-- [ ] All authorization tests run against PostgreSQL.
-
-**Do not connect retrieval until these tests pass.**
-
----
-
-## Phase 4 — Document upload and asynchronous ingestion
-
-**Goal:** Make the Celery worker genuinely responsible for file processing. The HTTP request must not parse documents or generate embeddings.
-
-### Tasks
-
-- [ ] Port document upload/list/detail/download/delete/reprocess endpoints.
-- [ ] Validate extension, size, content type and empty-file conditions.
-- [ ] Save files under generated UUID-based paths. Use one persistent volume mounted at the same absolute location in API and worker containers.
-- [ ] Calculate SHA-256 and deduplicate only inside the same collection/access scope.
-- [ ] Save a document row with `pending` status and commit it before queue submission.
-- [ ] Enqueue the Celery task and return HTTP 202 immediately with document ID and `pending` state.
-- [ ] If queue submission fails, mark the document failed with a safe actionable error; do not leave it pending forever.
-- [ ] Implement worker task: pending → processing → processed/failed.
-- [ ] Extract text for PDF/DOCX/TXT/Markdown and preserve page/paragraph metadata.
-- [ ] Reject scanned/image-only or empty-text PDFs with a clear failure reason. Do not add OCR in this phase.
-- [ ] Implement structure-aware chunking at the initial settings in `PROJECT_SPEC.md`.
-- [ ] Generate embeddings using the configured local Sentence Transformers model. Validate vector dimension.
-- [ ] Persist all chunks, embeddings and search vectors consistently. Use a transaction and clean handling for partial failures.
-- [ ] Add bounded retry with exponential backoff for transient failures.
-- [ ] Make processing idempotent. Re-running a document task must not duplicate chunks.
-- [ ] Add a manual reprocess endpoint that queues the same idempotent task.
-- [ ] Update frontend polling only if the current document polling cannot represent the new pending/processing/processed/failed state.
-
-### Acceptance checks
-
-- [ ] Upload returns before file extraction/embedding completes (HTTP 202).
-- [ ] Worker receives and completes a document task.
-- [ ] Frontend sees status changes without blocking the upload request.
-- [ ] A valid document creates the expected chunks with page metadata and vectors.
-- [ ] Invalid/empty document becomes failed with a readable error.
-- [ ] A temporary worker/model failure can be retried within a bounded policy.
-- [ ] Reprocessing the same document creates no duplicate chunks/vectors.
-- [ ] Deleting a document removes database chunks/vectors and stored file safely.
-- [ ] No document becomes searchable before its chunk/vector persistence succeeds.
-
----
-
-## Phase 5 — Core RAG retrieval pipeline
-
-**Goal:** Implement one transparent, tested pipeline. Do not add cache or conversation-memory complexity.
-
-### Tasks
-
-- [ ] Implement `embed_query()` using exactly the same embedding model/version and dimension as document ingestion.
-- [ ] Implement collection-scoped dense retrieval using pgvector cosine distance.
-- [ ] Implement collection-scoped PostgreSQL full-text search using `tsvector`, a GIN index and `ts_rank_cd`.
-- [ ] Implement RRF with stable rank positions and deduplication by chunk ID.
-- [ ] Implement cross-encoder reranking of fused candidates and keep top 5 evidence chunks.
-- [ ] Load embedding/reranker models once per process. Add a documented fallback behavior if a model is unavailable; make the fallback visible in logs/metrics.
-- [ ] Add a context builder that respects a configured context token budget and retains all source metadata.
-- [ ] Add a local Ollama generation client with timeout, structured error handling and environment-configured model name.
-- [ ] Write a grounded prompt that treats source text as untrusted data and tells the LLM to abstain when evidence is insufficient.
-- [ ] Construct citations from database chunk rows, not from arbitrary LLM-produced identifiers.
-- [ ] Persist question, answer, collection/session, citations, model and stage timings if the existing chat UI needs history.
-- [ ] Port `/api/ask`, `/api/history` and `/api/sessions` contracts.
-- [ ] Keep retrieval scoped by authorized collection in both dense and lexical SQL before `ORDER BY`/`LIMIT`.
-- [ ] Do not implement response caching, semantic caching, BM25 or agents.
-
-### Acceptance checks
-
-- [ ] Dense search returns relevant chunks from the selected collection only.
-- [ ] Full-text search returns lexical matches from the selected collection only.
-- [ ] RRF ranks/deduplicates correctly (unit tests with fixed ranked lists).
-- [ ] Cross-encoder reorders fixed examples as expected (mock in normal unit tests; optional real-model smoke test).
-- [ ] Answer citations correspond to actual selected chunks and include document/page metadata.
-- [ ] A question against an empty collection abstains safely.
-- [ ] A question whose evidence is absent does not receive a fabricated factual answer in the curated test set.
-- [ ] No unauthorized collection data appears in retrieved candidates, answers or citations.
-- [ ] API request/response remains compatible with the frontend.
-
----
-
-## Phase 6 — Evaluation dataset, metrics and reproducible experiments
-
-**Goal:** Make retrieval improvements measurable. This is a core project feature, not optional polish.
-
-### Tasks
-
-- [ ] Select sample documents that can legally be committed as project fixtures. Do not commit private or copyrighted documents without permission.
-- [ ] Prepare 30–50 manually verified question cases initially; expand to 50–100 when the first set is reliable.
-- [ ] Store cases in `backend/evaluation/dataset.jsonl` with case ID, question, expected answer, relevant chunk/source keys and `should_abstain`.
-- [ ] Make chunk/source identifiers stable across re-ingestion, or use a stable source key based on file checksum, page and chunk index.
-- [ ] Implement Recall@5, MRR@10 and nDCG@10 with unit tests on known ranking examples.
-- [ ] Implement citation correctness and abstention accuracy checks.
-- [ ] Add an evaluation runner that can run dense-only, lexical-only, hybrid+RRF, and hybrid+RRF+reranking configurations against the same dataset.
-- [ ] Record stage timings and calculate mean, p50 and p95 where sample counts permit.
-- [ ] Save structured results to JSON and a human-readable Markdown report.
-- [ ] Add optional RAGAS evaluation using a local Ollama judge only after deterministic retrieval metrics work. Keep it out of regular CI.
-- [ ] Record model names, chunk settings, top-k settings, dataset version, hardware and date with every report.
-
-### Acceptance checks
-
-- [ ] Metric functions have deterministic unit tests.
-- [ ] Evaluation runner completes against the local test corpus.
-- [ ] All four retrieval configurations produce comparable output files.
-- [ ] Reports contain sample count and real computed scores, not hardcoded example numbers.
-- [ ] A reader can explain which retrieval configuration performs better and where it fails.
-- [ ] No paid LLM API is used.
-
----
-
-## Phase 7 — Reliability, observability, CI and Docker cleanup
-
-**Goal:** Make the project reproducible and prove the key workflows automatically.
-
-### Tasks
-
-- [ ] Add structured logs with request IDs and Celery task IDs. Do not log passwords, JWTs, raw document contents or secrets.
-- [ ] Record stage-level query timings and ingestion durations.
-- [ ] Add liveness/readiness checks for FastAPI and required dependencies.
-- [ ] Add API integration tests for auth, upload lifecycle, ask, citations, collections, roles, history and feedback.
-- [ ] Add PostgreSQL+pgvector service to GitHub Actions. Enable the extension before tests.
-- [ ] Make Ruff, pytest, frontend type-check/build and Docker image build required gates. Remove `continue-on-error: true` from mandatory jobs.
-- [ ] Keep the default CI path independent of downloading LLM/reranker weights. Mock those calls.
-- [ ] Add optional manual command for local model end-to-end smoke test.
-- [ ] Update Docker Compose to run `db`, `redis`, `api`, `worker` and `frontend`. Remove Chroma service only after pgvector implementation passes.
-- [ ] Pin compatible Docker image major versions. Do not silently move PostgreSQL major versions with an existing data volume.
-- [ ] Verify API and worker mount the same upload storage volume.
-- [ ] Ensure production-mode configuration refuses weak default secrets and debug mode.
-
-### Acceptance checks
-
-- [ ] A fresh clone can be set up using the README.
-- [ ] `docker compose up --build` starts the documented services.
-- [ ] Migrations apply on a fresh PostgreSQL+pgvector database.
-- [ ] Backend tests, frontend checks and Docker builds pass in CI.
-- [ ] CI does not silently ignore failure of required quality checks.
-- [ ] Logs allow one request/task to be traced without exposing private content.
-- [ ] Liveness and readiness endpoints return truthful status.
-
----
-
-## Phase 8 — Cutover, remove dead code, docs and demo
-
-**Goal:** Finish with one understandable codebase, not a half-migrated hybrid.
-
-### Tasks
-
-- [ ] Verify the frontend works against the FastAPI backend for login, upload, status polling, collections, query, citations, history and feedback. Verify admin pages if they remain in scope.
-- [ ] Run the full backend test suite, frontend type-check/build, evaluation runner and Docker build from a clean checkout.
-- [ ] Reindex required sample documents from original files into pgvector. Do not attempt to rely on the old Chroma binary store as the new source of truth.
-- [ ] Keep a backup of old relational data/Chroma data until the new version has been verified. Do not delete user data without approval.
-- [ ] Remove Flask packages, Flask extensions, Flask application code and obsolete configuration only after no active references remain.
-- [ ] Remove ChromaDB, `rank-bm25`, pickle-based BM25 cache code and obsolete Redis cache code after proving they are unused.
-- [ ] Remove tracked generated databases, vector files and local runtime artifacts from Git history/current tree only with care; add suitable `.gitignore` rules. Do not rewrite Git history unless explicitly requested.
-- [ ] Update README architecture, screenshots, API examples, setup, model instructions, tests, evaluation results and known limitations.
-- [ ] Ensure README uses the actual repo URL/path and contains no default production credentials or fake acceptance numbers.
-- [ ] Add a short architecture decision record explaining why pgvector replaced Chroma and why the app uses hybrid search + RRF + reranking.
-- [ ] Deploy a demo only if free hosting and model constraints make it viable. Otherwise document a reproducible local demo; do not spend time fighting expensive hosting.
-- [ ] Update resume bullets only to match features that are implemented and tested.
-
-### Final acceptance checklist
-
-- [ ] FastAPI is the only active backend.
-- [ ] Frontend core flows work.
-- [ ] Celery ingestion is genuinely asynchronous and idempotent.
-- [ ] PostgreSQL+pgvector stores chunks and embeddings.
-- [ ] PostgreSQL full-text search is implemented and correctly named.
-- [ ] Dense + lexical + RRF + reranking works.
-- [ ] Citations are backend-derived and verifiable.
-- [ ] Access-control and tenant-isolation tests pass.
-- [ ] Evaluation produces genuine Recall@5, MRR@10, nDCG@10 and latency results.
-- [ ] CI gates pass and use PostgreSQL+pgvector.
-- [ ] Docker Compose starts from a clean setup.
-- [ ] README describes the actual implementation, not the old Flask/Chroma state.
-- [ ] No paid API key is required for the core demo.
-
----
-
-## How the owner should ask an AI coding agent to work
-
-Use one phase per request. Do not ask the agent to "finish all of InsightForge 2.0" in one prompt.
-
-### First prompt — audit only
-
-```text
-Read AGENTS.md, PROJECT_SPEC.md and IMPLEMENTATION_PLAN.md fully.
-Execute Phase 0 only. Do not modify application code. Inspect the repository, frontend API contracts, tests, data files and current Git state. Return the baseline report and migration map required by Phase 0. Do not start Phase 1.
-```
-
-### Subsequent prompt — one phase at a time
-
-```text
-Read AGENTS.md, PROJECT_SPEC.md and IMPLEMENTATION_PLAN.md.
-Implement Phase <N> only. First inspect all relevant code and tests, state a plan of no more than 7 steps, then implement the smallest complete changes for this phase. Add/update tests as you go. Preserve frontend API contracts. Do not start later phases. Run the phase's acceptance checks and report exact commands and results. Do not claim a check passed unless it actually passed.
-```
-
-### When an AI agent starts making unnecessary changes
-
-```text
-Stop. Re-read AGENTS.md. Revert only the unrelated changes you introduced in this turn. Continue the current phase only. Do not add dependencies or features outside its acceptance checklist. Show the exact failing test or requirement that justifies each remaining change.
-```
-
-### When context/token budget is low
-
-```text
-Do not restart or re-explain the whole project. Read AGENTS.md and only the relevant sections of PROJECT_SPEC.md / the current IMPLEMENTATION_PLAN.md phase. Inspect git diff and the current phase checklist, then continue from the first unchecked item. Do not repeat completed work. Before stopping, update the checklist and report exact remaining tasks and test state.
-```
+Add a CLI in eval/ using production retrieval functions. Compare BM25, dense, hybrid RRF and hybrid plus cross-encoder on the same development queries. Request at least ten ranked candidates for MRR. Disable answer caching. Record model versions, corpus digest, parameters, hardware, warmups and per-query timing.
+Proof — test hand-calculated Recall@5 and MRR@10 with misses and multiple relevant passages. Exclude absent answers from retrieval averages. Run all four modes on development data and save measured p50/p95 retrieval time, sample counts and failures. Never silently substitute a missing reranker.
+
+## [ ] 10 Calibrate refusals and fallback behavior
+
+In rag.py separate RRF rank scores from reranker output. The current k=60 normalized fusion score cannot reach 0.4. Use development cases to select a documented threshold for each supported score space. If fallback lacks reliable evidence, return a clear unavailable state. Share decisions with streaming. Keep model errors distinct from insufficient evidence.
+Proof — test boundary values, empty results, missing reranker, unsupported questions and document text containing instructions. Record false refusals and unsupported answers on development cases. Do not tune on the held-out set.
+
+## [ ] 11 Return verifiable citations
+
+In build_context, generate_answer and ask map source IDs to exact indexed spans. Validate cited IDs and quoted text against supplied evidence before finalizing. Return only cited sources. Retry once or abstain on invalid references. Preserve legacy fields. Render page or paragraph and highlight the matching passage in ChatPage. Remove raw score percentages.
+Proof — test a quote beyond character 200, invented source, inaccurate quote, two sources, no page and refusal. Open the correct passage from a real answer. Manually check each claim against its evidence on a development subset.
+
+## [ ] 12 Measure answer quality
+
+Extend eval/ with an end-to-end runner and a review sheet. Score factual correctness against expected answers, supported factual claims / all factual claims, supporting citations / reviewed citations, correct refusals / absent questions and false refusals / answerable questions. Record denominators and mark empty denominators N/A. Separate human judgments from automatic span checks.
+Proof — unit-test scoring on known examples. Review development outputs with evidence, record label disagreements and save an aggregate report. Keep final cases untouched until card 17.
+
+## [ ] 13 Add versioned Redis caching
+
+Replace the process-local answer dictionary with opt-in exact-match JSON caching. Recheck access first. Key by user, authorized scope and version, question, model, prompt and retrieval settings. Bypass contextual follow-ups. Invalidate on document or membership changes including All Documents. Limit TTL and payload size. Restore BM25 caching only if measured useful, using safe data formats.
+Proof — two processes share a hit. Verify misses after edits, deletion, revocation, changed settings and new context. Redis outage or corrupt data falls back to normal retrieval. Compare warm and cold latency separately.
+
+## [ ] 14 Trace latency and failures
+
+Add request IDs and structured timing around embedding, sparse and dense search, reranking, LLM, cache and ingestion. Include model-reported token counts when available. Add optional Langfuse via the compatible official SDK, disabled by default. Capture metadata only and bound export time. Update .env.example.
+Proof — inspect one successful trace, refusal, timeout and cache hit. Verify IDs and timings, no raw content or tokens used for authentication, and continued operation with tracing disabled or unreachable.
+
+## [ ] 15 Deliver reliable streaming
+
+Use the existing /api/ask/stream route and authenticated fetch in ChatPage. Reuse JSON preparation, refusal and citation validation. Frame events with a JSON serializer. Distinguish provisional text from validated final output. Discard invalid drafts, support cancellation and persist a completed answer exactly once. Keep JSON fallback.
+Proof — test split UTF-8 frames, quotes, timeout, abort, retry and refusal. Compare final sources and access controls with JSON. Verify first visible output and completion through the actual proxy in a browser.
+
+## [ ] 16 Validate a deployable demo build
+
+Use isolated Compose volumes and synthetic data. Verify migrations, health and readiness, worker registration, Chroma persistence and Ollama reachability. Document host Ollama setup for Mac and Linux. Pin tested image versions. Disable public registration and privileged demo actions, set resource limits and rate limits, require real configuration outside development.
+Proof — clean build and restart, then automated login, upload, poll, ask, citation, refusal and permission checks. Test a dependency outage and recovery. Document restore and rollback without touching personal data.
+
+## [ ] 17 Publish reproducible benchmark results
+
+Freeze configuration and run the four retrieval modes and selected answer pipeline on the held-out split once. Report sample sizes, raw counts, review method, retrieval vs total p95, model and hardware. Separate cache hits. Generate a compact static comparison table or chart from real results in docs/ and link the report in README. Explain one failure and the latency trade-off.
+Proof — regenerate the table from saved sanitized results, validate every number and review citations manually. Label small samples and any training overlap. Never change thresholds after seeing test results without a new holdout.
+
+## [ ] 18 Package the founder demo
+
+Correct README clone URL, prerequisites, ports and unsupported claims. Provide a public-data demo script with an exact lookup, a paraphrase, a citation click and an unanswerable question. Include a 90-second walkthrough, benchmark link and one redacted trace. Prepare deployment and rollback instructions. Confirm hosting destination, spending and publication permission before external deployment.
+Proof — test instructions from a fresh checkout. Verify allowed demo behavior, limits and links in a separate browser session. Record the live URL only after checking it. If hosting or recording is pending, state the blocker and keep this card open.
