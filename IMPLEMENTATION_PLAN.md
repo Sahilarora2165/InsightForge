@@ -2,7 +2,7 @@
 
 Use `python3 scripts/task.py next` from updated main. Each card is one PR. Keep IDs and headings stable. The former migration is archived in commit a63fd45. Evidence belongs in the PR or a reproducible report. Never mark work based on a mock when the proof requires live services.
 
-## [ ] 01 Restore a trustworthy PR baseline
+## [x] 01 Restore a trustworthy PR baseline
 
 Inspect .github/workflows/ci.yml, backend/tests/{conftest,test_ask}.py, frontend/package.json and docker-compose.yml. Run the current checks first. Compare stale ask/history paths, citations and status expectations with Flask routes and the React client. Isolate model calls using deterministic fixtures. Repair actual CI setup failures without changing product behavior. Build the worker from repository root with worker/Dockerfile. Run image checks on PRs too so planned checks do not skip. Record exact setup and commands in docs/testing.md.
 Proof — fresh environments run the documented checks. Assert one successful answer and one explicit service failure separately. No blanket 200-or-503 acceptance. Verify all PR jobs, including images, complete successfully. If inherited issues require more work, isolate fixes in reviewable commits on this branch.

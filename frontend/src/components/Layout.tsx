@@ -18,7 +18,11 @@ export default function Layout() {
   const [userMenuOpen, setUserMenuOpen] = useState(false)
 
   const handleLogout = async () => {
-    try { await authApi.logout() } catch {}
+    try {
+      await authApi.logout()
+    } catch {
+      // Clear local authentication even if the server cannot sign out.
+    }
     authLogout()
     navigate('/login')
     toast.success('Signed out')

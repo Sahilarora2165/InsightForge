@@ -50,7 +50,7 @@ api.interceptors.response.use(
           originalRequest.headers.Authorization = `Bearer ${access_token}`
           return api(originalRequest)
         }
-      } catch (refreshError) {
+      } catch {
         // Refresh failed, logout user
         useAuthStore.getState().logout()
         window.location.href = '/login'

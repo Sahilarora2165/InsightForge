@@ -2,7 +2,6 @@
 Tests for authentication API endpoints.
 """
 
-import pytest
 from flask.testing import FlaskClient
 
 
@@ -16,14 +15,14 @@ class TestAuthRegister:
             json={
                 "email": "newuser@example.com",
                 "password": "securepassword123",
-                "full_name": "New User"
-            }
+                "name": "New User",
+            },
         )
         assert response.status_code == 201
         data = response.json
-        assert data["email"] == "newuser@example.com"
-        assert data["full_name"] == "New User"
-        assert "id" in data
+        assert data["user"]["email"] == "newuser@example.com"
+        assert data["user"]["name"] == "New User"
+        assert "id" in data["user"]
 
     def test_register_duplicate_email(self, client: FlaskClient, test_user):
         """Test registration with existing email fails."""
@@ -32,11 +31,11 @@ class TestAuthRegister:
             json={
                 "email": "test@example.com",
                 "password": "anotherpassword123",
-                "full_name": "Another User"
-            }
+                "name": "Another User",
+            },
         )
         assert response.status_code == 400
-        assert "already registered" in response.json["detail"].lower()
+        assert "already exists" in response.json["message"].lower()
 
     def test_register_invalid_email(self, client: FlaskClient):
         """Test registration with invalid email format."""
@@ -45,22 +44,18 @@ class TestAuthRegister:
             json={
                 "email": "invalid-email",
                 "password": "securepassword123",
-                "full_name": "Test User"
-            }
+                "name": "Test User",
+            },
         )
-        assert response.status_code == 422
+        assert response.status_code == 400
 
     def test_register_weak_password(self, client: FlaskClient):
         """Test registration with weak password."""
         response = client.post(
             "/api/auth/register",
-            json={
-                "email": "user@example.com",
-                "password": "123",
-                "full_name": "Test User"
-            }
+            json={"email": "user@example.com", "password": "123", "name": "Test User"},
         )
-        assert response.status_code == 422
+        assert response.status_code == 400
 
 
 class TestAuthLogin:
@@ -70,10 +65,7 @@ class TestAuthLogin:
         """Test successful login."""
         response = client.post(
             "/api/auth/login",
-            json={
-                "email": "test@example.com",
-                "password": "testpassword123"
-            }
+            json={"email": "test@example.com", "password": "testpassword123"},
         )
         assert response.status_code == 200
         data = response.json
@@ -85,10 +77,7 @@ class TestAuthLogin:
         """Test login with wrong password."""
         response = client.post(
             "/api/auth/login",
-            json={
-                "email": "test@example.com",
-                "password": "wrongpassword"
-            }
+            json={"email": "test@example.com", "password": "wrongpassword"},
         )
         assert response.status_code == 401
 
@@ -96,10 +85,7 @@ class TestAuthLogin:
         """Test login with non-existent email."""
         response = client.post(
             "/api/auth/login",
-            json={
-                "email": "nonexistent@example.com",
-                "password": "somepassword123"
-            }
+            json={"email": "nonexistent@example.com", "password": "somepassword123"},
         )
         assert response.status_code == 401
 
@@ -113,7 +99,7 @@ class TestAuthMe:
         assert response.status_code == 200
         data = response.json
         assert data["email"] == test_user.email
-        assert data["full_name"] == test_user.full_name
+        assert data["name"] == test_user.name
 
     def test_get_current_user_no_auth(self, client: FlaskClient):
         """Test getting current user without authentication."""
@@ -129,17 +115,13 @@ class TestAuthRefresh:
         # First login to get refresh token
         login_response = client.post(
             "/api/auth/login",
-            json={
-                "email": "test@example.com",
-                "password": "testpassword123"
-            }
+            json={"email": "test@example.com", "password": "testpassword123"},
         )
         refresh_token = login_response.json["refresh_token"]
-        
+
         # Use refresh token to get new access token
         response = client.post(
-            "/api/auth/refresh",
-            headers={"Authorization": f"Bearer {refresh_token}"}
+            "/api/auth/refresh", headers={"Authorization": f"Bearer {refresh_token}"}
         )
         assert response.status_code == 200
         assert "access_token" in response.json

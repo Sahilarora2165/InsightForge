@@ -2,21 +2,22 @@
 Tests for admin API endpoints.
 """
 
-import pytest
 from flask.testing import FlaskClient
 
 
 class TestAdminStats:
     """Tests for admin statistics endpoint."""
 
-    def test_get_stats_as_admin(self, client: FlaskClient, admin_auth_headers):
+    def test_get_stats_as_admin(
+        self, client: FlaskClient, admin_auth_headers, test_document
+    ):
         """Test getting stats as admin user."""
         response = client.get("/api/admin/stats", headers=admin_auth_headers)
         assert response.status_code == 200
         data = response.json
-        assert "total_documents" in data
-        assert "total_users" in data
-        assert "total_queries" in data
+        assert data["total_documents"] == 1
+        assert data["total_users"] == 2
+        assert data["total_questions"] == 0
 
     def test_get_stats_as_regular_user(self, client: FlaskClient, auth_headers):
         """Test getting stats as regular user (should fail)."""
@@ -47,55 +48,34 @@ class TestAdminUsers:
 
     def test_update_user_role(self, client: FlaskClient, admin_auth_headers, test_user):
         """Test updating user role as admin."""
-        response = client.patch(
+        response = client.put(
             f"/api/admin/users/{test_user.id}",
             headers=admin_auth_headers,
-            json={"role": "admin"}
+            json={"role": "admin"},
         )
         assert response.status_code == 200
+        assert response.json["role"] == "admin"
 
     def test_deactivate_user(self, client: FlaskClient, admin_auth_headers, test_user):
         """Test deactivating user as admin."""
-        response = client.patch(
+        response = client.put(
             f"/api/admin/users/{test_user.id}",
             headers=admin_auth_headers,
-            json={"is_active": False}
+            json={"is_active": False},
         )
         assert response.status_code == 200
+        assert response.json["is_active"] is False
 
 
-class TestAdminDocuments:
-    """Tests for admin document management endpoints."""
-
-    def test_list_all_documents_as_admin(
-        self, client: FlaskClient, admin_auth_headers, test_document
-    ):
-        """Test listing all documents as admin."""
-        response = client.get("/api/admin/documents", headers=admin_auth_headers)
-        assert response.status_code == 200
-        data = response.json
-        assert "documents" in data
-
-    def test_reprocess_document(
-        self, client: FlaskClient, admin_auth_headers, test_document
-    ):
-        """Test reprocessing a document as admin."""
-        response = client.post(
-            f"/api/admin/documents/{test_document.id}/reprocess",
-            headers=admin_auth_headers
-        )
-        assert response.status_code in [200, 202]
-
-
-class TestAdminSystem:
+class TestAdminPerformance:
     """Tests for admin system endpoints."""
 
-    def test_get_system_info(self, client: FlaskClient, admin_auth_headers):
-        """Test getting system information as admin."""
-        response = client.get("/api/admin/system", headers=admin_auth_headers)
+    def test_get_performance(self, client: FlaskClient, admin_auth_headers):
+        """Test getting performance information as admin."""
+        response = client.get("/api/admin/performance", headers=admin_auth_headers)
         assert response.status_code == 200
 
-    def test_get_system_info_no_auth(self, client: FlaskClient):
+    def test_get_performance_no_auth(self, client: FlaskClient):
         """Test getting system info without authentication."""
-        response = client.get("/api/admin/system")
+        response = client.get("/api/admin/performance")
         assert response.status_code == 401

@@ -1,125 +1,167 @@
-"""
-Tests for ask/RAG API endpoints.
-"""
+"""Contract tests for the JSON ask, history and feedback routes."""
+
+from dataclasses import replace
+from unittest.mock import Mock
 
 import pytest
+import requests
 from flask.testing import FlaskClient
+from sqlalchemy.orm import Session
+
+from app.models import Chunk, Document, QAHistory
+from app.services import rag
+
+QUESTION = "How many vacation days can employees carry over?"
+ANSWER = "Employees can carry over five days. [Source 1]"
 
 
-class TestAskEndpoint:
-    """Tests for the ask question endpoint."""
+@pytest.fixture
+def ollama_generate(
+    monkeypatch: pytest.MonkeyPatch,
+    chroma_client: Mock,
+    test_document: Document,
+    test_chunk: Chunk,
+) -> Mock:
+    result = rag.SearchResult(
+        chunk_id=test_chunk.id,
+        document_id=test_document.id,
+        document_name=test_document.original_filename,
+        text=test_chunk.text,
+        page_number=test_chunk.page_number,
+        paragraph_number=None,
+        score=0.8,
+    )
+    other_result = replace(
+        result, chunk_id="second-result", text="Other vacation guidance."
+    )
+    monkeypatch.setattr(
+        rag.RAGService, "dense_search", Mock(return_value=[result, other_result])
+    )
+    monkeypatch.setattr(rag.RAGService, "sparse_search", Mock(return_value=[]))
+    monkeypatch.setattr(rag.RAGService, "_cross_encoder_loaded", True)
+    reranker = Mock()
+    reranker.predict.return_value = [0.8, 0.7]
+    monkeypatch.setattr(rag.RAGService, "_cross_encoder", reranker)
+    monkeypatch.setattr(rag, "_query_cache", {})
+    monkeypatch.setattr(
+        rag, "_cache_stats", {"hits": 0, "misses": 0, "saved_time_ms": 0}
+    )
 
-    def test_ask_question(
-        self, client: FlaskClient, auth_headers, test_document, test_chunks
-    ):
-        """Test asking a question."""
-        response = client.post(
-            "/api/ask/",
-            headers=auth_headers,
-            json={"question": "What is the test content about?"}
-        )
-        # May return 200 or 503 if Ollama is not available
-        assert response.status_code in [200, 503]
-        
-        if response.status_code == 200:
-            data = response.json
-            assert "answer" in data
-            assert "sources" in data
-
-    def test_ask_empty_question(self, client: FlaskClient, auth_headers):
-        """Test asking empty question."""
-        response = client.post(
-            "/api/ask/",
-            headers=auth_headers,
-            json={"question": ""}
-        )
-        assert response.status_code == 422
-
-    def test_ask_no_auth(self, client: FlaskClient):
-        """Test asking question without authentication."""
-        response = client.post(
-            "/api/ask/",
-            json={"question": "What is this about?"}
-        )
-        assert response.status_code == 401
-
-    def test_ask_with_top_k(self, client: FlaskClient, auth_headers):
-        """Test asking question with custom top_k."""
-        response = client.post(
-            "/api/ask/",
-            headers=auth_headers,
-            json={
-                "question": "What is this about?",
-                "top_k": 5
-            }
-        )
-        assert response.status_code in [200, 503]
+    response = Mock()
+    response.json.return_value = {"response": ANSWER}
+    post = Mock(return_value=response)
+    monkeypatch.setattr(rag.requests, "post", post)
+    return post
 
 
-class TestAskHistory:
-    """Tests for Q&A history endpoint."""
+def test_ask_returns_citation_and_history(
+    client: FlaskClient,
+    auth_headers: dict[str, str],
+    ollama_generate: Mock,
+    test_document: Document,
+    test_chunk: Chunk,
+) -> None:
+    response = client.post(
+        "/api/ask", headers=auth_headers, json={"question": QUESTION, "top_k": 1}
+    )
+    assert response.status_code == 200, response.get_json()
+    answer = response.get_json()
+    assert answer["answer"] == ANSWER
+    assert answer["qa_id"]
+    assert answer["citations"] == [
+        {
+            "document_id": test_document.id,
+            "document_name": test_document.original_filename,
+            "page_number": 2,
+            "paragraph_number": None,
+            "text_snippet": test_chunk.text,
+            "relevance_score": 0.8,
+        }
+    ]
+    ollama_generate.assert_called_once()
+    assert test_chunk.text in ollama_generate.call_args.kwargs["json"]["prompt"]
 
-    def test_get_history(self, client: FlaskClient, auth_headers):
-        """Test getting Q&A history."""
-        response = client.get("/api/ask/history", headers=auth_headers)
-        assert response.status_code == 200
-        data = response.json
-        assert "history" in data
-        assert isinstance(data["history"], list)
-
-    def test_get_history_pagination(self, client: FlaskClient, auth_headers):
-        """Test Q&A history pagination."""
-        response = client.get(
-            "/api/ask/history?page=1&page_size=10",
-            headers=auth_headers
-        )
-        assert response.status_code == 200
-
-    def test_get_history_no_auth(self, client: FlaskClient):
-        """Test getting history without authentication."""
-        response = client.get("/api/ask/history")
-        assert response.status_code == 401
+    history = client.get(
+        "/api/history",
+        headers=auth_headers,
+        query_string={"session_id": answer["session_id"], "limit": 1},
+    )
+    assert history.status_code == 200
+    data = history.get_json()
+    assert data["session_id"] == answer["session_id"]
+    assert data["total"] == 1
+    assert data["messages"][0]["id"] == answer["qa_id"]
+    assert data["messages"][0]["citations"] == answer["citations"]
 
 
-class TestFeedbackEndpoint:
-    """Tests for feedback endpoint."""
+def test_ask_reports_generation_failure_without_saving_history(
+    client: FlaskClient,
+    auth_headers: dict[str, str],
+    ollama_generate: Mock,
+    db_session: Session,
+) -> None:
+    ollama_generate.side_effect = requests.ConnectionError("Ollama unavailable")
+    response = client.post(
+        "/api/ask", headers=auth_headers, json={"question": QUESTION}
+    )
 
-    def test_submit_feedback(self, client: FlaskClient, auth_headers):
-        """Test submitting feedback for an answer."""
-        # First create a Q&A entry (mocked scenario)
-        # In real test, would need to actually ask a question first
-        response = client.post(
-            "/api/feedback/",
-            headers=auth_headers,
-            json={
-                "qa_id": 1,
-                "is_helpful": True,
-                "feedback_text": "Very helpful answer!"
-            }
-        )
-        # May return 200 or 404 depending on whether QA entry exists
-        assert response.status_code in [200, 404]
+    assert response.status_code == 500
+    assert response.get_json() == {
+        "error": "Query Failed",
+        "message": "Ollama unavailable",
+    }
+    ollama_generate.assert_called_once()
+    assert db_session.query(QAHistory).count() == 0
 
-    def test_submit_negative_feedback(self, client: FlaskClient, auth_headers):
-        """Test submitting negative feedback."""
-        response = client.post(
-            "/api/feedback/",
-            headers=auth_headers,
-            json={
-                "qa_id": 1,
-                "is_helpful": False,
-                "feedback_text": "The answer was not relevant."
-            }
-        )
-        assert response.status_code in [200, 404]
 
-    def test_submit_feedback_no_auth(self, client: FlaskClient):
-        """Test submitting feedback without authentication."""
-        response = client.post(
-            "/api/feedback/",
-            json={
-                "qa_id": 1,
-                "is_helpful": True
-            }
-        )
-        assert response.status_code == 401
+def test_ask_rejects_empty_question(
+    client: FlaskClient, auth_headers: dict[str, str]
+) -> None:
+    response = client.post("/api/ask", headers=auth_headers, json={"question": ""})
+    assert response.status_code == 400
+    assert response.get_json()["details"][0]["loc"] == ["question"]
+
+
+@pytest.mark.parametrize(
+    "method,path",
+    [
+        ("POST", "/api/ask"),
+        ("GET", "/api/history"),
+        ("POST", "/api/feedback"),
+    ],
+)
+def test_routes_require_authentication(
+    client: FlaskClient, method: str, path: str
+) -> None:
+    assert client.open(path, method=method).status_code == 401
+
+
+@pytest.mark.parametrize("thumb", ["up", "down"])
+def test_feedback_is_saved(
+    client: FlaskClient,
+    auth_headers: dict[str, str],
+    ollama_generate: Mock,
+    thumb: str,
+) -> None:
+    ask = client.post("/api/ask", headers=auth_headers, json={"question": QUESTION})
+    assert ask.status_code == 200
+    qa_id = ask.get_json()["qa_id"]
+    response = client.post(
+        "/api/feedback",
+        headers=auth_headers,
+        json={"qa_id": qa_id, "thumb": thumb, "comment": "Test feedback"},
+    )
+    assert response.status_code == 200
+    saved = client.get(f"/api/feedback/{qa_id}", headers=auth_headers)
+    assert saved.status_code == 200
+    assert saved.get_json()["feedback"] == thumb
+    assert saved.get_json()["comment"] == "Test feedback"
+
+
+def test_feedback_for_missing_answer(
+    client: FlaskClient, auth_headers: dict[str, str]
+) -> None:
+    response = client.post(
+        "/api/feedback", headers=auth_headers, json={"qa_id": "missing", "thumb": "up"}
+    )
+    assert response.status_code == 404

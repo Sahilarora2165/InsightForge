@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import { BrowserRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import LoginPage from '../pages/LoginPage'
 
@@ -40,7 +40,7 @@ const queryClient = new QueryClient({
 const renderWithProviders = (component: React.ReactNode) => {
   return render(
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>{component}</BrowserRouter>
+      <MemoryRouter>{component}</MemoryRouter>
     </QueryClientProvider>
   )
 }
@@ -53,19 +53,15 @@ describe('LoginPage', () => {
   it('renders login form by default', () => {
     renderWithProviders(<LoginPage />)
     
-    expect(screen.getByText('Welcome Back')).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('you@example.com')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'InsightForge' })).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('you@company.com')).toBeInTheDocument()
     expect(screen.getByPlaceholderText('••••••••')).toBeInTheDocument()
   })
 
-  it('switches to register form when clicking create account', () => {
+  it('links to the registration route', () => {
     renderWithProviders(<LoginPage />)
-    
-    const switchButton = screen.getByText(/Don't have an account/i)
-    fireEvent.click(switchButton)
-    
-    expect(screen.getByText('Create Account')).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('Your name')).toBeInTheDocument()
+
+    expect(screen.getByRole('link', { name: 'Create one' })).toHaveAttribute('href', '/register')
   })
 
   it('shows password when clicking eye icon', () => {
@@ -86,7 +82,7 @@ describe('LoginPage', () => {
   it('validates email format', async () => {
     renderWithProviders(<LoginPage />)
     
-    const emailInput = screen.getByPlaceholderText('you@example.com')
+    const emailInput = screen.getByPlaceholderText('you@company.com')
     fireEvent.change(emailInput, { target: { value: 'invalid-email' } })
     
     const submitButton = screen.getByRole('button', { name: /Sign In/i })
@@ -94,12 +90,5 @@ describe('LoginPage', () => {
     
     // HTML5 validation should prevent submission
     expect(emailInput).toBeInvalid()
-  })
-
-  it('displays demo credentials', () => {
-    renderWithProviders(<LoginPage />)
-    
-    expect(screen.getByText(/Demo Credentials/i)).toBeInTheDocument()
-    expect(screen.getByText(/admin@internal.local/i)).toBeInTheDocument()
   })
 })
