@@ -48,3 +48,11 @@ Run `python -m pytest -q tests/test_collection_permissions.py tests/test_documen
 Back up the database before applying revision `90ab14ce3f28` with `flask --app app.main db upgrade`. The revision limits checksum uniqueness to a collection, so identical bytes can be uploaded independently to different collections. Legacy uploads deduplicate within the uploader's unassigned documents. Downgrade stops if existing copies would violate the former global checksum constraint.
 
 For a browser check, sign in as a viewer in a shared collection and download a synthetic text file from Upload. Open the saved file and check its contents. Remove that viewer through the existing collection membership endpoint as the owner. Retry the original download in the still-open viewer session. The API should return HTTP 404 and the refreshed document list should omit the file.
+
+## Authorized retrieval
+
+Run `python -m pytest -q tests/test_authorized_retrieval.py tests/test_ask.py tests/test_services.py` from `backend/`. The integration tests index synthetic passages in a temporary Chroma instance and use an isolated SQL database. Only model calls use deterministic fixtures. The tests check top-ranked dense candidates, the BM25 input corpus, model prompts, JSON citations and final stream events. They cover shared and personal collections, membership revocation, empty scopes and All Documents.
+
+Both ask routes resolve the caller's allowed document IDs before either engine ranks candidates. Chroma filters on the stored document ID. [Chroma metadata filters](https://docs.trychroma.com/docs/querying-collections/metadata-filtering)
+
+The answer cache and serialized BM25 cache are bypassed until Task 13. BM25 rebuilds its index from the authorized SQL rows on each query. Previous answers stay saved and visible through the existing history API. They are excluded from new prompts until Task 04 verifies their original scope.

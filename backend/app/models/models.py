@@ -169,9 +169,9 @@ class Document(db.Model):
     error_message = Column(Text, nullable=True)
     page_count = Column(Integer, nullable=True)
     chunk_count = Column(Integer, default=0, nullable=False)
-    uploaded_by = Column(String(36), ForeignKey("users.id"), nullable=False)
+    uploaded_by: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), nullable=False)
     # nullable — documents uploaded before collections existed still work
-    collection_id = Column(String(36), ForeignKey("collections.id"), nullable=True)
+    collection_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("collections.id"), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
     processed_at = Column(DateTime, nullable=True)
@@ -206,14 +206,14 @@ class Chunk(db.Model):
         Index('idx_chunks_embedding_id', 'embedding_id'),
     )
 
-    id = Column(String(36), primary_key=True, default=generate_uuid)
-    document_id = Column(String(36), ForeignKey("documents.id"), nullable=False, index=True)
-    text = Column(Text, nullable=False)
-    page_number = Column(Integer, nullable=True)
-    paragraph_number = Column(Integer, nullable=True)
-    chunk_index = Column(Integer, nullable=False)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=generate_uuid)
+    document_id: Mapped[str] = mapped_column(String(36), ForeignKey("documents.id"), nullable=False, index=True)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    page_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    paragraph_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    chunk_index: Mapped[int] = mapped_column(Integer, nullable=False)
     token_count = Column(Integer, nullable=False)
-    embedding_id = Column(String(255), nullable=True)
+    embedding_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
     chunk_metadata = Column(JSON, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 

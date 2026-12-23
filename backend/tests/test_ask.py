@@ -42,11 +42,6 @@ def ollama_generate(
     reranker = Mock()
     reranker.predict.return_value = [0.8, 0.7]
     monkeypatch.setattr(rag.RAGService, "_cross_encoder", reranker)
-    monkeypatch.setattr(rag, "_query_cache", {})
-    monkeypatch.setattr(
-        rag, "_cache_stats", {"hits": 0, "misses": 0, "saved_time_ms": 0}
-    )
-
     response = Mock()
     response.json.return_value = {"response": ANSWER}
     post = Mock(return_value=response)
@@ -106,10 +101,11 @@ def test_ask_reports_generation_failure_without_saving_history(
     )
 
     assert response.status_code == 500
-    assert response.get_json() == {
-        "error": "Query Failed",
-        "message": "Ollama unavailable",
-    }
+    payload = response.get_json()
+    assert payload["error"] == "Query Failed"
+    assert payload["message"] == "Could not answer the question"
+    assert payload["request_id"]
+    assert "Ollama unavailable" not in response.get_data(as_text=True)
     ollama_generate.assert_called_once()
     assert db_session.query(QAHistory).count() == 0
 
@@ -126,6 +122,7 @@ def test_ask_rejects_empty_question(
     "method,path",
     [
         ("POST", "/api/ask"),
+        ("POST", "/api/ask/stream"),
         ("GET", "/api/history"),
         ("POST", "/api/feedback"),
     ],

@@ -12,7 +12,7 @@ Proof — fresh environments run the documented checks. Assert one successful an
 Trace backend/app/api/documents.py, collection routes, membership models and the download caller. Centralize the role decision for list, detail, download, upload, delete, reprocess and membership. Preserve private legacy documents. Send authenticated downloads through the existing API client.
 Proof — table-driven tests for owner, editor, viewer, outsider and revoked user. Assert denied operations have no side effects. In a browser open an allowed file and verify permission changes take effect.
 
-## [ ] 03 Share authorized retrieval across both ask routes
+## [x] 03 Share authorized retrieval across both ask routes
 
 In backend/app/api/ask.py and services/rag.py resolve the allowed document set once per request. Apply it to Chroma metadata filters and the BM25 SQL query before ranking. Empty scope returns no results. Route JSON and stream through the same preparation function. Bypass existing answer and serialized BM25 caches until card 13. Remove unsafe pickle reads.
 Proof — test two collections with a shared term, one shared document and one private document. Assert candidate IDs, prompt, stream, citations and JSON stay within scope. Include empty scope, revoked access and All Documents. Exercise both engines against an isolated Chroma instance and test DB.

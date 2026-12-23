@@ -67,7 +67,9 @@ class TestRAGService:
         monkeypatch.setattr(
             service, "sparse_search", Mock(return_value=[sparse_only, shared])
         )
-        fused = service.hybrid_search("fixture", top_k=2, alpha=0.6)
+        fused = service.hybrid_search(
+            "fixture", top_k=2, alpha=0.6, document_ids=("doc",)
+        )
         assert [result.chunk_id for result in fused] == ["shared", "dense"]
         assert [result.score for result in fused] == pytest.approx([1 / 62, 0.6 / 61])
 
