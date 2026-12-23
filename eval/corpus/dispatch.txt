@@ -1,0 +1,4 @@
+Northwind Civic Lab
+Dispatch
+
+Same-day dispatch. The domestic queue closes at 2:30 p.m. on business days. International consignments must be in the queue by noon to leave the same day.

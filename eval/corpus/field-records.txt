@@ -1,0 +1,8 @@
+Northwind Civic Lab
+Field Records
+
+Return window. Field sampling kits must be checked back in by 10 a.m. on the next business day. For overnight assignments, the deadline is 10 a.m. on the first business day after the team returns to base.
+
+Field evidence. Name each photo with the site code, observation number and capture date. The field lead uploads the photos to the visit record before closing it.
+
+Loaned devices. Each visit using a loaned device must include the issued asset tag in its visit record. The lead is responsible for confirming the tag at check-out.

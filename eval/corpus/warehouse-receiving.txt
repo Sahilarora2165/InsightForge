@@ -1,0 +1,12 @@
+Northwind Civic Lab
+Warehouse Receiving
+
+Damaged deliveries. Photograph visible shipping damage before opening the box. If a seal is broken, ask the receiving supervisor to witness the opening.
+
+Returns cage. Keep an item with a return authorization in bay R4 until it is handed to a carrier. Put an item without authorization in bay R2 and record it as awaiting approval.
+
+Temperature logs. For a temperature-controlled shipment, attach the logger's export to the dispatch record. Record the logger serial number and time zone used by the report.
+
+Priority labels. Only the shift supervisor may assign a red priority label. Red labels change the packing order and leave the carrier pickup timetable unchanged.
+
+On-site couriers. When a contractor enters a warehouse aisle, the warehouse lead records the contractor's arrival and escort in the shift log.

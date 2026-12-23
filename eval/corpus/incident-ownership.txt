@@ -1,0 +1,10 @@
+Northwind Civic Lab
+Incident Ownership
+
+Incident commander. The duty engineer acts as incident commander until the operations lead formally hands the role to someone else. Record the handoff in the incident timeline.
+
+Closure. Only the incident commander closes a P1 incident. Service recovery must have been stable for at least 30 minutes, and the support queue must have been checked for unresolved reports.
+
+Retrospectives. Publish the P1 retrospective within five business days of closure. P2 incidents require a retrospective only if requested by the operations lead.
+
+Facilities dependencies. When facilities issues affect a service, record the site affected and the visitor access constraint in the incident timeline.

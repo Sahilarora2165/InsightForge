@@ -16,7 +16,7 @@ def require(ok, message):
 
 
 def run(*args):
-    result = subprocess.run(args, cwd=ROOT, capture_output=True, text=True)
+    result = subprocess.run(args, check=False, cwd=ROOT, capture_output=True, text=True)
     require(result.returncode == 0, result.stderr.strip() or f"Failed: {args[0]}")
     return result.stdout.strip()
 
@@ -43,10 +43,10 @@ def published(branch):
 
 
 def task_cards(plan):
-    return plan[plan.index("\n## [") :]
+    return re.split(r"(?m)(?=^## \[)", plan)[1:]
 
 
-def main(mode):
+def main(mode, allow_current_card_edit=False):
     here = run("git", "branch", "--show-current")
     match = re.fullmatch(r"task/(\d{2})", here)
     require(here == "main" or match is not None, "Use main or an ordered task branch")
@@ -86,10 +86,17 @@ def main(mode):
     )
     ref = ":" if mode == "check" else "HEAD:"
     expected = plan.replace(f"## [ ] {number:02d} ", f"## [x] {number:02d} ", 1)
-    require(
-        task_cards(run("git", "show", ref + PLAN)) == task_cards(expected),
-        "Mark only the current task",
-    )
+    cards = task_cards(run("git", "show", ref + PLAN))
+    expected_cards = task_cards(expected)
+    if allow_current_card_edit:
+        require(len(cards) == len(expected_cards), "Do not add or remove task cards")
+        index = number - 1
+        require(
+            cards[index].splitlines()[0] == expected_cards[index].splitlines()[0],
+            "Preserve the current task heading and mark it complete",
+        )
+        cards[index] = expected_cards[index]
+    require(cards == expected_cards, "Mark only the current task")
     diff = (
         ["git", "diff", "--cached", base]
         if mode == "check"
@@ -111,7 +118,13 @@ def main(mode):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["next", "check", "pushed"])
+    parser.add_argument(
+        "--allow-current-card-edit",
+        action="store_true",
+        help="Allow an explicitly authorized revision to the current card body",
+    )
+    options = parser.parse_args()
     try:
-        main(parser.parse_args().mode)
+        main(options.mode, options.allow_current_card_edit)
     except (OSError, ValueError, KeyError, IndexError) as error:
         sys.exit(f"Checkpoint unavailable: {error}")

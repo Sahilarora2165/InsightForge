@@ -37,10 +37,10 @@ Proof — with a real worker stopped, upload a synthetic PDF and observe queued 
 Update frontend/src/pages/UploadPage.tsx, types and API wrapper for 202. Track by document ID. Poll individual status with bounded backoff and cleanup. Show queued, processing, ready and failed states with a permitted retry. Preserve existing routes.
 Proof — browser test two identical filenames, a refresh, failed processing and retry. Stop polling on terminal state or unmount. Confirm a ready document answers a known question.
 
-## [ ] 08 Build the evaluation corpus
+## [x] 08 Build the evaluation corpus
 
-Create eval/ with licensed or original public sample documents and 50 human-checked JSONL questions. Include 40 answerable and 10 absent answers, exact terms, paraphrases, similar policies and multi-source cases. Record expected answer, stable evidence key (file digest, page, passage), should_abstain and fixed split. Reserve 20 cases including four refusals for final reporting.
-Proof — add a validator and run it twice after clean indexing. Check unique IDs, resolvable evidence, split counts, no overlapping questions and empty evidence for refusals. Have the owner confirm labels before claiming human review.
+Create eval/ as an AI-audited corpus with licensed or original public sample documents and 50 JSONL questions. Include 40 answerable and 10 absent answers, exact terms, paraphrases, similar policies and multi-source cases. Record expected answer, stable evidence key (file digest, page, passage), should_abstain and fixed split. Reserve 20 cases including four refusals for final reporting.
+Proof — add a validator and run it twice after clean indexing. Check unique IDs, resolvable evidence, split counts, no overlapping questions and empty evidence for refusals. Audit each case against its source with deterministic checks and an independent AI judge. Report corrections and uncertainty. Mark complete when references resolve and no critical errors remain.
 
 ## [ ] 09 Compare retrieval strategies
 

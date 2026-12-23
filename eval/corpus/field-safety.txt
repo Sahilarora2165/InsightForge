@@ -1,0 +1,6 @@
+Northwind Civic Lab
+Field Safety
+
+Check-ins. The field lead checks in at arrival and at departure for every scheduled site visit. Solo visits also require one check-in every 60 minutes during the visit.
+
+Weather limits. Suspend outdoor ladder work when sustained wind reaches 35 kilometers per hour. At 25 kilometers per hour, unsecured material must be brought indoors even if no ladder work is occurring.
