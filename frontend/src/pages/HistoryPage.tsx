@@ -2,20 +2,27 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { format } from 'date-fns'
 import { Clock, MessageSquare, ThumbsUp, ThumbsDown, Search, FileText, Loader2 } from 'lucide-react'
-import { askApi } from '../api'
-import type { QAHistoryItem } from '../types'
+import { askApi, HISTORY_REFRESH_MS } from '../api'
+import { useAuthStore } from '../store/authStore'
 
 export function HistoryPage() {
   const [searchQuery, setSearchQuery] = useState('')
-  const [selectedItem, setSelectedItem] = useState<QAHistoryItem | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const userId = useAuthStore(state => state.user?.id)
 
-  const { data, isLoading } = useQuery({
-    queryKey: ['qa-history'],
+  const historyQuery = useQuery({
+    queryKey: ['qa-history', userId],
     queryFn: () => askApi.getHistory(),
+    enabled: !!userId,
+    refetchOnMount: 'always',
+    refetchInterval: HISTORY_REFRESH_MS,
+    retry: false,
   })
 
-  const history = data?.messages || []
-  const filtered = (history as QAHistoryItem[]).filter(item =>
+  const history = historyQuery.isFetchedAfterMount && !historyQuery.isError
+    ? (historyQuery.data?.messages || []) : []
+  const selectedItem = !historyQuery.isFetching ? history.find(item => item.id === selectedId) : undefined
+  const filtered = history.filter(item =>
     item.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
     item.answer.toLowerCase().includes(searchQuery.toLowerCase())
   )
@@ -40,7 +47,7 @@ export function HistoryPage() {
         </div>
 
         <div className="flex-1 overflow-y-auto">
-          {isLoading ? (
+          {historyQuery.isLoading ? (
             <div className="flex justify-center py-12">
               <Loader2 className="animate-spin" size={18} style={{ color: '#555' }} />
             </div>
@@ -53,14 +60,14 @@ export function HistoryPage() {
             filtered.map((item) => (
               <button
                 key={item.id}
-                onClick={() => setSelectedItem(item)}
+                onClick={() => { setSelectedId(item.id); void historyQuery.refetch() }}
                 className="w-full text-left px-4 py-3 transition-colors"
                 style={{
-                  background: selectedItem?.id === item.id ? '#0a0a0a' : 'transparent',
+                  background: selectedId === item.id ? '#0a0a0a' : 'transparent',
                   borderBottom: '1px solid #1a1a1a',
                 }}
-                onMouseEnter={e => { if (selectedItem?.id !== item.id) e.currentTarget.style.background = '#050505' }}
-                onMouseLeave={e => { if (selectedItem?.id !== item.id) e.currentTarget.style.background = 'transparent' }}
+                onMouseEnter={e => { if (selectedId !== item.id) e.currentTarget.style.background = '#050505' }}
+                onMouseLeave={e => { if (selectedId !== item.id) e.currentTarget.style.background = 'transparent' }}
               >
                 <p className="text-xs font-medium truncate" style={{ color: '#fff' }}>
                   {item.question}

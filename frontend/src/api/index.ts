@@ -8,7 +8,7 @@ import type {
   AskRequest,
   AskResponse,
   ChatSession,
-  ChatMessage,
+  ChatHistoryResponse,
   FeedbackRequest,
   StatsResponse,
   UserListResponse,
@@ -177,6 +177,8 @@ export const documentsApi = {
 // Ask API
 // ====================
 
+export const HISTORY_REFRESH_MS = 10_000
+
 export const askApi = {
   ask: async (request: AskRequest): Promise<AskResponse> => {
     const response = await api.post('/api/ask', request)
@@ -186,7 +188,7 @@ export const askApi = {
   getHistory: async (
     sessionId?: string,
     limit = 50
-  ): Promise<{ messages: ChatMessage[]; total: number }> => {
+  ): Promise<ChatHistoryResponse> => {
     const params = new URLSearchParams({ limit: String(limit) })
     if (sessionId) params.append('session_id', sessionId)
     const response = await api.get(`/api/history?${params}`)

@@ -9,6 +9,7 @@ from flask_jwt_extended import create_access_token
 
 from app.core.database import db
 from app.models import (
+    ChatSession,
     Collection,
     CollectionMember,
     CollectionMemberRole,
@@ -177,6 +178,13 @@ def test_ask_routes_share_authorized_candidates_and_prompt(
     ) = indexed_scopes
     session_id = "existing-session"
     db.session.add(
+        ChatSession(
+            id=session_id,
+            user_id=shared.members.first().user_id,
+            collection_id=shared.id if select_collection else None,
+        )
+    )
+    db.session.add(
         QAHistory(
             user_id=shared.members.first().user_id,
             session_id=session_id,
@@ -253,7 +261,6 @@ def test_inaccessible_and_empty_scopes_do_not_contact_retrieval(
                 json={
                     "question": QUESTION,
                     "collection_id": collection_id,
-                    "session_id": session,
                 },
             )
             assert response.status_code == 200

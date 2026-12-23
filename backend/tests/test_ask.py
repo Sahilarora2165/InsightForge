@@ -140,7 +140,9 @@ def test_feedback_is_saved(
     ollama_generate: Mock,
     thumb: str,
 ) -> None:
-    ask = client.post("/api/ask", headers=auth_headers, json={"question": QUESTION})
+    ask = client.post(
+        "/api/ask", headers=auth_headers, json={"question": QUESTION, "top_k": 1}
+    )
     assert ask.status_code == 200
     qa_id = ask.get_json()["qa_id"]
     response = client.post(

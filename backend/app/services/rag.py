@@ -2,7 +2,6 @@
 
 import logging
 import time
-import uuid
 from collections.abc import Generator, Sequence
 from dataclasses import asdict, dataclass
 from functools import cached_property
@@ -18,7 +17,8 @@ from sqlalchemy import select
 
 from app.core.config import settings
 from app.core.database import db
-from app.models import Chunk, Document, QAHistory
+from app.models import ChatSession, Chunk, Document, QAHistory
+from app.services.chat_history import PromptHistory
 
 logger = logging.getLogger(__name__)
 
@@ -378,18 +378,40 @@ class RAGService:
 
     @overload
     def generate_answer(
-        self, question: str, context: str, *, stream: Literal[False] = False
+        self,
+        question: str,
+        context: str,
+        *,
+        history: PromptHistory | None = None,
+        stream: Literal[False] = False,
     ) -> str: ...
 
     @overload
     def generate_answer(
-        self, question: str, context: str, *, stream: Literal[True]
+        self,
+        question: str,
+        context: str,
+        *,
+        history: PromptHistory | None = None,
+        stream: Literal[True],
     ) -> Generator[bytes, None, None]: ...
 
     def generate_answer(
-        self, question: str, context: str, *, stream: bool = False
+        self,
+        question: str,
+        context: str,
+        *,
+        history: PromptHistory | None = None,
+        stream: bool = False,
     ) -> str | Generator[bytes, None, None]:
         """Generate an answer from the current authorized document context."""
+        prior = ""
+        if history and history.turns:
+            turns = "\n".join(
+                f"User: {question}\nAssistant: {answer}"
+                for question, answer in history.turns
+            )
+            prior = f"Previous conversation (reference only):\n{turns}\n\n"
         prompt = f"""You are a helpful assistant that answers questions based on the provided documents.
 
 Rules:
@@ -400,7 +422,7 @@ Rules:
 Document Context:
 {context}
 
-Question: {question}
+{prior}Question: {question}
 
 Answer:"""
 
@@ -432,16 +454,14 @@ Answer:"""
     def ask(
         self,
         question: str,
-        user_id: str,
-        session_id: str | None = None,
-        top_k: int = 5,
-        alpha: float = 0.7,
-        collection_id: str | None = None,
+        session: ChatSession,
         *,
         document_ids: Sequence[str],
+        top_k: int,
+        alpha: float,
+        history: PromptHistory | None,
     ) -> dict[str, Any]:
         start_time = time.monotonic()
-        session_id = session_id or str(uuid.uuid4())
         prepared = self.prepare_answer(
             question, document_ids=document_ids, top_k=top_k, alpha=alpha
         )
@@ -449,49 +469,37 @@ Answer:"""
         citations = prepared.citation_data()
         qa_id = None
         if answer is None:
-            # Existing history may contain evidence from a different or now-revoked scope.
-            answer = self.generate_answer(question, prepared.context)
+            answer = self.generate_answer(question, prepared.context, history=history)
         latency_ms = int((time.monotonic() - start_time) * 1000)
 
+        db.session.add(session)
         if prepared.refusal is None:
+            prior_sources = history.chunk_ids if history else []
             qa_history = QAHistory(
-                user_id=user_id,
-                session_id=session_id,
-                collection_id=collection_id,
+                user_id=session.user_id,
+                session_id=session.id,
+                collection_id=session.collection_id,
                 question=question,
                 answer=answer,
                 citations=citations,
-                context_chunks=prepared.chunk_ids,
+                context_chunks=list(
+                    dict.fromkeys([*prepared.chunk_ids, *prior_sources])
+                ),
                 model_name=self.model,
                 latency_ms=latency_ms,
             )
             db.session.add(qa_history)
-            db.session.commit()
+            db.session.flush()
             qa_id = qa_history.id
+        db.session.commit()
 
         return {
             "answer": answer,
             "citations": citations,
-            "session_id": session_id,
+            "session_id": session.id,
             "qa_id": qa_id,
             "latency_ms": latency_ms,
             "model_name": self.model,
             "cached": False,
-            "collection_id": collection_id,
+            "collection_id": session.collection_id,
         }
-
-    # ─── History ──────────────────────────────────────────────────────────────
-
-    def get_chat_history(
-        self, user_id: str, session_id: str | None = None, limit: int = 50
-    ) -> list[dict[str, Any]]:
-        """Get chat history for a user."""
-        query = QAHistory.query.filter_by(user_id=user_id)
-
-        if session_id:
-            query = query.filter_by(session_id=session_id)
-
-        query = query.order_by(QAHistory.created_at.desc()).limit(limit)
-        history = query.all()
-
-        return [qa.to_dict() for qa in reversed(history)]

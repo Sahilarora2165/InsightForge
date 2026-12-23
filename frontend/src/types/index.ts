@@ -102,7 +102,7 @@ export interface AskResponse {
   answer: string
   citations: Citation[]
   session_id: string
-  qa_id: string
+  qa_id: string | null
   latency_ms: number
   model_name: string
   collection_id: string | null
@@ -119,8 +119,16 @@ export interface ChatMessage {
   isLoading?: boolean
 }
 
+export interface ChatHistoryResponse {
+  messages: QAHistoryItem[]
+  session_id: string | null
+  collection_id: string | null
+  total: number
+}
+
 export interface ChatSession {
   session_id: string
+  collection_id: string | null
   started_at: string
   last_activity: string
   message_count: number

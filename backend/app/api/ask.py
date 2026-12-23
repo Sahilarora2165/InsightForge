@@ -7,15 +7,20 @@ from contextlib import closing
 from typing import Any
 from uuid import uuid4
 
-from flask import Blueprint, Response, jsonify, request
-from flask_jwt_extended import jwt_required
+from flask import Blueprint, Response, abort, jsonify, request
 from pydantic import ValidationError
 from sqlalchemy import select
 
 from app.core.database import db
-from app.core.security import get_current_user_info
-from app.models import Document, User
+from app.models import ChatSession, Document, User
 from app.schemas import AskRequest
+from app.services.chat_history import (
+    PromptHistory,
+    fetch_prompt_history,
+    list_history,
+    list_sessions,
+    require_chat_session,
+)
 from app.services.permissions import (
     document_scope,
     require_collection,
@@ -48,6 +53,27 @@ def _authorized_documents(actor_id: str, collection_id: str | None) -> tuple[str
     return tuple(db.session.scalars(query))
 
 
+@ask_bp.after_request
+def _private_response(response: Response) -> Response:
+    response.cache_control.no_store = True
+    return response
+
+
+def _resolve_session(actor_id: str, data: AskRequest) -> ChatSession:
+    if data.session_id is None:
+        return ChatSession(
+            id=str(uuid4()), user_id=actor_id, collection_id=data.collection_id
+        )
+
+    session = require_chat_session(actor_id, data.session_id)
+    if (
+        "collection_id" in data.model_fields_set
+        and data.collection_id != session.collection_id
+    ):
+        abort(409, "Start a new session to change the collection")
+    return session
+
+
 def _query_failure() -> dict[str, str]:
     request_id = uuid4().hex
     logger.exception("Ask request %s failed", request_id)
@@ -63,16 +89,18 @@ def _query_failure() -> dict[str, str]:
 def ask_question(actor: User) -> tuple[Response, int]:
     """Answer a question with citations from the authorized scope."""
     data = AskRequest.model_validate(request.get_json(silent=True))
-    document_ids = _authorized_documents(actor.id, data.collection_id)
+    session = _resolve_session(actor.id, data)
+    document_ids = _authorized_documents(actor.id, session.collection_id)
     try:
         result = RAGService().ask(
             question=data.question,
-            user_id=actor.id,
-            session_id=data.session_id,
+            session=session,
             top_k=data.top_k,
             alpha=data.alpha,
-            collection_id=data.collection_id,
             document_ids=document_ids,
+            history=fetch_prompt_history(session)
+            if data.session_id is not None
+            else None,
         )
         return jsonify(result), 200
     except Exception:
@@ -96,7 +124,10 @@ def _stream_failure() -> str:
 
 
 def _stream_answer(
-    rag: RAGService, question: str, prepared: PreparedAnswer
+    rag: RAGService,
+    question: str,
+    prepared: PreparedAnswer,
+    history: PromptHistory | None,
 ) -> Iterator[str]:
     if prepared.refusal is not None:
         yield _stream_event(
@@ -105,7 +136,9 @@ def _stream_answer(
         return
     try:
         with closing(
-            rag.generate_answer(question, prepared.context, stream=True)
+            rag.generate_answer(
+                question, prepared.context, history=history, stream=True
+            )
         ) as lines:
             for line in lines:
                 if not line:
@@ -135,13 +168,19 @@ def _stream_answer(
 def ask_question_stream(actor: User) -> Response:
     """Stream an answer prepared with the same retrieval scope as the JSON route."""
     data = AskRequest.model_validate(request.get_json(silent=True))
-    document_ids = _authorized_documents(actor.id, data.collection_id)
+    session = _resolve_session(actor.id, data)
+    document_ids = _authorized_documents(actor.id, session.collection_id)
     try:
         rag = RAGService()
         prepared = rag.prepare_answer(
             data.question, document_ids=document_ids, top_k=data.top_k, alpha=data.alpha
         )
-        events = _stream_answer(rag, data.question, prepared)
+        history = (
+            fetch_prompt_history(session)
+            if data.session_id is not None and prepared.refusal is None
+            else None
+        )
+        events = _stream_answer(rag, data.question, prepared, history)
     except Exception:
         db.session.rollback()
         events = iter((_stream_failure(),))
@@ -157,73 +196,25 @@ def ask_question_stream(actor: User) -> Response:
 
 
 @ask_bp.route("/history", methods=["GET"])
-@jwt_required()
-def get_chat_history() -> tuple[Response, int]:
-    """Get chat history for the current user."""
-    identity = get_current_user_info()
-    user_id = identity["user_id"]
-
+@require_document_user
+def get_chat_history(actor: User) -> tuple[Response, int]:
     session_id = request.args.get("session_id")
-    limit = request.args.get("limit", 50, type=int)
-
-    # Validate limit
-    limit = min(limit, 100)
-
-    try:
-        rag_service = RAGService()
-        history = rag_service.get_chat_history(
-            user_id=user_id, session_id=session_id, limit=limit
-        )
-
-        return jsonify(
-            {"messages": history, "session_id": session_id, "total": len(history)}
-        ), 200
-
-    except Exception as e:
-        return jsonify({"error": "Failed to get history", "message": str(e)}), 500
+    limit = max(1, min(request.args.get("limit", 50, type=int), 100))
+    session = (
+        require_chat_session(actor.id, session_id) if session_id is not None else None
+    )
+    history = list_history(actor.id, session_id, limit)
+    return jsonify(
+        {
+            "messages": history,
+            "session_id": session_id,
+            "collection_id": session.collection_id if session else None,
+            "total": len(history),
+        }
+    ), 200
 
 
 @ask_bp.route("/sessions", methods=["GET"])
-@jwt_required()
-def get_sessions() -> tuple[Response, int]:
-    """Get list of chat sessions for the current user."""
-    identity = get_current_user_info()
-    user_id = identity["user_id"]
-
-    from sqlalchemy import func
-
-    from app.core.database import db
-    from app.models import QAHistory
-
-    # Get distinct sessions with first question
-    sessions = (
-        db.session.query(
-            QAHistory.session_id,
-            func.min(QAHistory.created_at).label("started_at"),
-            func.max(QAHistory.created_at).label("last_activity"),
-            func.count(QAHistory.id).label("message_count"),
-            func.min(QAHistory.question).label("first_question"),
-        )
-        .filter(QAHistory.user_id == user_id)
-        .group_by(QAHistory.session_id)
-        .order_by(func.max(QAHistory.created_at).desc())
-        .limit(50)
-        .all()
-    )
-
-    return jsonify(
-        {
-            "sessions": [
-                {
-                    "session_id": s.session_id,
-                    "started_at": s.started_at.isoformat(),
-                    "last_activity": s.last_activity.isoformat(),
-                    "message_count": s.message_count,
-                    "title": s.first_question[:50] + "..."
-                    if len(s.first_question) > 50
-                    else s.first_question,
-                }
-                for s in sessions
-            ]
-        }
-    ), 200
+@require_document_user
+def get_sessions(actor: User) -> tuple[Response, int]:
+    return jsonify({"sessions": list_sessions(actor.id)}), 200

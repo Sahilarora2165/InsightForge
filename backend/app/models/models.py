@@ -4,7 +4,7 @@ Database Models for InternalKnowledgeHub
 import uuid
 from datetime import datetime
 from enum import Enum
-from typing import List, Optional
+from typing import Any, List, Optional
 
 from sqlalchemy import Column, String, Integer, Float, Text, DateTime, ForeignKey, Enum as SQLEnum, Boolean, JSON, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -233,6 +233,17 @@ class Chunk(db.Model):
         }
 
 
+class ChatSession(db.Model):
+    __tablename__ = "chat_sessions"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=generate_uuid)
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    # Keep the original scope after collection deletion; a missing collection stays inaccessible.
+    collection_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+
+
 class QAHistory(db.Model):
     __tablename__ = "qa_history"
     __table_args__ = (
@@ -243,21 +254,21 @@ class QAHistory(db.Model):
         Index('idx_qa_collection_id', 'collection_id'),
     )
 
-    id = Column(String(36), primary_key=True, default=generate_uuid)
-    user_id = Column(String(36), ForeignKey("users.id"), nullable=False, index=True)
-    session_id = Column(String(36), nullable=False, index=True)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=generate_uuid)
+    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), nullable=False, index=True)
+    session_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
     # nullable — history before collections existed still works
-    collection_id = Column(String(36), ForeignKey("collections.id"), nullable=True)
-    question = Column(Text, nullable=False)
-    answer = Column(Text, nullable=False)
-    citations = Column(JSON, nullable=True)
-    context_chunks = Column(JSON, nullable=True)
-    model_name = Column(String(100), nullable=False)
-    latency_ms = Column(Integer, nullable=True)
-    feedback = Column(SQLEnum(FeedbackType), nullable=True)
-    feedback_comment = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    feedback_at = Column(DateTime, nullable=True)
+    collection_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("collections.id"), nullable=True)
+    question: Mapped[str] = mapped_column(Text, nullable=False)
+    answer: Mapped[str] = mapped_column(Text, nullable=False)
+    citations: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON, nullable=True)
+    context_chunks: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
+    model_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    latency_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    feedback: Mapped[FeedbackType | None] = mapped_column(SQLEnum(FeedbackType), nullable=True)
+    feedback_comment: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+    feedback_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
     # Relationships
     user = relationship("User", back_populates="qa_history")
@@ -275,6 +286,7 @@ class QAHistory(db.Model):
             "model_name": self.model_name,
             "latency_ms": self.latency_ms,
             "feedback": self.feedback.value if self.feedback else None,
+            "feedback_comment": self.feedback_comment,
             "created_at": self.created_at.isoformat()
         }
 

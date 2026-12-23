@@ -55,4 +55,12 @@ Run `python -m pytest -q tests/test_authorized_retrieval.py tests/test_ask.py te
 
 Both ask routes resolve the caller's allowed document IDs before either engine ranks candidates. Chroma filters on the stored document ID. [Chroma metadata filters](https://docs.trychroma.com/docs/querying-collections/metadata-filtering)
 
-The answer cache and serialized BM25 cache are bypassed until Task 13. BM25 rebuilds its index from the authorized SQL rows on each query. Previous answers stay saved and visible through the existing history API. They are excluded from new prompts until Task 04 verifies their original scope.
+The answer cache and serialized BM25 cache are bypassed until Task 13. BM25 rebuilds its index from the authorized SQL rows on each query. Saved answers are eligible for future prompts only when their scope and source access can be verified.
+
+## Scoped conversations
+
+Back up the database before applying revision `da04490af318` with `flask --app app.main db upgrade`. It adds the session owner and immutable scope without rewriting prior answers. Existing sessions without a verified binding stay stored and hidden. Downgrade refuses to remove recorded bindings once new sessions exist.
+
+Run `python -m pytest -q tests/test_scoped_history.py tests/test_ask.py tests/test_authorized_retrieval.py` from `backend/`. A named session always uses its original collection. An All Documents session uses the caller's current allowlist. Each saved answer records the source chunks for its own context and any prior turns passed to the model. History and feedback omit answers if one of those sources becomes inaccessible. The assistant also excludes those turns from new prompts.
+
+For a browser check, switch between two saved sessions with different collections. Confirm that the collection picker follows each session. Export one while viewing the other and verify the Markdown contains only the exported session's scope and authorized turns. Leave feedback, revoke a source's collection membership, and confirm the next history or export request excludes that conversation. Repeat with document deletion in the automated suite.

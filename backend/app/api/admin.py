@@ -10,6 +10,7 @@ from app.core.database import db
 from app.core.security import admin_required, get_current_user_info
 from app.models import User, UserRole, Document, DocumentStatus, Chunk, QAHistory, FeedbackType, AuditLog
 from app.services.auth import AuthService
+from app.services.chat_history import visible_turns
 from app.services.permissions import collection_scope, require_document_user
 from app.services.rag import RAGService
 from app.main import api_metrics
@@ -357,47 +358,31 @@ def get_audit_logs():
 
 
 @admin_bp.route('/feedback', methods=['GET'])
-@jwt_required()
-def get_all_feedback():
-    """Get all feedback for analysis."""
-    identity = get_current_user_info()
-    user_role = identity.get('role')
-    
-    # Only admins can view all feedback
-    if user_role != 'admin':
+@require_document_user
+def get_all_feedback(actor: User):
+    """List the administrator's still-visible answers with feedback."""
+    if actor.role != UserRole.ADMIN:
         return jsonify({
             'error': 'Forbidden',
             'message': 'Admin access required'
         }), 403
-    
-    page = request.args.get('page', 1, type=int)
-    per_page = request.args.get('per_page', 50, type=int)
-    feedback_type = request.args.get('type')
-    
-    # Validate per_page
-    per_page = min(per_page, 100)
-    
-    query = QAHistory.query.filter(QAHistory.feedback.isnot(None))
-    
-    if feedback_type:
-        try:
-            ft = FeedbackType(feedback_type)
-            query = query.filter_by(feedback=ft)
-        except ValueError:
-            pass
-    
-    query = query.order_by(QAHistory.feedback_at.desc())
-    
-    total = query.count()
-    records = query.offset((page - 1) * per_page).limit(per_page).all()
-    
-    return jsonify({
+
+    page = max(1, request.args.get('page', 1, type=int))
+    per_page = max(1, min(request.args.get('per_page', 50, type=int), 100))
+    feedback_type = next(
+        (value for value in FeedbackType if value.value == request.args.get('type')), None
+    )
+
+    visible = list(visible_turns(actor.id, feedback=feedback_type, only_feedback=True))
+    total = len(visible)
+    records = visible[(page - 1) * per_page:page * per_page]
+    response = jsonify({
         'feedback': [{
             'qa_id': r.id,
             'user_id': r.user_id,
             'question': r.question,
             'answer': r.answer[:200] + '...' if len(r.answer) > 200 else r.answer,
-            'feedback': r.feedback.value,
+            'feedback': r.feedback.value if r.feedback else None,
             'comment': r.feedback_comment,
             'feedback_at': r.feedback_at.isoformat() if r.feedback_at else None,
             'created_at': r.created_at.isoformat()
@@ -406,4 +391,6 @@ def get_all_feedback():
         'page': page,
         'per_page': per_page,
         'pages': (total + per_page - 1) // per_page
-    }), 200
+    })
+    response.cache_control.no_store = True
+    return response, 200

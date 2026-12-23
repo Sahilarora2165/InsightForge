@@ -8,74 +8,137 @@ import {
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import DOMPurify from 'dompurify'
-import { askApi, feedbackApi, collectionsApi } from '../api'
+import { askApi, feedbackApi, collectionsApi, HISTORY_REFRESH_MS } from '../api'
 import { useUIStore } from '../store/uiStore'
-import type { ChatMessage, Citation } from '../types'
+import { useAuthStore } from '../store/authStore'
+import type { AskRequest, ChatMessage } from '../types'
 import toast from 'react-hot-toast'
 
 export default function ChatPage() {
   const queryClient = useQueryClient()
-  const { currentSessionId, setCurrentSessionId, currentCollectionId, setCurrentCollectionId } = useUIStore()
+  const { currentSessionId, currentCollectionId } = useUIStore()
+  const userId = useAuthStore(state => state.user?.id)
   const [question, setQuestion] = useState('')
-  const [messages, setMessages] = useState<ChatMessage[]>([])
-  const [selectedCitation, setSelectedCitation] = useState<Citation | null>(null)
+  const [refusal, setRefusal] = useState<ChatMessage | null>(null)
+  const [citationSelection, setCitationSelection] = useState<{ messageId: string; index: number } | null>(null)
   const [collectionDropdownOpen, setCollectionDropdownOpen] = useState(false)
   const [regeneratingId, setRegeneratingId] = useState<string | null>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+  const viewRevision = useRef(0)
+  const historyKey = ['chatHistory', userId]
+  const sessionsKey = ['chatSessions', userId]
 
-  const { data: collectionsData } = useQuery({ queryKey: ['collections'], queryFn: () => collectionsApi.list() })
-  const { data: historyData } = useQuery({
-    queryKey: ['chatHistory', currentSessionId],
-    queryFn: () => askApi.getHistory(currentSessionId || undefined),
-    enabled: !!currentSessionId,
+  const { data: collectionsData } = useQuery({
+    queryKey: ['collections', userId],
+    queryFn: () => collectionsApi.list(),
+    enabled: !!userId,
   })
-  const { data: sessionsData } = useQuery({ queryKey: ['chatSessions'], queryFn: () => askApi.getSessions() })
-
-  useEffect(() => { if (historyData?.messages) setMessages(historyData.messages) }, [historyData])
-  useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages])
-
+  const historyQuery = useQuery({
+    queryKey: [...historyKey, currentSessionId],
+    queryFn: () => askApi.getHistory(currentSessionId || undefined),
+    enabled: !!userId && !!currentSessionId,
+    refetchOnMount: 'always',
+    refetchInterval: HISTORY_REFRESH_MS,
+    retry: false,
+  })
+  const sessionsQuery = useQuery({
+    queryKey: sessionsKey,
+    queryFn: () => askApi.getSessions(),
+    enabled: !!userId,
+    refetchOnMount: 'always',
+    refetchInterval: HISTORY_REFRESH_MS,
+  })
+  const historyData = historyQuery.data
+  const activeHistory = historyQuery.isFetchedAfterMount && !historyQuery.isError
+    && historyData?.session_id === currentSessionId && historyData.collection_id === currentCollectionId
+    ? historyData.messages : undefined
+  const sessions = sessionsQuery.isFetchedAfterMount && !sessionsQuery.isError
+    ? (sessionsQuery.data?.sessions || []) : []
+  const selectedCitation = !historyQuery.isFetching && citationSelection
+    ? activeHistory?.find(message => message.id === citationSelection.messageId)?.citations[citationSelection.index]
+    : undefined
   const currentCollection = collectionsData?.collections.find(c => c.id === currentCollectionId)
+  const collectionLabel = currentCollectionId ? (currentCollection?.name || 'Collection unavailable') : 'All Documents'
+
+  const refreshConversation = () => {
+    void queryClient.invalidateQueries({ queryKey: historyKey })
+    void queryClient.invalidateQueries({ queryKey: sessionsKey })
+    void queryClient.invalidateQueries({ queryKey: ['qa-history', userId] })
+  }
+
+  const openChat = (sessionId: string | null, collectionId: string | null) => {
+    viewRevision.current += 1
+    useUIStore.setState({ currentSessionId: sessionId, currentCollectionId: collectionId })
+    setQuestion('')
+    setRefusal(null)
+    setCitationSelection(null)
+    setCollectionDropdownOpen(false)
+    inputRef.current?.focus()
+    if (sessionId) {
+      void queryClient.invalidateQueries({ queryKey: [...historyKey, sessionId] })
+    }
+  }
 
   const askMutation = useMutation({
-    mutationFn: (q: string) => askApi.ask({
-      question: q,
-      session_id: currentSessionId || undefined,
-      collection_id: currentCollectionId || undefined,
-      top_k: 5, alpha: 0.7,
-    }),
-    onMutate: (q) => {
-      setMessages(prev => [...prev, {
-        id: 'temp-' + Date.now(), question: q, answer: '',
-        citations: [], feedback: null, created_at: new Date().toISOString(), isLoading: true,
-      }])
-    },
-    onSuccess: (response) => {
-      if (!currentSessionId) setCurrentSessionId(response.session_id)
-      setMessages(prev => [
-        ...prev.filter(m => !m.id.startsWith('temp-')),
-        { id: response.qa_id, question: question, answer: response.answer,
-          citations: response.citations, feedback: null, created_at: new Date().toISOString() },
-      ])
-      queryClient.invalidateQueries({ queryKey: ['chatHistory'] })
-      queryClient.invalidateQueries({ queryKey: ['chatSessions'] })
+    mutationFn: ({ request }: { request: AskRequest; view: number }) => askApi.ask(request),
+    onSuccess: (response, { request, view }) => {
+      if (view === viewRevision.current && useAuthStore.getState().user?.id === userId) {
+        useUIStore.setState({
+          currentSessionId: response.session_id,
+          currentCollectionId: response.collection_id,
+        })
+        setRefusal(response.qa_id ? null : {
+          id: `refusal-${response.session_id}`,
+          question: request.question,
+          answer: response.answer,
+          citations: [],
+          feedback: null,
+          created_at: new Date().toISOString(),
+        })
+      }
+      refreshConversation()
     },
     onError: () => {
-      setMessages(prev => prev.filter(m => !m.id.startsWith('temp-')))
+      refreshConversation()
       toast.error('Failed to get answer')
     },
   })
+  const pending = askMutation.isPending && askMutation.variables?.view === viewRevision.current
+    ? askMutation.variables.request.question : undefined
+  const messages: ChatMessage[] = [...(activeHistory || [])]
+  if (refusal) messages.push(refusal)
+  if (pending) messages.push({
+    id: 'pending',
+    question: pending, answer: '', citations: [], feedback: null,
+    created_at: '', isLoading: true,
+  })
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [activeHistory, refusal, pending])
 
   const feedbackMutation = useMutation({
     mutationFn: ({ qaId, thumb }: { qaId: string; thumb: 'up' | 'down' }) =>
       feedbackApi.submit({ qa_id: qaId, thumb }),
     onSuccess: () => toast.success('Feedback saved'),
+    onError: () => toast.error('Feedback unavailable'),
+    onSettled: refreshConversation,
   })
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!question.trim() || askMutation.isPending) return
-    askMutation.mutate(question)
+    setRefusal(null)
+    askMutation.mutate({
+      request: {
+        question,
+        session_id: currentSessionId || undefined,
+        collection_id: currentCollectionId,
+        top_k: 5, alpha: 0.7,
+      },
+      view: viewRevision.current,
+    })
     setQuestion('')
   }
 
@@ -83,33 +146,60 @@ export default function ChatPage() {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSubmit(e) }
   }
 
-  const startNewChat = () => { setCurrentSessionId(null); setMessages([]); setQuestion(''); inputRef.current?.focus() }
-
-  const copyToClipboard = (text: string) => { navigator.clipboard.writeText(text); toast.success('Copied') }
-
-  const regenerateAnswer = async (msg: ChatMessage) => {
-    setRegeneratingId(msg.id)
-    try {
-      const response = await askApi.ask({
-        question: msg.question,
-        session_id: currentSessionId || undefined,
-        collection_id: currentCollectionId || undefined,
-        top_k: 5, alpha: 0.7,
-      })
-      setMessages(prev => prev.map(m => m.id === msg.id
-        ? { ...m, answer: response.answer, citations: response.citations } : m))
-      toast.success('Regenerated')
-    } catch { toast.error('Failed to regenerate') }
-    finally { setRegeneratingId(null) }
+  const verifyMessage = async (sessionId: string, messageId: string) => {
+    const history = await askApi.getHistory(sessionId, 100)
+    const verified = history.messages.find(item => item.id === messageId)
+    if (!verified || useAuthStore.getState().user?.id !== userId) throw new Error('Message unavailable')
+    return verified
   }
 
-  const exportSession = async (sessionId: string, title: string) => {
+  const copyMessage = async (message: ChatMessage) => {
+    if (!currentSessionId) return
+    try {
+      const verified = await verifyMessage(currentSessionId, message.id)
+      await navigator.clipboard.writeText(verified.answer)
+      toast.success('Copied')
+    } catch {
+      refreshConversation()
+      toast.error('Message unavailable')
+    }
+  }
+
+  const regenerateAnswer = async (msg: ChatMessage) => {
+    if (!currentSessionId) return
+    const sessionId = currentSessionId
+    setRegeneratingId(msg.id)
+    try {
+      const verified = await verifyMessage(sessionId, msg.id)
+      await askApi.ask({
+        question: verified.question,
+        session_id: sessionId,
+        top_k: 5, alpha: 0.7,
+      })
+      toast.success('Regenerated')
+    } catch { toast.error('Failed to regenerate') }
+    finally {
+      refreshConversation()
+      setRegeneratingId(null)
+    }
+  }
+
+  const exportSession = async (sessionId: string) => {
     try {
       const history = await askApi.getHistory(sessionId, 100)
-      if (!history.messages.length) { toast.error('No messages to export'); return }
+      if (useAuthStore.getState().user?.id !== userId) return
+      if (!history.messages.length) {
+        refreshConversation()
+        toast.error('No messages to export')
+        return
+      }
+      const title = history.messages[0].question
+      const scopeName = history.collection_id
+        ? collectionsData?.collections.find(collection => collection.id === history.collection_id)?.name || 'Collection'
+        : 'All Documents'
       const lines = [
         `# ${title}`, `Session: ${sessionId}`,
-        `Collection: ${currentCollection?.name || 'All Documents'}`,
+        `Collection: ${scopeName}`,
         `Exported: ${new Date().toLocaleString()}`, '', '---', '',
       ]
       history.messages.forEach((msg, idx) => {
@@ -127,9 +217,9 @@ export default function ChatPage() {
       a.href = url
       a.download = `chat-${title.slice(0, 30).replace(/\s+/g, '-')}-${sessionId.slice(0, 8)}.md`
       a.click()
-      URL.revokeObjectURL(url)
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
       toast.success('Exported')
-    } catch { toast.error('Export failed') }
+    } catch { refreshConversation(); toast.error('Export failed') }
   }
 
   return (
@@ -147,14 +237,14 @@ export default function ChatPage() {
               style={{ background: '#0a0a0a', border: '1px solid #1a1a1a', color: '#888' }}
             >
               <FolderOpen size={12} className="flex-shrink-0" style={{ color: '#555' }} />
-              <span className="flex-1 truncate text-left">{currentCollection?.name || 'All Documents'}</span>
+              <span className="flex-1 truncate text-left">{collectionLabel}</span>
               <ChevronDown size={11} style={{ color: '#555' }} />
             </button>
             {collectionDropdownOpen && (
               <div className="absolute top-full left-0 right-0 mt-1 rounded-lg py-1 z-10 animate-fade-in"
                 style={{ background: '#0a0a0a', border: '1px solid #1a1a1a', boxShadow: '0 10px 30px rgba(0,0,0,0.8)' }}>
                 <button
-                  onClick={() => { setCurrentCollectionId(null); setCollectionDropdownOpen(false); startNewChat() }}
+                  onClick={() => openChat(null, null)}
                   className="w-full text-left px-3 py-1.5 text-xs transition-colors"
                   style={{ color: !currentCollectionId ? '#fff' : '#888' }}
                   onMouseEnter={e => (e.currentTarget.style.background = '#111')}
@@ -164,7 +254,7 @@ export default function ChatPage() {
                 </button>
                 {collectionsData?.collections.map(c => (
                   <button key={c.id}
-                    onClick={() => { setCurrentCollectionId(c.id); setCollectionDropdownOpen(false); startNewChat() }}
+                    onClick={() => openChat(null, c.id)}
                     className="w-full text-left px-3 py-1.5 text-xs transition-colors"
                     style={{ color: currentCollectionId === c.id ? '#fff' : '#888' }}
                     onMouseEnter={e => (e.currentTarget.style.background = '#111')}
@@ -177,7 +267,7 @@ export default function ChatPage() {
             )}
           </div>
 
-          <button onClick={startNewChat}
+          <button onClick={() => openChat(null, currentCollectionId)}
             className="btn btn-secondary w-full mt-2 py-2 text-xs">
             <Plus size={12} /> New chat
           </button>
@@ -185,10 +275,10 @@ export default function ChatPage() {
 
         {/* Session list */}
         <div className="flex-1 overflow-y-auto py-1">
-          {sessionsData?.sessions.map(session => (
+          {sessions.map(session => (
             <div key={session.session_id} className="flex items-center gap-1 px-1.5 py-0.5">
               <button
-                onClick={() => setCurrentSessionId(session.session_id)}
+                onClick={() => openChat(session.session_id, session.collection_id)}
                 className="flex-1 text-left px-2 py-2 rounded-lg text-xs transition-colors min-w-0"
                 style={{
                   background: currentSessionId === session.session_id ? '#111' : 'transparent',
@@ -202,13 +292,13 @@ export default function ChatPage() {
                   {new Date(session.last_activity).toLocaleDateString()}
                 </p>
               </button>
-              <button onClick={() => exportSession(session.session_id, session.title)}
+              <button onClick={() => exportSession(session.session_id)}
                 className="btn-ghost p-1.5 flex-shrink-0" title="Export">
                 <Download size={11} />
               </button>
             </div>
           ))}
-          {(!sessionsData?.sessions?.length) && (
+          {(!sessions.length) && (
             <p className="px-4 py-6 text-xs text-center" style={{ color: '#333' }}>No sessions yet</p>
           )}
         </div>
@@ -239,9 +329,9 @@ export default function ChatPage() {
                 Ask InsightForge
               </h3>
               <p className="text-sm max-w-xs" style={{ color: '#555' }}>
-                {currentCollectionId
-                  ? `Searching in "${currentCollection?.name}"`
-                  : 'Ask anything about your documents.'}
+                {currentSessionId && historyQuery.isError
+                  ? 'Conversation unavailable.'
+                  : currentCollectionId ? `Searching in "${collectionLabel}"` : 'Ask anything about your documents.'}
               </p>
             </div>
           ) : (
@@ -274,7 +364,10 @@ export default function ChatPage() {
                             <p className="text-xs mb-2" style={{ color: '#333' }}>Sources</p>
                             <div className="flex flex-wrap gap-1.5">
                               {message.citations.map((citation, idx) => (
-                                <button key={idx} onClick={() => setSelectedCitation(citation)}
+                                <button key={idx} onClick={() => {
+                                  setCitationSelection({ messageId: message.id, index: idx })
+                                  void historyQuery.refetch()
+                                }}
                                   className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs transition-colors"
                                   style={{ background: '#111', border: '1px solid #1a1a1a', color: '#888' }}
                                   onMouseEnter={e => { e.currentTarget.style.background = '#1a1a1a'; e.currentTarget.style.color = '#fff' }}
@@ -290,8 +383,8 @@ export default function ChatPage() {
                         )}
 
                         {/* Actions */}
-                        <div className="mt-3 flex items-center gap-1" style={{ borderTop: '1px solid #1a1a1a', paddingTop: 10 }}>
-                          <button onClick={() => copyToClipboard(message.answer)} className="btn-ghost py-1 px-2 text-xs gap-1.5" title="Copy">
+                        {!message.id.startsWith('refusal-') && <div className="mt-3 flex items-center gap-1" style={{ borderTop: '1px solid #1a1a1a', paddingTop: 10 }}>
+                          <button onClick={() => copyMessage(message)} className="btn-ghost py-1 px-2 text-xs gap-1.5" title="Copy">
                             <Copy size={12} />
                           </button>
                           <button onClick={() => regenerateAnswer(message)} disabled={regeneratingId === message.id}
@@ -300,6 +393,7 @@ export default function ChatPage() {
                           </button>
                           <div className="flex items-center gap-0.5 ml-1">
                             <button
+                              aria-label="Helpful"
                               onClick={() => feedbackMutation.mutate({ qaId: message.id, thumb: 'up' })}
                               disabled={message.feedback !== null}
                               className="btn-ghost py-1 px-2"
@@ -308,6 +402,7 @@ export default function ChatPage() {
                               <ThumbsUp size={12} />
                             </button>
                             <button
+                              aria-label="Not helpful"
                               onClick={() => feedbackMutation.mutate({ qaId: message.id, thumb: 'down' })}
                               disabled={message.feedback !== null}
                               className="btn-ghost py-1 px-2"
@@ -316,7 +411,7 @@ export default function ChatPage() {
                               <ThumbsDown size={12} />
                             </button>
                           </div>
-                        </div>
+                        </div>}
                       </>
                     )}
                   </div>
@@ -337,7 +432,7 @@ export default function ChatPage() {
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={currentCollectionId ? `Ask about "${currentCollection?.name}"…` : 'Ask a question…'}
+              placeholder={currentCollectionId ? `Ask about "${collectionLabel}"…` : 'Ask a question…'}
               rows={1}
               style={{
                 background: 'transparent', border: 'none', outline: 'none',
@@ -372,7 +467,7 @@ export default function ChatPage() {
           <div className="flex items-center justify-between px-4 py-3 flex-shrink-0"
             style={{ borderBottom: '1px solid #1a1a1a' }}>
             <span className="text-xs font-medium" style={{ color: '#888' }}>Source</span>
-            <button onClick={() => setSelectedCitation(null)} className="btn-ghost p-1">
+            <button onClick={() => setCitationSelection(null)} className="btn-ghost p-1">
               <X size={13} />
             </button>
           </div>

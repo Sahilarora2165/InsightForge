@@ -17,7 +17,7 @@ Proof — table-driven tests for owner, editor, viewer, outsider and revoked use
 In backend/app/api/ask.py and services/rag.py resolve the allowed document set once per request. Apply it to Chroma metadata filters and the BM25 SQL query before ranking. Empty scope returns no results. Route JSON and stream through the same preparation function. Bypass existing answer and serialized BM25 caches until card 13. Remove unsafe pickle reads.
 Proof — test two collections with a shared term, one shared document and one private document. Assert candidate IDs, prompt, stream, citations and JSON stay within scope. Include empty scope, revoked access and All Documents. Exercise both engines against an isolated Chroma instance and test DB.
 
-## [ ] 04 Keep chat history inside its original scope
+## [x] 04 Keep chat history inside its original scope
 
 Inspect _fetch_chat_history, QAHistory, session listing, feedback and frontend/src/pages/ChatPage.tsx. Bind conversations to the authenticated user and selected collection. Restore the scope on session selection. Check source access again before reusing, displaying or exporting history. Hide unverifiable legacy answers conservatively.
 Proof — two users, session switches, membership removal and document deletion. Verify follow-up context, history, export and feedback. A revoked source never appears in a subsequent prompt.
