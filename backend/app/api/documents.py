@@ -11,7 +11,7 @@ from werkzeug.utils import secure_filename
 from app.core.config import settings
 from app.core.database import db
 from app.models import Collection, Document, DocumentStatus, User, UserRole
-from app.services.ingest import IngestService
+from app.services.ingest import DocumentProcessingError, IngestService
 from app.services.permissions import (
     WRITE,
     document_scope,
@@ -19,7 +19,6 @@ from app.services.permissions import (
     require_document,
     require_document_user,
 )
-from app.services.rag import RAGService
 
 documents_bp = Blueprint("documents", __name__)
 ingest_service = IngestService()
@@ -81,6 +80,7 @@ def upload_document(actor: User) -> tuple[Response, int]:
 
     filename = secure_filename(original_filename)
 
+    document: Document | None
     try:
         document, is_duplicate = ingest_service.save_uploaded_file(
             file=file, filename=filename, user_id=actor.id, collection_id=collection_id
@@ -97,15 +97,14 @@ def upload_document(actor: User) -> tuple[Response, int]:
                 }
             ), 200
 
+        document_id = document.id
         try:
-            document = ingest_service.process_document(document.id)
-            rag_service = RAGService()
-            chunks = document.chunks.all()
-            rag_service.embed_chunks(chunks)
-        except Exception:
-            current_app.logger.exception(
-                "Failed to process uploaded document %s", document.id
-            )
+            document = ingest_service.process_document(document_id)
+        except DocumentProcessingError:
+            document = db.session.get(Document, document_id)
+
+        if document is None:
+            return jsonify({"error": "Not Found", "message": "Document not found"}), 404
 
         return jsonify(
             {
@@ -113,7 +112,7 @@ def upload_document(actor: User) -> tuple[Response, int]:
                 "filename": document.original_filename,
                 "status": document.status.value,
                 "collection_id": document.collection_id,
-                "message": "Document uploaded and processing started",
+                "message": document.error_message or "Document uploaded",
             }
         ), 201
 
@@ -181,9 +180,8 @@ def delete_document(actor: User, document_id: str) -> tuple[Response, int]:
     require_document(document_id, actor.id, WRITE)
 
     try:
-        rag_service = RAGService()
-        rag_service.delete_document_embeddings(document_id)
-        ingest_service.delete_document(document_id)
+        if not ingest_service.delete_document(document_id):
+            return jsonify({"error": "Not Found", "message": "Document not found"}), 404
         return jsonify({"message": "Document deleted successfully"}), 200
     except Exception:
         db.session.rollback()
@@ -223,20 +221,26 @@ def reprocess_document(actor: User, document_id: str) -> tuple[Response, int]:
         ), 403
 
     try:
-        rag_service = RAGService()
-        rag_service.delete_document_embeddings(document_id)
-        document = ingest_service.process_document(document_id)
-        chunks = document.chunks.all()
-        rag_service.embed_chunks(chunks)
+        document = ingest_service.process_document(document_id, force=True)
+        if document is None:
+            return jsonify({"error": "Not Found", "message": "Document not found"}), 404
 
         return jsonify(
             {
                 "id": document.id,
                 "filename": document.original_filename,
                 "status": document.status.value,
-                "message": "Document reprocessed successfully",
+                "message": (
+                    "Document reprocessed successfully"
+                    if document.status == DocumentStatus.PROCESSED
+                    else document.error_message or "Document processing is in progress"
+                ),
             }
         ), 200
+    except DocumentProcessingError as error:
+        return jsonify(
+            {"error": "Reprocess Failed", "message": str(error), "status": "failed"}
+        ), 500
     except Exception:
         db.session.rollback()
         current_app.logger.exception("Reprocess failed for %s", document_id)

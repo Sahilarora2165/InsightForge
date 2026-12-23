@@ -22,7 +22,7 @@ Proof — test two collections with a shared term, one shared document and one p
 Inspect _fetch_chat_history, QAHistory, session listing, feedback and frontend/src/pages/ChatPage.tsx. Bind conversations to the authenticated user and selected collection. Restore the scope on session selection. Check source access again before reusing, displaying or exporting history. Hide unverifiable legacy answers conservatively.
 Proof — two users, session switches, membership removal and document deletion. Verify follow-up context, history, export and feedback. A revoked source never appears in a subsequent prompt.
 
-## [ ] 05 Make document readiness truthful
+## [x] 05 Make document readiness truthful
 
 Trace services/ingest.py, rag.embed_chunks, worker/tasks.py and document reprocessing. Mark ready only after embeddings persist. Filter both retrieval paths by readiness. Use deterministic per-version chunk identities and idempotent vector writes. Roll back or clean up incomplete versions. Prevent late jobs from restoring deleted files. Include reversible migration if needed.
 Proof — simulate failure after a partial embedding batch, retry twice, reprocess changed text and delete during processing. Verify exactly one searchable current version, no partial results and explicit failure state.

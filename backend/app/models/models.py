@@ -6,7 +6,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Any, List, Optional
 
-from sqlalchemy import Column, String, Integer, Float, Text, DateTime, ForeignKey, Enum as SQLEnum, Boolean, JSON, Index
+from sqlalchemy import ColumnElement, and_, Column, String, Integer, Float, Text, DateTime, ForeignKey, Enum as SQLEnum, Boolean, JSON, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import db
@@ -159,22 +159,29 @@ class Document(db.Model):
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=generate_uuid)
-    filename = Column(String(255), nullable=False)
+    filename: Mapped[str] = mapped_column(String(255), nullable=False)
     original_filename: Mapped[str] = mapped_column(String(255), nullable=False)
     file_path: Mapped[str] = mapped_column(String(512), nullable=False)
-    file_type = Column(String(50), nullable=False)
+    file_type: Mapped[str] = mapped_column(String(50), nullable=False)
     file_size = Column(Integer, nullable=False)
     checksum = Column(String(64), nullable=False, index=True)
-    status = Column(SQLEnum(DocumentStatus), default=DocumentStatus.PENDING, nullable=False)
-    error_message = Column(Text, nullable=True)
-    page_count = Column(Integer, nullable=True)
-    chunk_count = Column(Integer, default=0, nullable=False)
+    status: Mapped[DocumentStatus] = mapped_column(SQLEnum(DocumentStatus), default=DocumentStatus.PENDING, nullable=False)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    page_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    chunk_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     uploaded_by: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), nullable=False)
     # nullable — documents uploaded before collections existed still work
     collection_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("collections.id"), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
-    processed_at = Column(DateTime, nullable=True)
+    processed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+    index_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    index_attempt: Mapped[str | None] = mapped_column(String(32), nullable=True)
+
+    @classmethod
+    def ready_for_search(cls) -> ColumnElement[bool]:
+        return and_(cls.status == DocumentStatus.PROCESSED, cls.index_version.is_not(None))
 
     # Relationships
     uploaded_by_user = relationship("User", back_populates="documents")
@@ -189,7 +196,10 @@ class Document(db.Model):
             "file_type": self.file_type,
             "file_size": self.file_size,
             "status": self.status.value,
-            "error_message": self.error_message,
+            "error_message": self.error_message or (
+                "Reprocess this document to rebuild its index."
+                if self.status == DocumentStatus.FAILED else None
+            ),
             "page_count": self.page_count,
             "chunk_count": self.chunk_count,
             "uploaded_by": self.uploaded_by,

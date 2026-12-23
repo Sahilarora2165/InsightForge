@@ -18,6 +18,10 @@ from app.services.rag import RAGService
 def document_embeddings(monkeypatch: pytest.MonkeyPatch, chroma_client: Mock) -> Mock:
     embed = Mock()
     monkeypatch.setattr(RAGService, "embed_chunks", embed)
+    monkeypatch.setattr(
+        RAGService, "embed_texts_batch", lambda self, texts: [[1.0, 0.0]] * len(texts)
+    )
+    monkeypatch.setattr(RAGService, "prune_document_embeddings", Mock())
     return embed
 
 

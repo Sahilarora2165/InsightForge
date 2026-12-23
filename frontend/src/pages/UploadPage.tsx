@@ -45,8 +45,9 @@ export default function UploadPage() {
     mutationFn: (file: File) => documentsApi.upload(file, selectedCollectionId || null,
       (progress) => setUploadProgress(prev => ({ ...prev, [file.name]: progress }))
     ),
-    onSuccess: (_data, file) => {
-      toast.success(`${file.name} uploaded`)
+    onSuccess: (result, file) => {
+      if (result.status === 'failed') toast.error(result.message)
+      else toast.success(`${file.name} uploaded`)
       setUploadProgress(prev => { const { [file.name]: _, ...rest } = prev; return rest })
       queryClient.invalidateQueries({ queryKey: ['documents'] })
       queryClient.refetchQueries({ queryKey: ['documents'] })
@@ -80,8 +81,16 @@ export default function UploadPage() {
 
   const reprocessMutation = useMutation({
     mutationFn: documentsApi.reprocess,
-    onSuccess: () => { toast.success('Reprocessing started'); queryClient.invalidateQueries({ queryKey: ['documents'] }) },
+    onSuccess: (result) => {
+      if (result.status === 'processed') toast.success('Document ready')
+      else if (result.status === 'failed') toast.error(result.message)
+      else toast.success('Document processing')
+    },
     onError: () => toast.error('Reprocess failed'),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ['documents'] })
+      void queryClient.invalidateQueries({ queryKey: ['collections'] })
+    },
   })
 
   const onDrop = useCallback((files: File[]) => {
@@ -111,7 +120,7 @@ export default function UploadPage() {
   }[status])
 
   const statusLabel = (status: Document['status']) => ({
-    processed: { label: 'Processed', color: '#4ade80' },
+    processed: { label: 'Ready', color: '#4ade80' },
     processing: { label: 'Processing', color: '#60a5fa' },
     pending:    { label: 'Pending',   color: '#fbbf24' },
     failed:     { label: 'Failed',    color: '#f87171' },
@@ -234,7 +243,7 @@ export default function UploadPage() {
 
                   <div className="flex items-center gap-1.5 flex-shrink-0">
                     {statusIcon(doc.status)}
-                    <span className="text-xs font-mono" style={{ color: sl?.color }}>{sl?.label}</span>
+                    <span className="text-xs font-mono" style={{ color: sl?.color }} title={doc.error_message ?? undefined}>{sl?.label}</span>
                   </div>
 
                   <div className="flex items-center gap-0.5 flex-shrink-0">

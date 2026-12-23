@@ -69,6 +69,7 @@ def indexed_scopes(monkeypatch, tmp_path, db_session, test_user, test_admin):
             file_size=1,
             status=DocumentStatus.PROCESSED,
             checksum=name,
+            index_version=f"test-{name}",
             collection_id=collection_id,
             uploaded_by=owner_id,
         )
@@ -86,8 +87,9 @@ def indexed_scopes(monkeypatch, tmp_path, db_session, test_user, test_admin):
         ]
         db_session.add_all(chunks)
         db_session.commit()
-        monkeypatch.setattr(service, "embed_texts_batch", lambda texts: vector)
-        service.embed_chunks(chunks)
+        assert document.index_version is not None
+        service.embed_chunks(document, chunks, vector, version=document.index_version)
+        db_session.commit()
         return document, chunks
 
     shared_doc, shared_chunks = index_document(

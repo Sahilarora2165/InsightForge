@@ -71,7 +71,9 @@ def access_data(db_session, test_document, test_user):
 @pytest.fixture
 def vector_writes(monkeypatch):
     rag = Mock()
-    monkeypatch.setattr("app.api.documents.RAGService", lambda: rag)
+    rag.embed_model = "fixture"
+    rag.embed_texts_batch.side_effect = lambda texts: [[1.0, 0.0]] * len(texts)
+    monkeypatch.setattr("app.services.ingest.RAGService", lambda: rag)
     return rag
 
 

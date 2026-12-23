@@ -1,6 +1,7 @@
 """Hybrid retrieval and answer generation over an authorized document scope."""
 
 import logging
+import math
 import time
 from collections.abc import Generator, Sequence
 from dataclasses import asdict, dataclass
@@ -9,7 +10,7 @@ from typing import Any, Literal, cast, overload
 
 import chromadb
 import requests
-from chromadb.api.types import LiteralValue, Metadatas
+from chromadb.api.types import LiteralValue, Metadatas, Where
 from chromadb.config import Settings as ChromaSettings
 from rank_bm25 import BM25Okapi
 from sentence_transformers import CrossEncoder
@@ -23,6 +24,7 @@ from app.services.chat_history import PromptHistory
 logger = logging.getLogger(__name__)
 
 CONFIDENCE_THRESHOLD = 0.4
+VECTOR_BATCH_SIZE = 100
 NO_DOCUMENTS = (
     "I don't have any documents to search through. Please upload some documents first."
 )
@@ -139,83 +141,106 @@ class RAGService:
             )
         return all_embeddings
 
-    def embed_chunks(self, chunks: list[Chunk]) -> None:
-        """Generate and store embeddings."""
-        if not chunks:
-            return
+    def embed_chunks(
+        self,
+        document: Document,
+        chunks: list[Chunk],
+        embeddings: list[list[float]],
+        *,
+        version: str,
+    ) -> None:
+        """Upsert a version without publishing it or committing SQL."""
+        if not chunks or len(chunks) != len(embeddings):
+            raise ValueError("An embedding is required for every chunk")
+        dimension = len(embeddings[0])
+        if dimension == 0 or any(
+            len(vector) != dimension
+            or not all(math.isfinite(value) for value in vector)
+            for vector in embeddings
+        ):
+            raise ValueError(
+                "Embeddings must have a consistent, nonzero dimension and finite values"
+            )
 
-        start_time = time.time()
-
-        doc_ids = {chunk.document_id for chunk in chunks}
-        docs = {d.id: d for d in Document.query.filter(Document.id.in_(doc_ids)).all()}
-
-        texts = [chunk.text for chunk in chunks]
-        embeddings: list[Sequence[float] | Sequence[int]] = list(
-            self.embed_texts_batch(texts)
-        )
-
-        ids = []
-        metadatas: Metadatas = []
-
-        for chunk, _ in zip(chunks, embeddings, strict=True):
-            doc = docs.get(chunk.document_id)
-            uploaded_by = doc.uploaded_by if doc else ""
-            collection_id = doc.collection_id if doc else ""
-
-            ids.append(chunk.id)
-            metadatas.append(
+        for start in range(0, len(chunks), VECTOR_BATCH_SIZE):
+            batch = chunks[start : start + VECTOR_BATCH_SIZE]
+            vectors: list[Sequence[float] | Sequence[int]] = list(
+                embeddings[start : start + VECTOR_BATCH_SIZE]
+            )
+            metadatas: Metadatas = [
                 {
-                    "document_id": chunk.document_id,
-                    "uploaded_by": uploaded_by,
-                    "collection_id": collection_id or "",
+                    "document_id": document.id,
+                    "uploaded_by": document.uploaded_by,
+                    "collection_id": document.collection_id or "",
+                    "index_version": version,
                     "page_number": chunk.page_number or 0,
                     "paragraph_number": chunk.paragraph_number or 0,
                     "chunk_index": chunk.chunk_index,
                 }
+                for chunk in batch
+            ]
+            self.collection.upsert(
+                ids=[chunk.id for chunk in batch],
+                embeddings=vectors,
+                documents=[chunk.text for chunk in batch],
+                metadatas=metadatas,
             )
+        for chunk in chunks:
             chunk.embedding_id = chunk.id
 
-        self.collection.add(
-            ids=ids, embeddings=embeddings, documents=texts, metadatas=metadatas
-        )
-
-        db.session.commit()
-
-        elapsed = time.time() - start_time
-        logger.info(
-            f"Batch embedded {len(chunks)} chunks in {elapsed:.2f}s "
-            f"({len(chunks) / elapsed:.1f} chunks/sec)"
-        )
-
     def delete_document_embeddings(self, document_id: str) -> None:
-        """Delete embeddings for a document."""
-        chunks = Chunk.query.filter_by(document_id=document_id).all()
-        chunk_ids = [c.id for c in chunks if c.embedding_id]
+        self.collection.delete(where={"document_id": document_id})
 
-        if chunk_ids:
-            try:
-                self.collection.delete(ids=chunk_ids)
-                logger.info(
-                    f"Deleted {len(chunk_ids)} embeddings for document {document_id}"
-                )
-            except Exception as e:
-                logger.error(f"Error deleting embeddings: {e}")
+    def discard_index_version(self, version: str) -> None:
+        self.collection.delete(where={"index_version": version})
+
+    def prune_document_embeddings(self, document_id: str, *, keep_version: str) -> None:
+        rows = self.collection.get(
+            where={"document_id": document_id}, include=["metadatas"]
+        )
+        metadata = rows["metadatas"] or []
+        stale_ids = [
+            vector_id
+            for vector_id, item in zip(rows["ids"], metadata, strict=True)
+            if item is None or item.get("index_version") != keep_version
+        ]
+        for start in range(0, len(stale_ids), VECTOR_BATCH_SIZE):
+            self.collection.delete(ids=stale_ids[start : start + VECTOR_BATCH_SIZE])
 
     def dense_search(
         self, query: str, top_k: int = 20, *, document_ids: Sequence[str]
     ) -> list[SearchResult]:
         if not document_ids:
             return []
+        versions = tuple(
+            version
+            for version in db.session.scalars(
+                select(Document.index_version).where(
+                    Document.id.in_(document_ids), Document.ready_for_search()
+                )
+            )
+            if version is not None
+        )
+        if not versions:
+            return []
+
         query_embeddings: list[Sequence[float] | Sequence[int]] = [
             self.embed_text(query)
         ]
-        scope_filter: dict[Literal["$in", "$nin"], list[LiteralValue]] = {
+        document_filter: dict[Literal["$in", "$nin"], list[LiteralValue]] = {
             "$in": list(document_ids)
         }
+        version_filter: dict[Literal["$in", "$nin"], list[LiteralValue]] = {
+            "$in": list(versions)
+        }
+        scope: list[Where] = [
+            {"document_id": document_filter},
+            {"index_version": version_filter},
+        ]
         results = self.collection.query(
             query_embeddings=query_embeddings,
             n_results=top_k,
-            where={"document_id": scope_filter},
+            where={"$and": scope},
             include=["distances"],
         )
         ids = results["ids"][0]
@@ -229,7 +254,13 @@ class RAGService:
             for chunk, name in db.session.execute(
                 select(Chunk, Document.original_filename)
                 .join(Document)
-                .where(Chunk.id.in_(ids), Chunk.document_id.in_(document_ids))
+                .where(
+                    Chunk.id.in_(ids),
+                    Chunk.document_id.in_(document_ids),
+                    Document.index_version.in_(versions),
+                    Document.ready_for_search(),
+                    Chunk.embedding_id == Chunk.id,
+                )
             )
         }
         return [
@@ -246,7 +277,11 @@ class RAGService:
         rows = db.session.execute(
             select(Chunk, Document.original_filename)
             .join(Document)
-            .where(Chunk.document_id.in_(document_ids))
+            .where(
+                Chunk.document_id.in_(document_ids),
+                Document.ready_for_search(),
+                Chunk.embedding_id == Chunk.id,
+            )
             .order_by(Chunk.id)
         ).all()
         if not rows:
