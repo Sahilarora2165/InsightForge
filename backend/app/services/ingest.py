@@ -6,6 +6,7 @@ import os
 import hashlib
 import uuid
 from datetime import datetime
+from pathlib import Path
 from typing import List, Dict, Any, Optional, Tuple
 import logging
 
@@ -13,10 +14,13 @@ import fitz  # PyMuPDF
 from docx import Document as DocxDocument
 import markdown
 import tiktoken
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from werkzeug.datastructures import FileStorage
 
 from app.core.config import settings
 from app.core.database import db
-from app.models import Document, Chunk, DocumentStatus
+from app.models import Chunk, Document, DocumentStatus, User
 
 logger = logging.getLogger(__name__)
 
@@ -30,49 +34,65 @@ class IngestService:
 
     def save_uploaded_file(
         self,
-        file,
+        file: FileStorage,
         filename: str,
         user_id: str,
-        collection_id: Optional[str] = None   # ← added
-    ) -> Tuple[Document, bool]:
-        """
-        Save an uploaded file and create a document record.
-        Returns (document, is_duplicate).
-        """
+        collection_id: str | None = None,
+    ) -> tuple[Document, bool]:
+        """Save an upload and deduplicate only within its destination."""
         ext = os.path.splitext(filename)[1].lower()
         unique_filename = f"{uuid.uuid4()}{ext}"
-        file_path = os.path.join(settings.UPLOAD_PATH, unique_filename)
+        file_path = Path(settings.UPLOAD_PATH) / unique_filename
+        file_path.parent.mkdir(parents=True, exist_ok=True)
 
-        os.makedirs(settings.UPLOAD_PATH, exist_ok=True)
-        file.save(file_path)
+        # Legacy files are private to their uploader. Serialize their uploads on PostgreSQL.
+        if collection_id is None:
+            db.session.execute(select(User.id).where(User.id == user_id).with_for_update())
 
-        checksum = self._compute_file_hash(file_path)
+        keep_file = False
+        try:
+            file.save(file_path)
+            checksum = self._compute_file_hash(file_path)
+            duplicates = select(Document).where(
+                Document.checksum == checksum, Document.collection_id == collection_id
+            )
+            if collection_id is None:
+                duplicates = duplicates.where(Document.uploaded_by == user_id)
+            duplicates = duplicates.order_by(Document.created_at, Document.id).limit(1)
 
-        # Duplicate check
-        existing_doc = Document.query.filter_by(checksum=checksum).first()
-        if existing_doc:
-            os.remove(file_path)
-            return existing_doc, True
+            existing = db.session.scalar(duplicates)
+            if existing is not None:
+                return existing, True
 
-        file_size = os.path.getsize(file_path)
-        file_type = ext.lstrip('.').lower()
-
-        document = Document(
-            filename=unique_filename,
-            original_filename=filename,
-            file_path=file_path,
-            file_type=file_type,
-            file_size=file_size,
-            checksum=checksum,
-            status=DocumentStatus.PENDING,
-            uploaded_by=user_id,
-            collection_id=collection_id       # ← stored here
-        )
-
-        db.session.add(document)
-        db.session.commit()
-
-        return document, False
+            document = Document(
+                filename=unique_filename,
+                original_filename=filename,
+                file_path=str(file_path),
+                file_type=ext.lstrip("."),
+                file_size=file_path.stat().st_size,
+                checksum=checksum,
+                status=DocumentStatus.PENDING,
+                uploaded_by=user_id,
+                collection_id=collection_id,
+            )
+            db.session.add(document)
+            try:
+                db.session.commit()
+            except IntegrityError:
+                db.session.rollback()
+                # A concurrent upload may have inserted the same collection copy.
+                existing = db.session.scalar(duplicates)
+                if existing is not None:
+                    return existing, True
+                raise
+            keep_file = True
+            return document, False
+        except Exception:
+            db.session.rollback()
+            raise
+        finally:
+            if not keep_file:
+                file_path.unlink(missing_ok=True)
 
     def process_document(self, document_id: str) -> Document:
         """
@@ -324,7 +344,7 @@ class IngestService:
 
         return chunks
 
-    def _compute_file_hash(self, file_path: str) -> str:
+    def _compute_file_hash(self, file_path: str | Path) -> str:
         """Compute SHA256 hash of a file."""
         sha256_hash = hashlib.sha256()
         with open(file_path, "rb") as f:
@@ -345,34 +365,3 @@ class IngestService:
         db.session.commit()
 
         logger.info(f"Document {document_id} deleted")
-
-    def get_document(self, document_id: str) -> Optional[Document]:
-        """Get a document by ID."""
-        return Document.query.get(document_id)
-
-    def get_documents(
-        self,
-        page: int = 1,
-        per_page: int = 20,
-        status: Optional[DocumentStatus] = None,
-        user_id: Optional[str] = None,
-        collection_id: Optional[str] = None   # ← added
-    ) -> Tuple[List[Document], int]:
-        """Get paginated documents, optionally filtered by collection or user."""
-        query = Document.query
-
-        # Collection scope takes priority over user scope
-        if collection_id:
-            query = query.filter_by(collection_id=collection_id)
-        elif user_id:
-            query = query.filter_by(uploaded_by=user_id)
-
-        if status:
-            query = query.filter_by(status=status)
-
-        query = query.order_by(Document.created_at.desc())
-
-        total = query.count()
-        documents = query.offset((page - 1) * per_page).limit(per_page).all()
-
-        return documents, total

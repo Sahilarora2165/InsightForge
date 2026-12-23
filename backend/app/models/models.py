@@ -7,7 +7,7 @@ from enum import Enum
 from typing import List, Optional
 
 from sqlalchemy import Column, String, Integer, Float, Text, DateTime, ForeignKey, Enum as SQLEnum, Boolean, JSON, Index
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import db
 
@@ -44,11 +44,11 @@ class CollectionMemberRole(str, Enum):
 class User(db.Model):
     __tablename__ = "users"
 
-    id = Column(String(36), primary_key=True, default=generate_uuid)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=generate_uuid)
     email = Column(String(255), unique=True, nullable=False, index=True)
     name = Column(String(255), nullable=False)
     hashed_password = Column(String(255), nullable=False)
-    role = Column(SQLEnum(UserRole), default=UserRole.VIEWER, nullable=False)
+    role: Mapped[UserRole] = mapped_column(SQLEnum(UserRole), default=UserRole.VIEWER, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
@@ -84,13 +84,13 @@ class Collection(db.Model):
         Index('idx_collections_created_at', 'created_at'),
     )
 
-    id = Column(String(36), primary_key=True, default=generate_uuid)
-    name = Column(String(255), nullable=False)
-    description = Column(Text, nullable=True)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=generate_uuid)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_by = Column(String(36), ForeignKey("users.id"), nullable=False)
     is_default = Column(Boolean, default=False, nullable=False)  # Auto-created "My Documents" collection
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
     # Relationships
     created_by_user = relationship("User", back_populates="collections")
@@ -155,15 +155,16 @@ class Document(db.Model):
         Index('idx_documents_uploaded_by_status', 'uploaded_by', 'status'),
         Index('idx_documents_created_at', 'created_at'),
         Index('idx_documents_collection_id', 'collection_id'),
+        Index('uq_documents_collection_checksum', 'collection_id', 'checksum', unique=True),
     )
 
-    id = Column(String(36), primary_key=True, default=generate_uuid)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=generate_uuid)
     filename = Column(String(255), nullable=False)
-    original_filename = Column(String(255), nullable=False)
-    file_path = Column(String(512), nullable=False)
+    original_filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    file_path: Mapped[str] = mapped_column(String(512), nullable=False)
     file_type = Column(String(50), nullable=False)
     file_size = Column(Integer, nullable=False)
-    checksum = Column(String(64), nullable=False, unique=True, index=True)
+    checksum = Column(String(64), nullable=False, index=True)
     status = Column(SQLEnum(DocumentStatus), default=DocumentStatus.PENDING, nullable=False)
     error_message = Column(Text, nullable=True)
     page_count = Column(Integer, nullable=True)

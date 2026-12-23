@@ -38,3 +38,13 @@ Run from the repository root with Docker running. The worker Dockerfile copies f
 docker compose config -q
 docker build -f worker/Dockerfile .
 ```
+
+## Document and collection permissions
+
+Shared collection owners manage membership and collection settings. Owners and editors manage documents. Viewers can list, read and download documents. Reprocessing also requires the existing global editor or admin role. Personal collections stay with their creator, and unassigned documents stay with their uploader. A global admin needs collection membership for shared content. Access changes apply on the next document or collection request.
+
+Run `python -m pytest -q tests/test_collection_permissions.py tests/test_documents.py` from `backend/`. The matrix covers all document routes and collection membership operations, including denial after revocation and checks for unchanged files, rows and vector writes on denied operations.
+
+Back up the database before applying revision `90ab14ce3f28` with `flask --app app.main db upgrade`. The revision limits checksum uniqueness to a collection, so identical bytes can be uploaded independently to different collections. Legacy uploads deduplicate within the uploader's unassigned documents. Downgrade stops if existing copies would violate the former global checksum constraint.
+
+For a browser check, sign in as a viewer in a shared collection and download a synthetic text file from Upload. Open the saved file and check its contents. Remove that viewer through the existing collection membership endpoint as the owner. Retry the original download in the still-open viewer session. The API should return HTTP 404 and the refreshed document list should omit the file.

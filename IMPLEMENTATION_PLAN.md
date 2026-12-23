@@ -7,7 +7,7 @@ Use `python3 scripts/task.py next` from updated main. Each card is one PR. Keep 
 Inspect .github/workflows/ci.yml, backend/tests/{conftest,test_ask}.py, frontend/package.json and docker-compose.yml. Run the current checks first. Compare stale ask/history paths, citations and status expectations with Flask routes and the React client. Isolate model calls using deterministic fixtures. Repair actual CI setup failures without changing product behavior. Build the worker from repository root with worker/Dockerfile. Run image checks on PRs too so planned checks do not skip. Record exact setup and commands in docs/testing.md.
 Proof — fresh environments run the documented checks. Assert one successful answer and one explicit service failure separately. No blanket 200-or-503 acceptance. Verify all PR jobs, including images, complete successfully. If inherited issues require more work, isolate fixes in reviewable commits on this branch.
 
-## [ ] 02 Enforce document and collection permissions
+## [x] 02 Enforce document and collection permissions
 
 Trace backend/app/api/documents.py, collection routes, membership models and the download caller. Centralize the role decision for list, detail, download, upload, delete, reprocess and membership. Preserve private legacy documents. Send authenticated downloads through the existing API client.
 Proof — table-driven tests for owner, editor, viewer, outsider and revoked user. Assert denied operations have no side effects. In a browser open an allowed file and verify permission changes take effect.

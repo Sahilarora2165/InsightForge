@@ -55,6 +55,23 @@ export default function UploadPage() {
     onError: () => { toast.error('Upload failed'); setUploadProgress({}) },
   })
 
+  const downloadMutation = useMutation({
+    mutationFn: (document: Document) => documentsApi.download(document.id),
+    onSuccess: (blob, document) => {
+      const url = URL.createObjectURL(blob)
+      const link = window.document.createElement('a')
+      link.href = url
+      link.download = document.original_filename
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    },
+    onError: () => {
+      toast.error('Download failed')
+      queryClient.invalidateQueries({ queryKey: ['documents'] })
+      queryClient.invalidateQueries({ queryKey: ['collections'] })
+    },
+  })
+
   const deleteMutation = useMutation({
     mutationFn: documentsApi.delete,
     onSuccess: () => { toast.success('Deleted'); queryClient.invalidateQueries({ queryKey: ['documents'] }) },
@@ -221,7 +238,8 @@ export default function UploadPage() {
                   </div>
 
                   <div className="flex items-center gap-0.5 flex-shrink-0">
-                    <button onClick={() => window.open(`/api/documents/${doc.id}/download`)}
+                    <button onClick={() => downloadMutation.mutate(doc)}
+                      disabled={downloadMutation.isPending}
                       className="btn-ghost p-1.5" title="Download">
                       <Download size={13} />
                     </button>

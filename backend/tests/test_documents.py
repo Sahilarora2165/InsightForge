@@ -10,6 +10,7 @@ import fitz
 import pytest
 from flask.testing import FlaskClient
 
+from app.models import UserRole
 from app.services.rag import RAGService
 
 
@@ -144,19 +145,23 @@ class TestDocumentDelete:
 
 
 class TestDocumentReprocessing:
-    def test_reprocess_document_as_admin(
+    def test_reprocess_own_legacy_document(
         self,
         client: FlaskClient,
-        admin_auth_headers,
+        auth_headers,
+        db_session,
+        test_user,
         test_document,
         document_embeddings,
     ):
+        test_user.role = UserRole.EDITOR
+        db_session.commit()
         with fitz.open() as pdf:
             pdf.new_page().insert_text((72, 72), "Synthetic PDF for reprocessing.")
             Path(test_document.file_path).write_bytes(pdf.tobytes())
         response = client.post(
             f"/api/documents/{test_document.id}/reprocess",
-            headers=admin_auth_headers,
+            headers=auth_headers,
         )
         assert response.status_code == 200
         assert response.json["status"] == "processed"

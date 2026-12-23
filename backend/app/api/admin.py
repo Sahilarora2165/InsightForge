@@ -10,6 +10,7 @@ from app.core.database import db
 from app.core.security import admin_required, get_current_user_info
 from app.models import User, UserRole, Document, DocumentStatus, Chunk, QAHistory, FeedbackType, AuditLog
 from app.services.auth import AuthService
+from app.services.permissions import collection_scope, require_document_user
 from app.services.rag import RAGService
 from app.main import api_metrics
 
@@ -17,14 +18,10 @@ admin_bp = Blueprint('admin', __name__)
 
 
 @admin_bp.route('/stats', methods=['GET'])
-@jwt_required()
-def get_stats():
+@require_document_user
+def get_stats(actor: User):
     """Get admin statistics."""
-    identity = get_current_user_info()
-    user_role = identity.get('role')
-    
-    # Only admins can view stats
-    if user_role != 'admin':
+    if actor.role != UserRole.ADMIN:
         return jsonify({
             'error': 'Forbidden',
             'message': 'Admin access required'
@@ -65,6 +62,8 @@ def get_stats():
         func.count(QAHistory.id).label('query_count')
     ).join(
         QAHistory, QAHistory.collection_id == Collection.id
+    ).filter(
+        collection_scope(actor.id)
     ).group_by(
         Collection.id, Collection.name
     ).order_by(
