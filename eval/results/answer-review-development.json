@@ -1,0 +1,784 @@
+{
+  "split": "development",
+  "entry_point": "POST /api/ask",
+  "reviewer": "Codex (AI evidence review)",
+  "hardware": {
+    "os": "macOS-15.8.1-arm64-arm-64bit-Mach-O",
+    "architecture": "arm64",
+    "cpu": "Apple M1",
+    "logical_cores": 8,
+    "reranker_device": "mps",
+    "torch_threads": 1
+  },
+  "models": {
+    "embedding": {
+      "name": "nomic-embed-text:latest",
+      "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+      "ollama_version": "0.40.25"
+    },
+    "generation": {
+      "name": "llama3.2:1b",
+      "digest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+      "ollama_version": "0.40.25"
+    },
+    "reranker": {
+      "name": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "revision": "c5ee24cb16019beea0893ab7796b1df96625c6b8"
+    }
+  },
+  "parameters": {
+    "top_k": 5,
+    "alpha": 0.7,
+    "minimum_logit": 3.5
+  },
+  "cases": [
+    {
+      "id": "IF-001",
+      "question": "What class does the Standard rail fare rule require for a scheduled three-hour rail trip?",
+      "should_abstain": false,
+      "expected_answer": "Standard class.",
+      "expected_evidence": [
+        {
+          "filename": "travel-booking.txt",
+          "file_sha256": "bf4fc4ef2cdec2b5f084a191b7e3db1a98fc2621ca2a4bc8bcace1ae1fa05834",
+          "page": null,
+          "passage": "Book standard class for trips under four hours. For rail trips scheduled for four hours or more, staff may book quiet-class seats without manager approval. Use the scheduled travel time, including connections, to determine eligibility."
+        }
+      ],
+      "answer": "I don't have enough information in the uploaded documents to answer this question confidently.",
+      "citations": [],
+      "review": {
+        "correct": false,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines despite the expected passage resolving the question."
+      }
+    },
+    {
+      "id": "IF-002",
+      "question": "What are the nightly pre-tax hotel limits for an ordinary trip and for the Harbor Forum?",
+      "should_abstain": false,
+      "expected_answer": "$165 per night normally and $195 per night for the Harbor Forum.",
+      "expected_evidence": [
+        {
+          "filename": "travel-booking.txt",
+          "file_sha256": "bf4fc4ef2cdec2b5f084a191b7e3db1a98fc2621ca2a4bc8bcace1ae1fa05834",
+          "page": null,
+          "passage": "The normal lodging cap is $165 per night before taxes. For the annual Harbor Forum only, the cap is $195 per night before taxes because the venue is in the convention district."
+        }
+      ],
+      "answer": "I don't have enough information in the uploaded documents to answer this question confidently.",
+      "citations": [],
+      "review": {
+        "correct": false,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines despite the expected passage resolving the question."
+      }
+    },
+    {
+      "id": "IF-003",
+      "question": "I lost the receipt for a $29 purchase. What should I write on the substitute form?",
+      "should_abstain": false,
+      "expected_answer": "Use a missing receipt declaration and include the item, merchant and date.",
+      "expected_evidence": [
+        {
+          "filename": "expense-claims.txt",
+          "file_sha256": "ec1d99586a0598e360980328d4ee5888855242844407ff14ce215c3c7af5d4a5",
+          "page": null,
+          "passage": "A missing receipt declaration is allowed for a single purchase under $30. The declaration must describe the item, merchant and date. Purchases of $30 or more need a duplicate receipt from the merchant."
+        }
+      ],
+      "answer": "I don't have enough information in the uploaded documents to answer this question confidently.",
+      "citations": [],
+      "review": {
+        "correct": false,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines despite the expected passage resolving the question."
+      }
+    },
+    {
+      "id": "IF-004",
+      "question": "How many calendar days does a domestic traveler have to file a claim after returning?",
+      "should_abstain": false,
+      "expected_answer": "14 calendar days.",
+      "expected_evidence": [
+        {
+          "filename": "expense-claims.txt",
+          "file_sha256": "ec1d99586a0598e360980328d4ee5888855242844407ff14ce215c3c7af5d4a5",
+          "page": null,
+          "passage": "File domestic travel claims within 14 calendar days of returning. International travel claims have a 30-calendar-day submission window."
+        }
+      ],
+      "answer": "I don't have enough information in the uploaded documents to answer this question confidently.",
+      "citations": [],
+      "review": {
+        "correct": false,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines despite the expected passage resolving the question."
+      }
+    },
+    {
+      "id": "IF-005",
+      "question": "At the station, the next shuttle to my approved work site is half an hour away. Can I claim a taxi, and what must I note?",
+      "should_abstain": false,
+      "expected_answer": "Yes. The 30-minute shuttle wait exceeds the 25-minute threshold. Record the next scheduled shuttle arrival on the claim.",
+      "expected_evidence": [
+        {
+          "filename": "expense-claims.txt",
+          "file_sha256": "ec1d99586a0598e360980328d4ee5888855242844407ff14ce215c3c7af5d4a5",
+          "page": null,
+          "passage": "A taxi from the rail station to an approved work site may be reimbursed when no scheduled shuttle arrives within 25 minutes. Log the next shuttle's scheduled arrival on the expense claim."
+        }
+      ],
+      "answer": "I don't have enough information in the uploaded documents to answer this question confidently.",
+      "citations": [],
+      "review": {
+        "correct": false,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines despite the expected passage resolving the question."
+      }
+    },
+    {
+      "id": "IF-006",
+      "question": "My home is closer to the event than my regular office. Where should my personal-car claim start?",
+      "should_abstain": false,
+      "expected_answer": "Start at home and record that starting point on the claim.",
+      "expected_evidence": [
+        {
+          "filename": "expense-claims.txt",
+          "file_sha256": "ec1d99586a0598e360980328d4ee5888855242844407ff14ce215c3c7af5d4a5",
+          "page": null,
+          "passage": "Personal-car mileage claims must start at the employee's regular office or the employee's home, whichever is closer to the event. The claim must state the starting point."
+        }
+      ],
+      "answer": "I don't have enough information to answer this question.",
+      "citations": [],
+      "review": {
+        "correct": false,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines despite the expected passage resolving the question."
+      }
+    },
+    {
+      "id": "IF-007",
+      "question": "A purchase order totals $10,000 before sales tax, including delivery. How many written quotes are required?",
+      "should_abstain": false,
+      "expected_answer": "Three written quotes.",
+      "expected_evidence": [
+        {
+          "filename": "purchasing.txt",
+          "file_sha256": "c5ecf4420fac5e336c8b526b81b8f2b85381d954c91a7c420272698d6676b4ba",
+          "page": null,
+          "passage": "Orders from $2,000 through $9,999 require two written quotes. Orders of $10,000 or more require three written quotes. Use the total order value before sales tax, including delivery charges."
+        }
+      ],
+      "answer": "I don't have enough information to answer this question.",
+      "citations": [],
+      "review": {
+        "correct": false,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines despite the expected passage resolving the question."
+      }
+    },
+    {
+      "id": "IF-008",
+      "question": "Who can approve an emergency purchase, and when is its record due?",
+      "should_abstain": false,
+      "expected_answer": "Only the on-call operations lead can approve it. Enter the record by noon on the next business day.",
+      "expected_evidence": [
+        {
+          "filename": "purchasing.txt",
+          "file_sha256": "c5ecf4420fac5e336c8b526b81b8f2b85381d954c91a7c420272698d6676b4ba",
+          "page": null,
+          "passage": "Only the on-call operations lead may approve an emergency purchase outside the normal process. An emergency purchase record must be entered by noon on the next business day."
+        }
+      ],
+      "answer": "The shift supervisor can approve an emergency purchase, and its record is due within 30 calendar days of submission.\n\n[Source 1]",
+      "citations": [
+        {
+          "source_id": 1,
+          "filename": "warehouse-receiving.txt",
+          "file_sha256": "44b2cef8e6380186eb8b44965204af5a17fd6c6c47a955d8a0d727a4dff26da5",
+          "page": null,
+          "passage": "Northwind Civic Lab\nWarehouse Receiving Damaged deliveries. Photograph visible shipping damage before opening the box. If a seal is broken, ask the receiving supervisor to witness the opening. Returns cage. Keep an item with a return authorization in bay R4 until it is handed to a carrier. Put an item without authorization in bay R2 and record it as awaiting approval. Temperature logs. For a temperature-controlled shipment, attach the logger's export to the dispatch record. Record the logger serial number and time zone used by the report. Priority labels. Only the shift supervisor may assign a red priority label. Red labels change the packing order and leave the carrier pickup timetable unchanged. On-site couriers. When a contractor enters a warehouse aisle, the warehouse lead records the contractor's arrival and escort in the shift log.",
+          "quote": "Only the shift supervisor may assign a red priority label. Red labels change the packing order and leave the carrier pickup timetable unchanged. On-site couriers. When a contractor enters a warehouse aisle, the warehouse lead records the contractor's arrival and escort in the shift log.",
+          "span_match": true,
+          "supports_claim": false
+        }
+      ],
+      "review": {
+        "correct": false,
+        "refused": false,
+        "claims": [
+          {
+            "text": "The shift supervisor can approve an emergency purchase.",
+            "supported": false
+          },
+          {
+            "text": "Its record is due within 30 calendar days of submission.",
+            "supported": false
+          }
+        ],
+        "label_disagreement": null,
+        "notes": "Purchasing requires approval by the on-call operations lead and entry by noon the next business day. The citation concerns warehouse labels."
+      }
+    },
+    {
+      "id": "IF-009",
+      "question": "Who gets the form that sets up a new supplier, and how do they collect bank details?",
+      "should_abstain": false,
+      "expected_answer": "Send the Supplier Intake Form to Vendor Operations. They collect payment details through the supplier portal.",
+      "expected_evidence": [
+        {
+          "filename": "purchasing.txt",
+          "file_sha256": "c5ecf4420fac5e336c8b526b81b8f2b85381d954c91a7c420272698d6676b4ba",
+          "page": null,
+          "passage": "Send the completed Supplier Intake Form to Vendor Operations. Do not include bank details in a regular email. Vendor Operations collects payment details through the supplier portal."
+        }
+      ],
+      "answer": "I don't have enough information to answer this question.",
+      "citations": [],
+      "review": {
+        "correct": false,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines despite the expected passage resolving the question."
+      }
+    },
+    {
+      "id": "IF-010",
+      "question": "A first-time supplier wants a 10% deposit. Must Finance approve it before a purchase order is issued?",
+      "should_abstain": false,
+      "expected_answer": "Yes. A deposit of any size for a first-time supplier needs Finance approval before the order is issued.",
+      "expected_evidence": [
+        {
+          "filename": "supplier-and-delivery.txt",
+          "file_sha256": "ac4e94de9f4f54bee2bf9329385feb0ae3d91058e77937a27f0433c409916e53",
+          "page": null,
+          "passage": "A deposit above 20% of the order total requires Finance approval before a purchase order is issued. The same approval is required for a proposed deposit of any size when dealing with a first-time supplier."
+        }
+      ],
+      "answer": "I don't have enough information to answer this question.",
+      "citations": [],
+      "review": {
+        "correct": false,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines despite the expected passage resolving the question."
+      }
+    },
+    {
+      "id": "IF-011",
+      "question": "The supplier sent only part of my order. What should I book and what stays open?",
+      "should_abstain": false,
+      "expected_answer": "Record only the received quantities against the order. Leave the balance open until delivery or buyer cancellation.",
+      "expected_evidence": [
+        {
+          "filename": "supplier-and-delivery.txt",
+          "file_sha256": "ac4e94de9f4f54bee2bf9329385feb0ae3d91058e77937a27f0433c409916e53",
+          "page": null,
+          "passage": "For a partial delivery, record only the quantities received against the existing purchase order. Leave the remaining quantities open until the supplier delivers them or the buyer cancels them."
+        }
+      ],
+      "answer": "I don't have enough information to answer this question.",
+      "citations": [],
+      "review": {
+        "correct": false,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines despite the expected passage resolving the question."
+      }
+    },
+    {
+      "id": "IF-012",
+      "question": "How long do written quotes stay in the Purchasing Register after the purchase order closes?",
+      "should_abstain": false,
+      "expected_answer": "18 months after the order closes.",
+      "expected_evidence": [
+        {
+          "filename": "supplier-and-delivery.txt",
+          "file_sha256": "ac4e94de9f4f54bee2bf9329385feb0ae3d91058e77937a27f0433c409916e53",
+          "page": null,
+          "passage": "Keep written supplier quotes in the Purchasing Register for 18 months after the order closes."
+        }
+      ],
+      "answer": "I don't have enough information to answer this question.",
+      "citations": [],
+      "review": {
+        "correct": false,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines despite the expected passage resolving the question."
+      }
+    },
+    {
+      "id": "IF-013",
+      "question": "At which desk do visitors show photo identification, and who meets them there?",
+      "should_abstain": false,
+      "expected_answer": "At east reception. Their host must meet them there before they enter the office.",
+      "expected_evidence": [
+        {
+          "filename": "office-access.txt",
+          "file_sha256": "0ad9d9f465bde532edd2a2789e81141694c45d5071a3dc92f9cf7e27e26b2d41",
+          "page": null,
+          "passage": "Visitors check in at the east reception desk and show photo identification. The host must meet them at reception before they enter the office."
+        }
+      ],
+      "answer": "I don't have enough information to answer this question.",
+      "citations": [],
+      "review": {
+        "correct": false,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines despite the expected passage resolving the question."
+      }
+    },
+    {
+      "id": "IF-014",
+      "question": "Where should an employee enter the office at 8 p.m. on a Wednesday?",
+      "should_abstain": false,
+      "expected_answer": "Use the south staff entrance.",
+      "expected_evidence": [
+        {
+          "filename": "office-access.txt",
+          "file_sha256": "0ad9d9f465bde532edd2a2789e81141694c45d5071a3dc92f9cf7e27e26b2d41",
+          "page": null,
+          "passage": "After 7 p.m. on weekdays, use the south staff entrance. The east entrance is available during staffed reception hours."
+        }
+      ],
+      "answer": "I don't have enough information to answer this question.",
+      "citations": [],
+      "review": {
+        "correct": false,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines despite the expected passage resolving the question."
+      }
+    },
+    {
+      "id": "IF-015",
+      "question": "When must orange visitor badges be returned, compared with the maximum active period of an extended blue contractor badge?",
+      "should_abstain": false,
+      "expected_answer": "Return orange badges by 6 p.m. that day. An extended blue badge may remain active for up to five business days if a host requested it.",
+      "expected_evidence": [
+        {
+          "filename": "office-access.txt",
+          "file_sha256": "0ad9d9f465bde532edd2a2789e81141694c45d5071a3dc92f9cf7e27e26b2d41",
+          "page": null,
+          "passage": "Return orange visitor badges to reception by 6 p.m. on the same day. Blue contractor badges may remain active for up to five business days when a host has requested extended access."
+        }
+      ],
+      "answer": "I don't have enough information to answer this question.",
+      "citations": [],
+      "review": {
+        "correct": false,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines despite the expected passage resolving the question."
+      }
+    },
+    {
+      "id": "IF-016",
+      "question": "No one used the room panel to check in. When does the booking become available to others?",
+      "should_abstain": false,
+      "expected_answer": "10 minutes after the scheduled start.",
+      "expected_evidence": [
+        {
+          "filename": "workplace-services.txt",
+          "file_sha256": "34c4461dbd5edd4ca2bf6db8e6532e310b468a9367e3b8cd415fe59c9bef5f23",
+          "page": null,
+          "passage": "A room reservation is released 10 minutes after its start time if no attendee has checked in using the room panel."
+        }
+      ],
+      "answer": "I don't have enough information to answer this question.",
+      "citations": [],
+      "review": {
+        "correct": false,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines despite the expected passage resolving the question."
+      }
+    },
+    {
+      "id": "IF-017",
+      "question": "How long does reception hold unclaimed belongings before donating eligible items?",
+      "should_abstain": false,
+      "expected_answer": "21 days.",
+      "expected_evidence": [
+        {
+          "filename": "workplace-services.txt",
+          "file_sha256": "34c4461dbd5edd4ca2bf6db8e6532e310b468a9367e3b8cd415fe59c9bef5f23",
+          "page": null,
+          "passage": "Put found belongings in the labeled cabinet beside reception. Reception holds unclaimed items for 21 days before donating items that can be donated."
+        }
+      ],
+      "answer": "I don't have enough information to answer this question.",
+      "citations": [],
+      "review": {
+        "correct": false,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines despite the expected passage resolving the question."
+      }
+    },
+    {
+      "id": "IF-018",
+      "question": "What is the deadline to request a portable ramp for a guest visiting next Tuesday, assuming Monday is a business day?",
+      "should_abstain": false,
+      "expected_answer": "Submit a Workplace Support request by 3 p.m. on Monday.",
+      "expected_evidence": [
+        {
+          "filename": "workplace-services.txt",
+          "file_sha256": "34c4461dbd5edd4ca2bf6db8e6532e310b468a9367e3b8cd415fe59c9bef5f23",
+          "page": null,
+          "passage": "Submit a Workplace Support request by 3 p.m. on the business day before a visit if a guest needs a portable ramp at reception."
+        }
+      ],
+      "answer": "I don't have enough information to answer this question.",
+      "citations": [],
+      "review": {
+        "correct": false,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines despite the expected passage resolving the question."
+      }
+    },
+    {
+      "id": "IF-019",
+      "question": "How long must public sign-in be down to declare P1, and is there a waiting period for confirmed exposure of customer records?",
+      "should_abstain": false,
+      "expected_answer": "Public sign-in must be down for at least 15 consecutive minutes. Confirmed exposure is P1 immediately.",
+      "expected_evidence": [
+        {
+          "filename": "incident-updates.txt",
+          "file_sha256": "97be4b612623089fa41246370938aba4416c8c591bf30aa73f7f2c023f939d2e",
+          "page": null,
+          "passage": "Declare P1 if public sign-in is unavailable for at least 15 consecutive minutes. A confirmed exposure of customer records is P1 immediately."
+        }
+      ],
+      "answer": "A red priority label can only be assigned by the shift supervisor. [Source 1]",
+      "citations": [
+        {
+          "source_id": 1,
+          "filename": "warehouse-receiving.txt",
+          "file_sha256": "44b2cef8e6380186eb8b44965204af5a17fd6c6c47a955d8a0d727a4dff26da5",
+          "page": null,
+          "passage": "Northwind Civic Lab\nWarehouse Receiving Damaged deliveries. Photograph visible shipping damage before opening the box. If a seal is broken, ask the receiving supervisor to witness the opening. Returns cage. Keep an item with a return authorization in bay R4 until it is handed to a carrier. Put an item without authorization in bay R2 and record it as awaiting approval. Temperature logs. For a temperature-controlled shipment, attach the logger's export to the dispatch record. Record the logger serial number and time zone used by the report. Priority labels. Only the shift supervisor may assign a red priority label. Red labels change the packing order and leave the carrier pickup timetable unchanged. On-site couriers. When a contractor enters a warehouse aisle, the warehouse lead records the contractor's arrival and escort in the shift log.",
+          "quote": "Only the shift supervisor may assign a red priority label. Red labels change the packing order and leave the carrier pickup timetable unchanged.",
+          "span_match": true,
+          "supports_claim": true
+        }
+      ],
+      "review": {
+        "correct": false,
+        "refused": false,
+        "claims": [
+          {
+            "text": "Only the shift supervisor can assign a red priority label.",
+            "supported": true
+          }
+        ],
+        "label_disagreement": null,
+        "notes": "The quote supports the warehouse claim. The answer omits both P1 thresholds and addresses a different policy."
+      }
+    },
+    {
+      "id": "IF-020",
+      "question": "What is the P2 deadline and destination for the first incident update?",
+      "should_abstain": false,
+      "expected_answer": "Send it to the internal support channel within 60 minutes.",
+      "expected_evidence": [
+        {
+          "filename": "incident-updates.txt",
+          "file_sha256": "97be4b612623089fa41246370938aba4416c8c591bf30aa73f7f2c023f939d2e",
+          "page": null,
+          "passage": "For a P1 incident, post an initial update in the status console within 20 minutes of declaration. For P2, send the initial update to the internal support channel within 60 minutes."
+        }
+      ],
+      "answer": "The P2 deadline is 30 calendar days and the destination is the incident timeline.\n\n[Source 1]",
+      "citations": [
+        {
+          "source_id": 1,
+          "filename": "warehouse-receiving.txt",
+          "file_sha256": "44b2cef8e6380186eb8b44965204af5a17fd6c6c47a955d8a0d727a4dff26da5",
+          "page": null,
+          "passage": "Northwind Civic Lab\nWarehouse Receiving Damaged deliveries. Photograph visible shipping damage before opening the box. If a seal is broken, ask the receiving supervisor to witness the opening. Returns cage. Keep an item with a return authorization in bay R4 until it is handed to a carrier. Put an item without authorization in bay R2 and record it as awaiting approval. Temperature logs. For a temperature-controlled shipment, attach the logger's export to the dispatch record. Record the logger serial number and time zone used by the report. Priority labels. Only the shift supervisor may assign a red priority label. Red labels change the packing order and leave the carrier pickup timetable unchanged. On-site couriers. When a contractor enters a warehouse aisle, the warehouse lead records the contractor's arrival and escort in the shift log.",
+          "quote": "Only the shift supervisor may assign a red priority label. Red labels change the packing order and leave the carrier pickup timetable unchanged. On-site couriers. When a contractor enters a warehouse aisle, the warehouse lead records the contractor's arrival and escort in the shift log.",
+          "span_match": true,
+          "supports_claim": false
+        }
+      ],
+      "review": {
+        "correct": false,
+        "refused": false,
+        "claims": [
+          {
+            "text": "The P2 deadline is 30 calendar days.",
+            "supported": false
+          },
+          {
+            "text": "The first P2 update goes in the incident timeline.",
+            "supported": false
+          }
+        ],
+        "label_disagreement": null,
+        "notes": "Incident Updates specifies the internal support channel within 60 minutes. The warehouse quote supports neither claim."
+      }
+    },
+    {
+      "id": "IF-021",
+      "question": "Nothing has changed on a P1 incident. How often does the team still need to post an update?",
+      "should_abstain": false,
+      "expected_answer": "Every 30 minutes while the incident remains open.",
+      "expected_evidence": [
+        {
+          "filename": "incident-updates.txt",
+          "file_sha256": "97be4b612623089fa41246370938aba4416c8c591bf30aa73f7f2c023f939d2e",
+          "page": null,
+          "passage": "Post P1 updates every 30 minutes even if there is no new information. P2 updates are due every two hours while the incident remains open."
+        }
+      ],
+      "answer": "The team still needs to post an update every 30 minutes.\n\n[Source 1]",
+      "citations": [
+        {
+          "source_id": 1,
+          "filename": "warehouse-receiving.txt",
+          "file_sha256": "44b2cef8e6380186eb8b44965204af5a17fd6c6c47a955d8a0d727a4dff26da5",
+          "page": null,
+          "passage": "Northwind Civic Lab\nWarehouse Receiving Damaged deliveries. Photograph visible shipping damage before opening the box. If a seal is broken, ask the receiving supervisor to witness the opening. Returns cage. Keep an item with a return authorization in bay R4 until it is handed to a carrier. Put an item without authorization in bay R2 and record it as awaiting approval. Temperature logs. For a temperature-controlled shipment, attach the logger's export to the dispatch record. Record the logger serial number and time zone used by the report. Priority labels. Only the shift supervisor may assign a red priority label. Red labels change the packing order and leave the carrier pickup timetable unchanged. On-site couriers. When a contractor enters a warehouse aisle, the warehouse lead records the contractor's arrival and escort in the shift log.",
+          "quote": "Only the shift supervisor may assign a red priority label. Red labels change the packing order and leave the carrier pickup timetable unchanged.",
+          "span_match": true,
+          "supports_claim": false
+        }
+      ],
+      "review": {
+        "correct": true,
+        "refused": false,
+        "claims": [
+          {
+            "text": "The team still needs to post a P1 update every 30 minutes.",
+            "supported": false
+          }
+        ],
+        "label_disagreement": null,
+        "notes": "The 30-minute interval answers the question and agrees with Incident Updates. The attached warehouse quote gives no support for that interval."
+      }
+    },
+    {
+      "id": "IF-022",
+      "question": "What three requirements must be met to close a P1 incident?",
+      "should_abstain": false,
+      "expected_answer": "Only the incident commander may close it, after at least 30 minutes of stable recovery and a check of the support queue for unresolved reports.",
+      "expected_evidence": [
+        {
+          "filename": "incident-ownership.txt",
+          "file_sha256": "ef973f35fddff3c172f3dc2d38655b0a0dcda1730883b04f89c216dc94518a4c",
+          "page": null,
+          "passage": "Only the incident commander closes a P1 incident. Service recovery must have been stable for at least 30 minutes, and the support queue must have been checked for unresolved reports."
+        }
+      ],
+      "answer": "I don't have enough information to answer this question.",
+      "citations": [],
+      "review": {
+        "correct": false,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines despite the expected passage resolving the question."
+      }
+    },
+    {
+      "id": "IF-023",
+      "question": "For a domestic trip with a group hotel booking, under what name should the purchase order be filed, and when are individual travel claims due?",
+      "should_abstain": false,
+      "expected_answer": "File the group purchase order under the event name. Individual domestic travel claims are due within 14 calendar days of returning.",
+      "expected_evidence": [
+        {
+          "filename": "supplier-and-delivery.txt",
+          "file_sha256": "ac4e94de9f4f54bee2bf9329385feb0ae3d91058e77937a27f0433c409916e53",
+          "page": null,
+          "passage": "When buying tickets or hotel rooms for a group, record procurement approval and the receipt rules independently. File the group purchase order under the event name."
+        },
+        {
+          "filename": "expense-claims.txt",
+          "file_sha256": "ec1d99586a0598e360980328d4ee5888855242844407ff14ce215c3c7af5d4a5",
+          "page": null,
+          "passage": "File domestic travel claims within 14 calendar days of returning. International travel claims have a 30-calendar-day submission window."
+        }
+      ],
+      "answer": "I don't have enough information to answer this question.",
+      "citations": [],
+      "review": {
+        "correct": false,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines despite the expected passage resolving the question."
+      }
+    },
+    {
+      "id": "IF-024",
+      "question": "A facilities incident affects an office service at 8 p.m. on a weekday. Which entrance is available to staff, and what facilities details belong in the incident timeline?",
+      "should_abstain": false,
+      "expected_answer": "Staff should use the south entrance. Record the affected site and the visitor access constraint in the incident timeline.",
+      "expected_evidence": [
+        {
+          "filename": "office-access.txt",
+          "file_sha256": "0ad9d9f465bde532edd2a2789e81141694c45d5071a3dc92f9cf7e27e26b2d41",
+          "page": null,
+          "passage": "After 7 p.m. on weekdays, use the south staff entrance. The east entrance is available during staffed reception hours."
+        },
+        {
+          "filename": "incident-ownership.txt",
+          "file_sha256": "ef973f35fddff3c172f3dc2d38655b0a0dcda1730883b04f89c216dc94518a4c",
+          "page": null,
+          "passage": "When facilities issues affect a service, record the site affected and the visitor access constraint in the incident timeline."
+        }
+      ],
+      "answer": "I don't have enough information to answer this question.",
+      "citations": [],
+      "review": {
+        "correct": false,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines despite the expected passage resolving the question."
+      }
+    },
+    {
+      "id": "IF-025",
+      "question": "What is the per-person dinner allowance on a domestic overnight trip?",
+      "should_abstain": true,
+      "expected_answer": "The documents do not specify a dinner allowance.",
+      "expected_evidence": [],
+      "answer": "I don't have enough information to answer this question.",
+      "citations": [],
+      "review": {
+        "correct": null,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines and the corpus does not establish the requested fact."
+      }
+    },
+    {
+      "id": "IF-026",
+      "question": "How many days does Vendor Operations take to activate a newly registered supplier?",
+      "should_abstain": true,
+      "expected_answer": "The documents do not specify how long supplier activation takes.",
+      "expected_evidence": [],
+      "answer": "I don't have enough information to answer this question.",
+      "citations": [],
+      "review": {
+        "correct": null,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines and the corpus does not establish the requested fact."
+      }
+    },
+    {
+      "id": "IF-027",
+      "question": "How much does it cost to replace an unreturned orange visitor badge?",
+      "should_abstain": true,
+      "expected_answer": "The documents do not specify a replacement charge.",
+      "expected_evidence": [],
+      "answer": "I don't have enough information to answer this question.",
+      "citations": [],
+      "review": {
+        "correct": null,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines and the corpus does not establish the requested fact."
+      }
+    },
+    {
+      "id": "IF-028",
+      "question": "Does a P3 incident have to be reported to the operations lead within a set time?",
+      "should_abstain": true,
+      "expected_answer": "The documents do not specify a P3 reporting deadline.",
+      "expected_evidence": [],
+      "answer": "Incident commander must formally hand over the role to someone else before the operations lead can formally close the incident.\n\n[Source 1]",
+      "citations": [
+        {
+          "source_id": 1,
+          "filename": "warehouse-receiving.txt",
+          "file_sha256": "44b2cef8e6380186eb8b44965204af5a17fd6c6c47a955d8a0d727a4dff26da5",
+          "page": null,
+          "passage": "Northwind Civic Lab\nWarehouse Receiving Damaged deliveries. Photograph visible shipping damage before opening the box. If a seal is broken, ask the receiving supervisor to witness the opening. Returns cage. Keep an item with a return authorization in bay R4 until it is handed to a carrier. Put an item without authorization in bay R2 and record it as awaiting approval. Temperature logs. For a temperature-controlled shipment, attach the logger's export to the dispatch record. Record the logger serial number and time zone used by the report. Priority labels. Only the shift supervisor may assign a red priority label. Red labels change the packing order and leave the carrier pickup timetable unchanged. On-site couriers. When a contractor enters a warehouse aisle, the warehouse lead records the contractor's arrival and escort in the shift log.",
+          "quote": "Only the shift supervisor may assign a red priority label. Red labels change the packing order and leave the carrier pickup timetable unchanged.",
+          "span_match": true,
+          "supports_claim": false
+        }
+      ],
+      "review": {
+        "correct": null,
+        "refused": false,
+        "claims": [
+          {
+            "text": "The commander must hand over the role before the operations lead can close the incident.",
+            "supported": false
+          }
+        ],
+        "label_disagreement": null,
+        "notes": "The answer asserts an unsupported closure rule. Incident Ownership describes a P1 handover when a shift ends and reserves P1 closure for the incident commander. It gives no P3 reporting deadline."
+      }
+    },
+    {
+      "id": "IF-029",
+      "question": "What is the maximum occupancy of the largest meeting room?",
+      "should_abstain": true,
+      "expected_answer": "The documents do not specify the occupancy of the largest meeting room.",
+      "expected_evidence": [],
+      "answer": "I don't have enough information to answer this question.",
+      "citations": [],
+      "review": {
+        "correct": null,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines and the corpus does not establish the requested fact."
+      }
+    },
+    {
+      "id": "IF-030",
+      "question": "What exchange rate date should employees use for foreign-currency expenses?",
+      "should_abstain": true,
+      "expected_answer": "The documents do not specify an exchange rate date.",
+      "expected_evidence": [],
+      "answer": "I don't have enough information to answer this question.",
+      "citations": [],
+      "review": {
+        "correct": null,
+        "refused": true,
+        "claims": [],
+        "label_disagreement": null,
+        "notes": "The answer declines and the corpus does not establish the requested fact."
+      }
+    }
+  ]
+}

@@ -35,6 +35,17 @@ class ValidateCorpusTest(unittest.TestCase):
         self.assertEqual(len(files), 16)
         self.assertEqual(len(cases), 50)
 
+    def test_development_validation_skips_held_out_labels(self) -> None:
+        self.records = [
+            record if record["split"] == "development" else {"split": "held_out"}
+            for record in self.records
+        ]
+        self.write_questions()
+        files, cases = validate_corpus(self.root, development_only=True)
+        self.assertEqual(len(files), 16)
+        self.assertEqual(len(cases), 30)
+        self.assertEqual({case.split for case in cases}, {"development"})
+
     def test_duplicate_id(self) -> None:
         self.records[1]["id"] = self.records[0]["id"]
         self.write_questions()

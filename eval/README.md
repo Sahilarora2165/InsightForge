@@ -81,3 +81,52 @@ At 3.5, the gate declined 11 of 24 answerable cases and sent none of the six abs
 | Gave the expected answer | IF-017 |
 
 The unsupported claims were a 30-day domestic expense deadline, a mandatory 10% deposit and a P2 deadline measured from a status-console update. These results cover one local run with `llama3.2:1b`.
+
+## Development answer quality
+
+From the repo root with the backend Python environment active, start native Ollama
+with `llama3.2:1b` and `nomic-embed-text` available. Use the cross-encoder device
+appropriate for the host. This example uses MPS on macOS and the cached reranker.
+
+```sh
+HF_HUB_OFFLINE=1 python3 eval/answer_quality.py run --device mps \
+  --output /tmp/insightforge-answer-review.json
+python3 eval/answer_quality.py score /tmp/insightforge-answer-review.json \
+  --output /tmp/insightforge-answer-quality.json
+```
+
+Complete the review sheet between the two commands. The runner uses a fresh
+SQLite database and local Chroma instance, ingests the same 16 fictional policy
+documents through the app, and submits independent development questions to the
+authenticated JSON ask route. Expected answers and passages appear in the review
+sheet for the reviewer. The model receives the question and the production
+retrieval context. The runner fails on HTTP errors or an unavailable evidence
+pipeline. The held-out questions are reserved for Task 17.
+
+Record the reviewer in the sheet's top-level `reviewer` field. For each case:
+
+- Set `refused` if the response declines to give any substantive answer. A partial
+  answer counts as an attempt. Set `correct` if an answerable response covers the
+  expected facts without material factual errors. Refusals and incomplete answers
+  count as incorrect. Leave `correct` null for absent cases.
+- List every distinct factual claim under `claims` with `text` and `supported`.
+  Mark support when the response's cited passages substantiate the claim in
+  context. Use an empty list for a plain refusal.
+- Set `supports_claim` for every returned citation. Judge whether its quoted span
+  supports at least one factual claim it is offered for, in the context of the
+  displayed passage. `span_match` is an automatic exact-text and indexed-location
+  check.
+- Record any disagreement with the expected answer or abstention label under
+  `label_disagreement` and explain it with source evidence. Leave it null if the
+  label stands. Use `notes` for response or evidence issues.
+
+The score reports five rates with numerator and denominator. Factual correctness
+uses all answerable questions. Claim and citation support use all reviewed claims
+and citations respectively. Correct and false refusals use absent and answerable
+questions respectively. Empty denominators are `N/A`. The automatic span rate is
+reported separately.
+
+See the [completed review](results/answer-review-development.json) and
+[aggregate report](results/answer-quality-development.json) for one AI-reviewed
+development run using the runner's default `llama3.2:1b`. The earlier `llama3` runs timed out
+on IF-019 in two attempts on this host.
