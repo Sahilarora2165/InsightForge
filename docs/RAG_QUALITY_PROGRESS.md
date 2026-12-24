@@ -7,6 +7,7 @@
 | RQ-01 | Complete | `e653b12473cd670c55897b827cece95c26ca12f9` | Commit introducing this ledger on `rag-quality/01` | [Verified checkpoint, M1 inventory and isolated smoke](../eval/results/rag-quality/rq-01.md) |
 | RQ-02 | Complete | `95edc41ce5d646e440a90328b59d019a6044c66e` | Commit updating this ledger on `rag-quality/02` | [Frozen development benchmark and proof](../eval/results/rag-quality/rq-02.md) |
 | RQ-03 | Complete | `3d0a7c5a778caeb58e445cb002a5e1fd87cc817d` | Commit updating this ledger on `rag-quality/03` | [Live API, calibrated judge and failure analysis](../eval/results/rag-quality/rq-03.md) |
+| RQ-04 | Complete | `bac594589cca1d911644ebafdf24676ef9da6859` | Commit updating this ledger on `rag-quality/04` | [Full stress ranking and retrieval controls](../eval/results/rag-quality/rq-04.md) |
 
 Resolve the local RQ-01 checkpoint with `git rev-parse rag-quality/01`. Verify
 that its parent is the recorded Task 12 SHA and that its diff contains only the
@@ -35,4 +36,11 @@ The timed stress capture covered 37/80. The older warehouse anomaly did
 not recur and its cause remains unknown. The local diagnostic checkpoint
 covers 51 evaluation tests, 115 backend tests and identical scoring replays.
 
-Next card on instruction is **RQ-04**.
+Resolve the local RQ-04 checkpoint with `git rev-parse rag-quality/04`.
+All 80 stress cases matched direct retrieval, with full top-five evidence
+on 60/60 answerable questions and MRR@10 of 0.9833. Original benchmark ranks
+matched the prior report. The pinned MPS runtime passed the repeated-order,
+scope, pair mapping and model residency controls. The CPU runtime still
+produced invalid scores in the comparison. No production code changed.
+
+Next card on instruction is **RQ-05**.

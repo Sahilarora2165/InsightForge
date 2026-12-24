@@ -48,8 +48,21 @@ class TestIngestService:
 
 
 class TestRAGService:
+    @pytest.mark.parametrize(
+        ("alpha", "ids", "scores"),
+        [
+            (0, ["sparse", "shared"], [1 / 61, 1 / 62]),
+            (0.6, ["shared", "dense"], [1 / 62, 0.6 / 61]),
+            (1, ["dense", "shared"], [1 / 61, 1 / 62]),
+        ],
+    )
     def test_reciprocal_rank_fusion(
-        self, monkeypatch: pytest.MonkeyPatch, chroma_client: Mock
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        chroma_client: Mock,
+        alpha: float,
+        ids: list[str],
+        scores: list[float],
     ) -> None:
         shared = rag.SearchResult(
             "shared", "doc", "Fixture", "Shared text", 1, None, 0.9
@@ -68,10 +81,11 @@ class TestRAGService:
             service, "sparse_search", Mock(return_value=[sparse_only, shared])
         )
         fused = service.hybrid_search(
-            "fixture", top_k=2, alpha=0.6, document_ids=("doc",)
+            "fixture", top_k=2, alpha=alpha, document_ids=("doc",)
         )
-        assert [result.chunk_id for result in fused] == ["shared", "dense"]
-        assert [result.score for result in fused] == pytest.approx([1 / 62, 0.6 / 61])
+        assert [result.chunk_id for result in fused] == ids
+        assert [result.score for result in fused] == pytest.approx(scores)
+        assert [shared.score, dense_only.score, sparse_only.score] == [0.9, 0.8, 0.7]
 
     def test_generate_embedding(
         self, monkeypatch: pytest.MonkeyPatch, chroma_client: Mock

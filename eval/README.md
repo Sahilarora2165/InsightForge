@@ -218,3 +218,10 @@ schema. It uses a separate local Ollama model, grades the known-outcome
 controls before accepting a live capture, and leaves disagreements unresolved
 unless the adjudication agrees with one validated blinded review. The
 deterministic scorer replay can be verified independently of model inference.
+
+## RQ-04 retrieval stability
+
+The [RQ-04 report](results/rag-quality/rq-04.md) records the complete stress
+ranking pass, same-index API parity, repeat-order controls, generator residency
+check and pinned MPS/CPU comparison. Use its replay commands to reproduce
+retrieval independently of generation.

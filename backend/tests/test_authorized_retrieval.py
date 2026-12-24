@@ -169,6 +169,43 @@ def test_retrieval_filters_candidates_before_ranking(indexed_scopes, monkeypatch
     )
 
 
+def test_dense_hydration_preserves_chroma_order_and_score(indexed_scopes, monkeypatch):
+    _, _, _, _, shared, shared_chunks, _, private_chunks, service, *_ = indexed_scopes
+    first, second, third = shared_chunks
+    # SQL hydration must discard obsolete IDs and any row outside the authorized
+    # set, while retaining the distances of the rows that survive.
+    vector_rows = {
+        "ids": [[third.id, "deleted-chunk", private_chunks[0].id, first.id, second.id]],
+        "distances": [[0.05, 0.1, 0.2, 0.35, 0.75]],
+    }
+    monkeypatch.setattr(
+        type(service.collection), "query", Mock(return_value=vector_rows)
+    )
+
+    results = service.dense_search(QUESTION, document_ids=(shared.id,))
+
+    assert [result.chunk_id for result in results] == [third.id, first.id, second.id]
+    assert [result.text for result in results] == [third.text, first.text, second.text]
+    assert [result.page_number for result in results] == [3, 1, 2]
+    assert [result.score for result in results] == pytest.approx([0.95, 0.65, 0.25])
+
+
+def test_repeated_question_does_not_reuse_previous_retrieval_scope(indexed_scopes):
+    _, _, _, _, shared, _, private, _, service, *_ = indexed_scopes
+
+    def ranked(document):
+        candidates = service.hybrid_search(QUESTION, document_ids=(document.id,))
+        assert candidates and {item.document_id for item in candidates} == {document.id}
+        return service.rerank(QUESTION, candidates)
+
+    first = ranked(shared)
+    other = ranked(private)
+    repeated = ranked(shared)
+    assert first == repeated
+    assert first[0].text == SHARED_TEXT
+    assert other[0].text == PRIVATE_TEXT
+
+
 @pytest.mark.parametrize("select_collection", [True, False])
 def test_ask_routes_share_authorized_candidates_and_prompt(
     client, auth_headers, indexed_scopes, select_collection
