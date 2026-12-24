@@ -1,7 +1,6 @@
 """
 Database Initialization
 """
-import os
 from app.core.database import db
 from app.core.security import hash_password
 from app.models import User, UserRole
@@ -17,7 +16,7 @@ def seed_db():
     """Seed the database with initial data."""
     # Check if admin user exists
     admin = User.query.filter_by(email="admin@internal.local").first()
-    
+
     if not admin:
         admin = User(
             email="admin@internal.local",
@@ -31,13 +30,13 @@ def seed_db():
         print("Admin user created: admin@internal.local / changeme123")
     else:
         print("Admin user already exists.")
-    
+
     # Create demo users if they don't exist
     demo_users = [
         {"email": "editor@internal.local", "name": "Editor User", "role": UserRole.EDITOR},
         {"email": "viewer@internal.local", "name": "Viewer User", "role": UserRole.VIEWER},
     ]
-    
+
     for demo_user in demo_users:
         existing = User.query.filter_by(email=demo_user["email"]).first()
         if not existing:
@@ -50,7 +49,7 @@ def seed_db():
             )
             db.session.add(user)
             print(f"Demo user created: {demo_user['email']} / demo123456")
-    
+
     db.session.commit()
     print("Database seeding complete.")
 

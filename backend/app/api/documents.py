@@ -147,8 +147,8 @@ def document_list_response(
         query = query.where(Document.collection_id == collection_id)
 
     status = request.args.get("status")
-    if status in DocumentStatus._value2member_map_:
-        query = query.where(Document.status == DocumentStatus(status))
+    if status is not None and status in DocumentStatus._value2member_map_:
+        query = query.where(Document.status.in_([DocumentStatus(status)]))
 
     total = db.session.scalar(select(func.count()).select_from(query.subquery())) or 0
     documents = db.session.execute(

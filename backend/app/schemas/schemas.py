@@ -2,34 +2,34 @@
 Pydantic Schemas for Request/Response Validation
 """
 from datetime import datetime
-from typing import List, Optional, Any, Dict
-from enum import Enum
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from enum import StrEnum
+from typing import Any
 
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 # ====================
 # Enums
 # ====================
 
-class UserRoleEnum(str, Enum):
+class UserRoleEnum(StrEnum):
     ADMIN = "admin"
     EDITOR = "editor"
     VIEWER = "viewer"
 
 
-class DocumentStatusEnum(str, Enum):
+class DocumentStatusEnum(StrEnum):
     PENDING = "pending"
     PROCESSING = "processing"
     PROCESSED = "processed"
     FAILED = "failed"
 
 
-class FeedbackTypeEnum(str, Enum):
+class FeedbackTypeEnum(StrEnum):
     UP = "up"
     DOWN = "down"
 
 
-class CollectionMemberRoleEnum(str, Enum):
+class CollectionMemberRoleEnum(StrEnum):
     OWNER = "owner"
     EDITOR = "editor"
     VIEWER = "viewer"
@@ -64,16 +64,16 @@ class UserResponse(BaseModel):
     role: UserRoleEnum
     is_active: bool
     created_at: datetime
-    last_login: Optional[datetime] = None
+    last_login: datetime | None = None
 
     class Config:
         from_attributes = True
 
 
 class UserUpdateRequest(BaseModel):
-    name: Optional[str] = Field(None, min_length=1, max_length=255)
-    role: Optional[UserRoleEnum] = None
-    is_active: Optional[bool] = None
+    name: str | None = Field(None, min_length=1, max_length=255)
+    role: UserRoleEnum | None = None
+    is_active: bool | None = None
 
 
 # ====================
@@ -82,12 +82,12 @@ class UserUpdateRequest(BaseModel):
 
 class CollectionCreateRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
-    description: Optional[str] = Field(None, max_length=1000)
+    description: str | None = Field(None, max_length=1000)
 
 
 class CollectionUpdateRequest(BaseModel):
-    name: Optional[str] = Field(None, min_length=1, max_length=255)
-    description: Optional[str] = Field(None, max_length=1000)
+    name: str | None = Field(None, min_length=1, max_length=255)
+    description: str | None = Field(None, max_length=1000)
 
 
 class CollectionMemberResponse(BaseModel):
@@ -102,20 +102,20 @@ class CollectionMemberResponse(BaseModel):
 class CollectionResponse(BaseModel):
     id: str
     name: str
-    description: Optional[str] = None
+    description: str | None = None
     created_by: str
     is_default: bool
     created_at: datetime
     updated_at: datetime
-    document_count: Optional[int] = None
-    member_count: Optional[int] = None
+    document_count: int | None = None
+    member_count: int | None = None
 
     class Config:
         from_attributes = True
 
 
 class CollectionListResponse(BaseModel):
-    collections: List[CollectionResponse]
+    collections: list[CollectionResponse]
     total: int
 
 
@@ -142,20 +142,20 @@ class DocumentResponse(BaseModel):
     file_type: str
     file_size: int
     status: DocumentStatusEnum
-    error_message: Optional[str] = None
-    page_count: Optional[int] = None
+    error_message: str | None = None
+    page_count: int | None = None
     chunk_count: int
     uploaded_by: str
-    collection_id: Optional[str] = None
+    collection_id: str | None = None
     created_at: datetime
-    processed_at: Optional[datetime] = None
+    processed_at: datetime | None = None
 
     class Config:
         from_attributes = True
 
 
 class DocumentListResponse(BaseModel):
-    documents: List[DocumentResponse]
+    documents: list[DocumentResponse]
     total: int
     page: int
     per_page: int
@@ -167,7 +167,7 @@ class DocumentUploadResponse(BaseModel):
     filename: str
     status: DocumentStatusEnum
     message: str
-    collection_id: Optional[str] = None
+    collection_id: str | None = None
 
 
 # ====================
@@ -177,8 +177,8 @@ class DocumentUploadResponse(BaseModel):
 class Citation(BaseModel):
     document_id: str
     document_name: str
-    page_number: Optional[int] = None
-    paragraph_number: Optional[int] = None
+    page_number: int | None = None
+    paragraph_number: int | None = None
     text_snippet: str
     relevance_score: float
 
@@ -187,28 +187,28 @@ class AskRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=2000)
     top_k: int = Field(default=5, ge=1, le=20)
     alpha: float = Field(default=0.7, ge=0.0, le=1.0)
-    session_id: Optional[str] = None
+    session_id: str | None = None
     # Scope the search to a specific collection.
     # If None, search across all documents the user has access to.
-    collection_id: Optional[str] = None
+    collection_id: str | None = None
 
 
 class AskResponse(BaseModel):
     answer: str
-    citations: List[Citation]
+    citations: list[Citation]
     session_id: str
     qa_id: str
     latency_ms: int
     model_name: str
-    collection_id: Optional[str] = None
+    collection_id: str | None = None
 
 
 class StreamAskResponse(BaseModel):
     chunk: str
     is_complete: bool
-    citations: Optional[List[Citation]] = None
-    session_id: Optional[str] = None
-    qa_id: Optional[str] = None
+    citations: list[Citation] | None = None
+    session_id: str | None = None
+    qa_id: str | None = None
 
 
 # ====================
@@ -218,7 +218,7 @@ class StreamAskResponse(BaseModel):
 class FeedbackRequest(BaseModel):
     qa_id: str
     thumb: FeedbackTypeEnum
-    comment: Optional[str] = Field(None, max_length=1000)
+    comment: str | None = Field(None, max_length=1000)
 
 
 class FeedbackResponse(BaseModel):
@@ -238,13 +238,13 @@ class StatsResponse(BaseModel):
     total_feedback: int
     feedback_positive: int
     feedback_negative: int
-    documents_by_status: Dict[str, int]
+    documents_by_status: dict[str, int]
     questions_today: int
     questions_this_week: int
 
 
 class UserListResponse(BaseModel):
-    users: List[UserResponse]
+    users: list[UserResponse]
     total: int
     page: int
     per_page: int
@@ -259,14 +259,14 @@ class ChatMessage(BaseModel):
     id: str
     question: str
     answer: str
-    citations: List[Citation]
-    feedback: Optional[FeedbackTypeEnum] = None
-    collection_id: Optional[str] = None
+    citations: list[Citation]
+    feedback: FeedbackTypeEnum | None = None
+    collection_id: str | None = None
     created_at: datetime
 
 
 class ChatHistoryResponse(BaseModel):
-    messages: List[ChatMessage]
+    messages: list[ChatMessage]
     session_id: str
     total: int
 
@@ -282,7 +282,7 @@ class HealthCheckResponse(BaseModel):
 
 class ReadinessCheckResponse(BaseModel):
     ready: bool
-    checks: Dict[str, bool]
+    checks: dict[str, bool]
 
 
 # ====================
@@ -292,4 +292,4 @@ class ReadinessCheckResponse(BaseModel):
 class ErrorResponse(BaseModel):
     error: str
     message: str
-    details: Optional[Dict[str, Any]] = None
+    details: dict[str, Any] | None = None
