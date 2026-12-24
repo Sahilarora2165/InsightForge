@@ -8,12 +8,13 @@ import re
 import time
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass, replace
-from functools import cached_property
+from functools import cache, cached_property
 from threading import Lock
 from typing import Any, Literal
 
 import chromadb
 import requests
+import tiktoken
 from chromadb.api.types import LiteralValue, Metadatas, Where
 from chromadb.config import Settings as ChromaSettings
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -136,6 +137,115 @@ class ModelAnswer(BaseModel):
 
     status: Literal["answered", "insufficient_evidence"]
     claims: list[Claim] = Field(max_length=4)
+
+
+RETRY_SYSTEM = ANSWER_SYSTEM_PROMPT + " Return one complete, concise JSON object."
+INPUT_LIMIT = GENERATION_OPTIONS["num_ctx"] - GENERATION_OPTIONS["num_predict"]
+
+
+@cache
+def _encoding() -> tiktoken.Encoding:
+    return tiktoken.get_encoding("cl100k_base")
+
+
+@cache
+def _fixed_tokens() -> int:
+    # Reserve the longer retry instruction, output grammar and chat framing.
+    schema = json.dumps(ModelAnswer.model_json_schema())
+    return len(_encoding().encode_ordinary(RETRY_SYSTEM + schema)) + 64
+
+
+def prompt_cost(prompt: str) -> int:
+    """Conservative proxy calibrated against native Qwen prompt counts."""
+    tokens = len(_encoding().encode_ordinary(prompt))
+    return (
+        math.ceil(1.25 * (tokens + _fixed_tokens()))
+        + len(prompt.encode())
+        - len(prompt)
+    )
+
+
+def select_context(question: str, ranked: list[SearchResult]) -> list[SearchResult]:
+    """Keep two leads, close competitors and wider coverage for comparisons."""
+    pool: list[SearchResult] = []
+    seen: set[tuple[str, str | None, int | None, str]] = set()
+    for row in ranked:
+        identity = (row.document_id, row.index_version, row.page_number, row.text)
+        if identity not in seen:
+            seen.add(identity)
+            pool.append(row)
+        if len(pool) == 5:
+            break
+    if len(pool) <= 2 or re.search(
+        r"\b(and|both|compare|versus|before|after|between|each|difference|or)\b",
+        question,
+        re.I,
+    ):
+        return pool
+    best = pool[0].reranker_score
+    if best is None:
+        return pool
+    return pool[:2] + [
+        row
+        for row in pool[2:]
+        if row.reranker_score is not None and row.reranker_score >= best - 2
+    ]
+
+
+def pack_prompt(
+    question: str, prepared: PreparedAnswer, history: PromptHistory | None
+) -> str | None:
+    """Never clip a question, passage, table or turn to make it fit."""
+    evidence = json.loads(prepared.context)
+    # A direct field lookup with conflicting values needs clarification.
+    lookup = re.fullmatch(
+        r"what is (?:the )?([^?]+)\?", question.strip(), re.IGNORECASE
+    )
+    if lookup:
+        field = lookup[1].casefold()
+        values = set()
+        for ref in prepared.sources.values():
+            for line in ref.citation.quote.splitlines():
+                key, sep, value = line.partition(":")
+                if sep and key.strip().casefold() == field and value.strip():
+                    values.add(value.strip())
+                    if len(values) > 1:
+                        return None
+    turns: list[tuple[str, str]] = []
+
+    def render() -> str:
+        return (
+            json.dumps(
+                {
+                    "history": turns,
+                    "evidence": evidence,
+                    "question": question,
+                },
+                ensure_ascii=False,
+                separators=(",", ":"),
+            )
+            .replace("<", "\\u003c")
+            .replace(">", "\\u003e")
+        )
+
+    prompt = render()
+    if prompt_cost(prompt) > INPUT_LIMIT:
+        return None
+    if history:
+        for turn in reversed(history.turns):
+            turns.insert(0, turn)
+            candidate = render()
+            if prompt_cost(candidate) > INPUT_LIMIT:
+                turns.pop(0)
+                break
+            prompt = candidate
+    if not turns and re.fullmatch(
+        r"(?:what|when|where|who|how) (?:is|are|about) (?:it|its|they|their|them|those|that|this|these)(?: \w+)?[?.]?",
+        question.strip(),
+        re.IGNORECASE,
+    ):
+        return None
+    return prompt
 
 
 def _unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -536,11 +646,21 @@ class RAGService:
         """Bind request-local references to exact spans of ranked, scoped chunks."""
         context = {}
         sources: dict[str, Evidence] = {}
+        seen: set[tuple[str, str | None, int | None, str]] = set()
         for result in results:
             relevance = result.score
             if result.reranker_score is not None:
                 relevance = 0.5 + 0.5 * math.tanh(result.reranker_score / 2)
             for quote in _passages(result.text):
+                identity = (
+                    result.document_id,
+                    result.index_version,
+                    result.page_number,
+                    quote,
+                )
+                if identity in seen:
+                    continue
+                seen.add(identity)
                 number = len(sources) + 1
                 key = f"E{number}"
                 context[key] = {"document": result.document_name, "text": quote}
@@ -583,7 +703,7 @@ class RAGService:
         if logit < settings.RAG_RERANKER_MIN_LOGIT:
             return PreparedAnswer("", {}, refusal=LOW_CONFIDENCE)
 
-        context, sources = self.build_context(ranked)
+        context, sources = self.build_context(select_context(question, ranked))
         return PreparedAnswer(
             context, sources, refusal=None if sources else LOW_CONFIDENCE
         )
@@ -668,19 +788,9 @@ class RAGService:
         if prepared.refusal is not None:
             return VerifiedAnswer(prepared.refusal, [])
 
-        prompt = (
-            json.dumps(
-                {
-                    "history": history.turns if history else [],
-                    "evidence": json.loads(prepared.context),
-                    "question": question,
-                },
-                ensure_ascii=False,
-                separators=(",", ":"),
-            )
-            .replace("<", "\\u003c")
-            .replace(">", "\\u003e")
-        )
+        prompt = pack_prompt(question, prepared, history)
+        if prompt is None:
+            return VerifiedAnswer(MODEL_REFUSAL, [])
         system = ANSWER_SYSTEM_PROMPT
         for _ in range(2):
             if session is not None:
@@ -701,6 +811,11 @@ class RAGService:
             )
             response.raise_for_status()
             payload = response.json()
+            count = payload.get("prompt_eval_count")
+            if count is not None and (
+                type(count) is not int or not 0 < count <= INPUT_LIMIT
+            ):
+                raise ValueError("Generation exceeded prompt budget")
             raw = payload["response"]
             if not isinstance(raw, str):
                 raise ValueError("Invalid generation envelope")
@@ -732,7 +847,7 @@ class RAGService:
                     if session is not None and verified and verified.citations:
                         self._check_scope(prepared, session, history)
                     return verified or VerifiedAnswer(MODEL_REFUSAL, [])
-            system = ANSWER_SYSTEM_PROMPT + " Return one complete, concise JSON object."
+            system = RETRY_SYSTEM
         raise ValueError("Incomplete structured generation")
 
     def ask(
