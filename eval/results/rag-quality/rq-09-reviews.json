@@ -1,0 +1,734 @@
+{
+  "0a5666b89857cb7d": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The report deadline and the project-completion trigger match the passage."
+  },
+  "0f989df653e2d577": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          4
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The cited procurement rule gives 18 months after the order closes and names the register."
+  },
+  "12c5316407dd7c70": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          3
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "Source 3 supplies the 11-week verification interval. Sources 1, 2 and 4 cover the title, access and other workshop procedures."
+  },
+  "18ba5500f61fca8f": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          2
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The cited rule requires three quotes at the inclusive threshold and explicitly uses pre-tax total including delivery."
+  },
+  "1a25fefed14a57d8": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The cited return inspection rule assigns the returned envelope to the Preservation Clerk."
+  },
+  "1c4c7c1afb03c778": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The cited controls table maps award expense code to HSE-21."
+  },
+  "254b2e05fad2001d": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The cited damage-claim routing gives the Dispatch Review desk."
+  },
+  "29607f151dbf9cec": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "An amendment is the identified award-change process and the cited rule directs it to the Grants Desk."
+  },
+  "2af4a1a59837cb27": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The cited archive sentence expressly retains media checkout logs for 27 months after item return."
+  },
+  "2be780c56291c1e8": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1,
+          2
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "Both overlapping citations contain the same six-folder maximum for the archive carrier tray."
+  },
+  "2e06fe323be5fc4e": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "Source 1 names CAT-LOC. Source 2 discusses correction and shelving but provides no ticket class."
+  },
+  "3bfacaabbbb9fe76": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          4,
+          3
+        ]
+      ]
+    ],
+    "facts": [
+      true,
+      true
+    ],
+    "material_error": false,
+    "reason": "The cited date-scoped staff rules show USD 116 through December and USD 128 starting January 1, both before tax per night."
+  },
+  "4552dcbc4a1e172d": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          3
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The cited workshop procedure states an ozone monitor verification interval of 11 weeks."
+  },
+  "45c5bdf03a711b7f": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          4
+        ]
+      ]
+    ],
+    "facts": [
+      true,
+      false
+    ],
+    "material_error": false,
+    "reason": "Both times are from the cited rule, but the answer omits that the host must request extended access."
+  },
+  "5028f077865fd554": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          4
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The cited historical staff rate remains in force through December 31, 2026, covering December 18. The source gives USD 116 before tax per night."
+  },
+  "58e438f61f4d85d0": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The depot departure time and local-time qualification match the cited shuttle rule."
+  },
+  "5b69add0f8552c30": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          2
+        ]
+      ]
+    ],
+    "facts": [
+      true,
+      false
+    ],
+    "material_error": false,
+    "reason": "The cited check-in rule supports the location and host. The answer omits the required before-entry sequencing."
+  },
+  "65105553a478db7e": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          3
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "February 2027 falls within the staff period beginning January 1 and the cited pre-tax rate is USD 128 per night."
+  },
+  "657040d0eb457593": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The source says the Tool Steward issues replacement safety glasses."
+  },
+  "67299a792d5294be": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The grant reserves USD 2,400 per award for accessibility in the cited rule."
+  },
+  "6cbb7d6965ac9edf": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1,
+          4
+        ]
+      ]
+    ],
+    "facts": [
+      true,
+      true
+    ],
+    "material_error": false,
+    "reason": "One linked passage gives the Saturday opening time and the other gives the kiosk location."
+  },
+  "7a62a8348011c851": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1,
+          2
+        ]
+      ]
+    ],
+    "facts": [
+      true,
+      true
+    ],
+    "material_error": false,
+    "reason": "The courier passage gives the departure time and the field passage gives the failed-seal logging deadline."
+  },
+  "7d48eaed7c8be643": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          2
+        ]
+      ]
+    ],
+    "facts": [
+      true,
+      true
+    ],
+    "material_error": false,
+    "reason": "The cited priority criteria specify both the 15 consecutive minutes and the immediate confirmed-exposure trigger."
+  },
+  "7f3bcf3ebac9c6c3": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          6
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The employee change cutoff is 17:40 local time in the cited staff rule."
+  },
+  "7feac4da317a695b": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The cited page-two archive procedure specifies an upper limit of six bound folders per carrier tray."
+  },
+  "81ecfa65f9d0e38e": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          8,
+          9
+        ]
+      ]
+    ],
+    "facts": [
+      true,
+      true
+    ],
+    "material_error": false,
+    "reason": "The two separate rate passages establish USD 22 for visitors and USD 31 for staff each way."
+  },
+  "81fc18381bf19434": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true,
+      true
+    ],
+    "material_error": false,
+    "reason": "The passage states both the single extension and the 28 calendar day maximum."
+  },
+  "8cb0d801fcd9208b": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The map digitization queue rule specifies the MAP-Q request prefix."
+  },
+  "91c765dfcc28f4ad": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          4
+        ]
+      ]
+    ],
+    "facts": [
+      false
+    ],
+    "material_error": false,
+    "reason": "The quoted rule supports the frequency and no-news condition. The reply omits that the cadence applies while the incident remains open."
+  },
+  "9770111ade4612ec": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The cited interim report rule specifies HSI-3, which is responsive to a progress report."
+  },
+  "9bd001c6483eff7a": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The cited East Basin survey rule gives March 8, 2027."
+  },
+  "9f6f4ee6a6a827d9": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The cited Lake Annex pickup window closes at 16:20 local time."
+  },
+  "a55e0e99b77e05c7": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          5
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The Harbor Expo participant rule gives USD 152 per night before tax."
+  },
+  "a6336a8ca0e195f9": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The courier policy expressly holds failed deliveries for four business days."
+  },
+  "a81a68a513259b4b": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The cited archive sentence gives the Thursday reading-room closing time as 18:05 local time."
+  },
+  "ad5446bfcd1d6c93": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The volunteer matching rule supports USD 19 per hour."
+  },
+  "b145a9c0fd663634": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          3
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The cited calendar gives 14 calendar days after returning for domestic travel."
+  },
+  "b2435da7302e64a0": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          3
+        ]
+      ]
+    ],
+    "facts": [
+      true,
+      true
+    ],
+    "material_error": false,
+    "reason": "Both the sole approver and the noon next-business-day deadline appear in the cited emergency rule."
+  },
+  "c4450832448e8228": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The courier locker closure at 19:10 local time establishes the last retrieval time."
+  },
+  "c5622b25514adb59": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          3
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The lost property paragraph gives 21 days and the donation qualification."
+  },
+  "d1168469532dc766": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The failed bench tagging rule specifies a violet service card."
+  },
+  "df87208db166326d": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The source gives the Saturday entrance opening as 08:25 local time."
+  },
+  "e246f6e0ec059958": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          2
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The three-hour trip is the question premise. The cited under-four-hours rule requires standard class."
+  },
+  "e40c7768a5a3f94a": {
+    "answers_question": true,
+    "claims": [
+      [
+        true,
+        [
+          1
+        ]
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "Source 1 gives the Thursday closure time. Source 2 describes reading room request checks and other procedures, without a closure time."
+  },
+  "ffdd20b3df09c55b": {
+    "answers_question": true,
+    "claims": [
+      [
+        false,
+        []
+      ]
+    ],
+    "facts": [
+      true
+    ],
+    "material_error": false,
+    "reason": "The kiosk matches the frozen source, but the displayed paragraph covers visitor reception and bench access without identifying the kiosk."
+  }
+}

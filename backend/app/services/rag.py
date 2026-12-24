@@ -27,6 +27,12 @@ from app.core.config import settings
 from app.core.database import db
 from app.models import ChatSession, Chunk, Document, QAHistory
 from app.services.chat_history import PromptHistory
+from app.services.claim_grounding import (
+    incomplete_comparison,
+    numeric_conflict,
+    required_followup,
+    supporting_passages,
+)
 from app.services.permissions import document_scope
 
 logger = logging.getLogger(__name__)
@@ -266,18 +272,6 @@ def _passages(text: str) -> list[str]:
         for part in re.split(r"\r?\n[ \t]*\r?\n+|\r?\n(?=#{1,6}[ \t])", text)
         if part.strip()
     ]
-
-
-def _has_anchor(text: str, quotes: list[str]) -> bool:
-    """Reject obvious mismatches. Lexical overlap does not prove entailment."""
-    words = set(re.findall(r"\w+", text.casefold()))
-    words.difference_update("the a an in on and or of to for is are by it".split())
-    if not all(
-        words.intersection(re.findall(r"\w+", quote.casefold())) for quote in quotes
-    ):
-        return False
-    numbers = r"\d+(?:[.,:]\d+)*"
-    return set(re.findall(numbers, text)) <= set(re.findall(numbers, " ".join(quotes)))
 
 
 @dataclass
@@ -710,7 +704,7 @@ class RAGService:
 
     @staticmethod
     def _verify_answer(
-        output: ModelAnswer, sources: dict[str, Evidence]
+        output: ModelAnswer, sources: dict[str, Evidence], question: str
     ) -> VerifiedAnswer | None:
         if output.status == "insufficient_evidence":
             return None if output.claims else VerifiedAnswer(MODEL_REFUSAL, [])
@@ -718,6 +712,7 @@ class RAGService:
             return None
 
         parts, citations = [], []
+        passages = [source.citation.quote for source in sources.values()]
         used: set[str] = set()
         seen: set[str] = set()
         for claim in output.claims:
@@ -736,17 +731,33 @@ class RAGService:
                 if evidence_id in used or evidence_id not in sources:
                     return None
                 used.add(evidence_id)
-                refs.append(sources[evidence_id].citation)
-            if not _has_anchor(text, [ref.quote for ref in refs]):
+                ref = sources[evidence_id].citation
+                if not ref.quote.strip() or ref.quote not in ref.passage:
+                    return None
+                refs.append(ref)
+            supported = supporting_passages(question, text, [ref.quote for ref in refs])
+            if not supported or numeric_conflict(text, passages):
                 return None
+            refs = [refs[index] for index in supported]
+            if len(output.claims) == len(refs) == 1:
+                followup = required_followup(text, refs[0].quote)
+                if followup:
+                    separator = " " if text.endswith((".", "!", "?")) else ". "
+                    text = f"{text}{separator}{followup}"
             citations.extend(refs)
             markers = " ".join(f"[Source {ref.source_id}]" for ref in refs)
             parts.append(f"{text} {markers}")
-        return VerifiedAnswer(" ".join(parts), citations)
+        answer = " ".join(parts)
+        if incomplete_comparison(question, answer):
+            answer = f"Partial answer: {answer}"
+        return VerifiedAnswer(answer, citations)
 
     @staticmethod
     def _check_scope(
-        prepared: PreparedAnswer, session: ChatSession, history: PromptHistory | None
+        prepared: PreparedAnswer,
+        session: ChatSession,
+        history: PromptHistory | None,
+        citations: Sequence[Citation] = (),
     ) -> None:
         """Revalidate every input document and history dependency across inference."""
         versions = {
@@ -765,6 +776,45 @@ class RAGService:
         )
         if versions != set(current):
             raise ValueError("Evidence no longer available")
+        if citations:
+            expected_versions = dict(versions)
+            current_chunks = {
+                row.id: (
+                    row.document_id,
+                    row.page_number,
+                    row.paragraph_number,
+                    row.text,
+                    row.index_version,
+                )
+                for row in db.session.execute(
+                    select(
+                        Chunk.id,
+                        Chunk.document_id,
+                        Chunk.page_number,
+                        Chunk.paragraph_number,
+                        Chunk.text,
+                        Document.index_version,
+                    )
+                    .join(Document)
+                    .where(
+                        Chunk.id.in_([ref.chunk_id for ref in citations]),
+                        Document.ready_for_search(),
+                        *scope,
+                    )
+                )
+            }
+            if any(
+                current_chunks.get(ref.chunk_id)
+                != (
+                    ref.document_id,
+                    ref.page_number,
+                    ref.paragraph_number,
+                    ref.passage,
+                    expected_versions[ref.document_id],
+                )
+                for ref in citations
+            ):
+                raise ValueError("Evidence span no longer available")
         if history and history.chunk_ids:
             visible = db.session.scalars(
                 select(Chunk.id)
@@ -838,14 +888,19 @@ class RAGService:
                     ):
                         return VerifiedAnswer(MODEL_REFUSAL, [])
                     inferred = ModelAnswer(status="answered", claims=data["claims"])
-                    if self._verify_answer(inferred, prepared.sources) is None:
+                    if (
+                        self._verify_answer(inferred, prepared.sources, question)
+                        is None
+                    ):
                         return VerifiedAnswer(MODEL_REFUSAL, [])
                 except ValueError:
                     return VerifiedAnswer(MODEL_REFUSAL, [])
                 else:
-                    verified = self._verify_answer(output, prepared.sources)
+                    verified = self._verify_answer(output, prepared.sources, question)
                     if session is not None and verified and verified.citations:
-                        self._check_scope(prepared, session, history)
+                        self._check_scope(
+                            prepared, session, history, verified.citations
+                        )
                     return verified or VerifiedAnswer(MODEL_REFUSAL, [])
             system = RETRY_SYSTEM
         raise ValueError("Incomplete structured generation")

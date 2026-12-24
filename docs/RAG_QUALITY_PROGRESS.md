@@ -90,4 +90,19 @@ All 49 focused, 181 backend and 60 evaluation tests passed. Both Ruff
 checks passed and the frozen metrics replay matched byte for byte.
 Mypy matched all 74 inherited findings. No Docker or model inventory changes.
 
-Next card on instruction is **RQ-09**.
+Resolve the local RQ-09 checkpoint with `git rev-parse rag-quality/09`.
+The [RQ-09 report](../eval/results/rag-quality/rq-09.md) records 110 matched
+retrieval and evidence packs on the Apple M1. The mileage probe preserved
+the required recording step and the API retained its existing admission
+refusal. The live retention and historical lodging-rate answers recovered.
+Stress complete grounded answers rose from 29/60 to 31/60, supported
+citations from 34/40 to 35/36, and false refusals fell from 30/60 to
+29/60. Original responses matched across arms. Both suites refused all
+26 absent questions and every published citation matched its indexed span.
+The frozen data and sealed split were preserved.
+
+All 204 backend and 60 evaluation tests passed. Both Ruff checks and the
+deterministic score replay passed. Mypy reproduced 74 inherited diagnostics.
+The stress verifier p50/p95 rose from 0.49/4.28 ms to 2.37/9.62 ms.
+
+Next card on instruction is **RQ-10**.

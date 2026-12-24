@@ -60,8 +60,8 @@ class AskTrace:
             ]
             return result
 
-        def observed_verify(output, sources):
-            result = verify(output, sources)
+        def observed_verify(output, sources, *args):
+            result = verify(output, sources, *args)
             self.validation.append(result is not None)
             return result
 

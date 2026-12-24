@@ -201,3 +201,227 @@ def test_prompt_separates_template_tokens_and_structured_data(example):
     assert not body["think"] and not body["stream"]
     assert "quote" not in json.dumps(body["format"])
     post.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    ("question", "passage", "text"),
+    [
+        (
+            "What is the travel allowance?",
+            "Warehouse staff have a $30 packing allowance.",
+            "Warehouse staff have a $30 packing allowance.",
+        ),
+        (
+            "How long are logs kept?",
+            "Logs are kept for 30 days. Returns take 30 minutes.",
+            "Logs are kept for 30 minutes.",
+        ),
+        (
+            "What is the reimbursement cap?",
+            "The reimbursement cap is $10. Credit is €10.",
+            "The reimbursement cap is €10.",
+        ),
+        (
+            "When is the inventory audit?",
+            "Audit is 2027-07-14. Training is 2027-07-15.",
+            "The inventory audit is 2027-07-15.",
+        ),
+        (
+            "Can staff store cash?",
+            "Staff must not store cash.",
+            "Staff must store cash.",
+        ),
+    ],
+)
+def test_reject_supported_looking_mismatches(example, question, passage, text):
+    service, _, post = example
+    row = rag.SearchResult("c", "d", "Policy", passage, 1, None, 1)
+    prepared = rag.PreparedAnswer(*service.build_context([row]))
+    post.return_value.json.return_value = {"response": response(claim("E1", text=text))}
+    assert service.generate_answer(question, prepared) == rag.VerifiedAnswer(
+        rag.MODEL_REFUSAL, []
+    )
+
+
+def test_prune_irrelevant_qualified_numeric_citation(example):
+    service, _, post = example
+    row = rag.SearchResult(
+        "c",
+        "d",
+        "Policy",
+        "Audit records are stored for 15 months after closing.",
+        1,
+        None,
+        1,
+    )
+    other = replace(row, chunk_id="other", text="Open cases go on the blue shelf.")
+    prepared = rag.PreparedAnswer(*service.build_context([row, other]))
+    text = "Keep audit records for 15 months after closing."
+    post.return_value.json.return_value = {
+        "response": response(claim("E1", "E2", text=text))
+    }
+    assert service.generate_answer(
+        "How long are audit records kept?", prepared
+    ).answer == (f"{text} [Source 1]")
+
+
+def test_conflicting_dates_do_not_pick_an_arbitrary_document(example):
+    service, _, post = example
+    row = rag.SearchResult(
+        "c", "d", "Policy", "The audit starts on 2027-07-14.", 1, None, 1
+    )
+    other = replace(
+        row,
+        chunk_id="other",
+        document_id="other",
+        text="The audit starts on 2027-07-15.",
+    )
+    prepared = rag.PreparedAnswer(*service.build_context([row, other]))
+    post.return_value.json.return_value = {
+        "response": response(claim("E1", text=row.text))
+    }
+    assert not service.generate_answer("When does the audit start?", prepared).citations
+
+
+def test_explicit_partial_comparison_is_qualified(example):
+    service, _, post = example
+    row = rag.SearchResult(
+        "c", "d", "Policy", "Domestic filing is due in 10 days.", 1, None, 1
+    )
+    prepared = rag.PreparedAnswer(*service.build_context([row]))
+    post.return_value.json.return_value = {
+        "response": response(claim("E1", text=row.text))
+    }
+    result = service.generate_answer(
+        "Compare domestic and international filing deadlines.", prepared
+    )
+    assert result.answer == f"Partial answer: {row.text} [Source 1]"
+
+
+def test_preserve_adjacent_obligation_on_the_same_form(example):
+    service, _, post = example
+    row = rag.SearchResult(
+        "c",
+        "d",
+        "Procedure",
+        "Start the meter report at the first reading. The report must state the starting reading. "
+        "The payment must include the bank reference.",
+        1,
+        None,
+        1,
+    )
+    prepared = rag.PreparedAnswer(*service.build_context([row]))
+    text = "Start the meter report at the first reading."
+    post.return_value.json.return_value = {"response": response(claim("E1", text=text))}
+    result = service.generate_answer("Where should the meter report start?", prepared)
+    assert result.answer == (
+        f"{text} The report must state the starting reading. [Source 1]"
+    )
+
+
+@pytest.mark.parametrize("day,accepted", [("2027-03-14", True), ("2027-04-14", False)])
+def test_date_normalization_preserves_the_month(example, day, accepted):
+    service, _, post = example
+    row = rag.SearchResult(
+        "c", "d", "Procedure", "The survey closes on March 14, 2027.", 1, None, 1
+    )
+    prepared = rag.PreparedAnswer(*service.build_context([row]))
+    post.return_value.json.return_value = {
+        "response": response(claim("E1", text=f"The survey closes on {day}."))
+    }
+    assert (
+        bool(service.generate_answer("When does the survey close?", prepared).citations)
+        == accepted
+    )
+
+
+@pytest.mark.parametrize(
+    "period,accepted", [("February 2028", True), ("December 2027", False)]
+)
+def test_effective_rule_month_must_be_covered(example, period, accepted):
+    service, _, post = example
+    row = rag.SearchResult(
+        "c",
+        "d",
+        "Procedure",
+        "From 2028-01-01, the equipment fee is EUR 19.",
+        1,
+        None,
+        1,
+    )
+    prepared = rag.PreparedAnswer(*service.build_context([row]))
+    post.return_value.json.return_value = {
+        "response": response(
+            claim("E1", text=f"The equipment fee in {period} is EUR 19.")
+        )
+    }
+    assert (
+        bool(
+            service.generate_answer(
+                f"What is the equipment fee in {period}?", prepared
+            ).citations
+        )
+        == accepted
+    )
+
+
+def test_shared_topic_citation_cannot_support_an_invented_location(example):
+    service, _, post = example
+    row = rag.SearchResult(
+        "c",
+        "d",
+        "Visitor Policy",
+        "Visitor badges do not reserve a lab bench.",
+        1,
+        None,
+        1,
+    )
+    prepared = rag.PreparedAnswer(*service.build_context([row]))
+    post.return_value.json.return_value = {
+        "response": response(
+            claim("E1", text="Visitors can collect a badge at the west kiosk.")
+        )
+    }
+    assert not service.generate_answer(
+        "Where do visitors collect a badge?", prepared
+    ).citations
+
+
+def test_ticket_prefix_letters_cannot_be_swapped(example):
+    service, _, post = example
+    row = rag.SearchResult(
+        "c", "d", "Desk", "Repair requests use code FIX-45.", 1, None, 1
+    )
+    prepared = rag.PreparedAnswer(*service.build_context([row]))
+    post.return_value.json.return_value = {
+        "response": response(claim("E1", text="Repair requests use code FOX-45."))
+    }
+    assert not service.generate_answer(
+        "What code do repair requests use?", prepared
+    ).citations
+
+
+@pytest.mark.parametrize("day,accepted", [("2027-12-31", True), ("2028-01-01", False)])
+def test_requested_date_obeys_historical_rule_end(example, day, accepted):
+    service, _, post = example
+    row = rag.SearchResult(
+        "c",
+        "d",
+        "Procedure",
+        "Through 2027-12-31, the equipment fee is EUR 19.",
+        1,
+        None,
+        1,
+    )
+    prepared = rag.PreparedAnswer(*service.build_context([row]))
+    post.return_value.json.return_value = {
+        "response": response(claim("E1", text=f"The equipment fee on {day} is EUR 19."))
+    }
+    assert (
+        bool(
+            service.generate_answer(
+                f"What is the equipment fee on {day}?", prepared
+            ).citations
+        )
+        == accepted
+    )

@@ -323,3 +323,35 @@ def test_admin_feedback_cannot_show_another_users_answers(
     assert [entry["qa_id"] for entry in feedback.json["feedback"]] == [
         owner_answer["qa_id"]
     ]
+
+
+@pytest.mark.parametrize("change", ["revoked", "reindexed", "edited"])
+@pytest.mark.parametrize("path", ["/api/ask", "/api/ask/stream"])
+def test_scope_and_span_are_rechecked_after_generation(
+    client, auth_headers, scoped_chats, db_session, change, path
+):
+    shared, _, membership, sources, post, _ = scoped_chats
+    document, chunk = sources["alpha"]
+    answer_model = post.side_effect
+    collection_id = shared.id
+
+    def mutate(*args, **kwargs):
+        if change == "revoked":
+            db_session.delete(membership)
+        elif change == "reindexed":
+            document.index_version = "v2"
+        else:
+            chunk.text = "Updated evidence"
+        db_session.commit()
+        return answer_model(*args, **kwargs)
+
+    post.side_effect = mutate
+    response = client.post(
+        path,
+        headers=auth_headers,
+        json={"question": "alpha initial", "collection_id": collection_id},
+    )
+    assert post.call_count == 1
+    text = response.get_data(as_text=True)
+    assert "Fixture answer" not in text
+    assert "Source 1" not in text

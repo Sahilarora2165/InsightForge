@@ -1,0 +1,84 @@
+{
+  "original": {
+    "before": {
+      "answer": "The personal-car mileage claim should start at the employee's home because it is closer to the event than the regular office. [Source 5]",
+      "context_sha256": "86188e79ddab5c46baacabe8cc1bd4249b36f282c9d89d380957f16f74739556",
+      "elapsed_ms": 9133.305500028655,
+      "generation": [
+        {
+          "done_reason": "stop",
+          "eval_count": 42,
+          "load_duration": 3617087833,
+          "prompt_eval_count": 592,
+          "response": "{\"status\":\"answered\",\"claims\":[{\"text\":\"The personal-car mileage claim should start at the employee's home because it is closer to the event than the regular office.\",\"evidence_ids\":[\"E5\"]}]}"
+        }
+      ],
+      "id": "IF-006",
+      "logit": 2.202700138092041,
+      "prompt_sha256": "825fef1f354390423291fd5fbc586260acd0a1040c6181952591873bec5fbdb1",
+      "quotes": {
+        "5": "Mileage. Personal-car mileage claims must start at the employee's regular office or the employee's home, whichever is closer to the event. The claim must state the starting point.\n"
+      }
+    },
+    "after": {
+      "answer": "The personal-car mileage claim should start at the employee's home because it is closer to the event than the regular office. The claim must state the starting point. [Source 5]",
+      "context_sha256": "86188e79ddab5c46baacabe8cc1bd4249b36f282c9d89d380957f16f74739556",
+      "elapsed_ms": 7763.4527499903925,
+      "generation": [
+        {
+          "done_reason": "stop",
+          "eval_count": 42,
+          "load_duration": 2299322583,
+          "prompt_eval_count": 592,
+          "response": "{\"status\":\"answered\",\"claims\":[{\"text\":\"The personal-car mileage claim should start at the employee's home because it is closer to the event than the regular office.\",\"evidence_ids\":[\"E5\"]}]}"
+        }
+      ],
+      "id": "IF-006",
+      "logit": 2.202700138092041,
+      "prompt_sha256": "825fef1f354390423291fd5fbc586260acd0a1040c6181952591873bec5fbdb1",
+      "quotes": {
+        "5": "Mileage. Personal-car mileage claims must start at the employee's regular office or the employee's home, whichever is closer to the event. The claim must state the starting point.\n"
+      }
+    }
+  },
+  "stress": {
+    "before": {
+      "answer": "I don't have enough information to answer this question.",
+      "context_sha256": "fd26483547834cb9f24243eb16db0f73d1b87c0c5cee06eae2a6b553961fb452",
+      "elapsed_ms": 8344.715083017945,
+      "generation": [
+        {
+          "done_reason": "stop",
+          "eval_count": 42,
+          "load_duration": 31007041,
+          "prompt_eval_count": 1165,
+          "response": "{\"status\":\"answered\",\"claims\":[{\"text\":\"Media checkout logs must be retained for 27 months after item return.\",\"evidence_ids\":[\"E1\",\"E2\",\"E3\",\"E4\"]}]}"
+        }
+      ],
+      "id": "RQ2-041",
+      "logit": 7.609311103820801,
+      "prompt_sha256": "825fef1f354390423291fd5fbc586260acd0a1040c6181952591873bec5fbdb1",
+      "quotes": {}
+    },
+    "after": {
+      "answer": "Media checkout logs must be retained for 27 months after item return. [Source 1]",
+      "context_sha256": "fd26483547834cb9f24243eb16db0f73d1b87c0c5cee06eae2a6b553961fb452",
+      "elapsed_ms": 8155.379959032871,
+      "generation": [
+        {
+          "done_reason": "stop",
+          "eval_count": 42,
+          "load_duration": 3957792,
+          "prompt_eval_count": 1165,
+          "response": "{\"status\":\"answered\",\"claims\":[{\"text\":\"Media checkout logs must be retained for 27 months after item return.\",\"evidence_ids\":[\"E1\",\"E2\",\"E3\",\"E4\"]}]}"
+        }
+      ],
+      "id": "RQ2-041",
+      "logit": 7.609311103820801,
+      "prompt_sha256": "825fef1f354390423291fd5fbc586260acd0a1040c6181952591873bec5fbdb1",
+      "quotes": {
+        "1": " next shift distinguish ordinary cleanup\nfrom a service interruption. When the booking holder has already left, the steward records\nthe inspection independently and adds the time of the follow-up.\nMedia checkout logs are kept for 27 months after item return.\nThe map digitization queue uses request prefix MAP-Q.\nA high-resolution map export uses 640 pixels per inch.\nThe archive reading room closes at 18:05 local time on Thursdays.\nOperations copy | Page 1\n"
+      }
+    }
+  }
+}

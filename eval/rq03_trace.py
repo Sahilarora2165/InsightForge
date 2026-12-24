@@ -109,9 +109,9 @@ class DiagnosticTrace(AskTrace):
         )
         original = self.rag_type._verify_answer
 
-        def verify(output, sources):
+        def verify(output, sources, *args):
             start = perf_counter()
-            result = original(output, sources)
+            result = original(output, sources, *args)
             reason = None
             if result is None:
                 ids = [key for claim in output.claims for key in claim.evidence_ids]
