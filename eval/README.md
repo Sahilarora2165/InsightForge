@@ -203,3 +203,18 @@ missing observations as unresolved.
 python eval/rq02.py security --observations "$rq_state/security-observations.json" \
   --output "$rq_state/security-score.json"
 ```
+
+## RQ-03 live diagnostics
+
+The [RQ-03 report](results/rag-quality/rq-03.md) records the commands for
+the authenticated loopback baseline, repeat-order controls, bounded stress
+capture and local judge calibration. These commands use the frozen
+development suites and temporary SQL, Chroma and upload directories.
+Use a private temporary output directory for raw traces. The evaluator
+records operational failures separately from refusals.
+
+The RQ-03 judge checks each answer unit and required fact under a constrained
+schema. It uses a separate local Ollama model, grades the known-outcome
+controls before accepting a live capture, and leaves disagreements unresolved
+unless the adjudication agrees with one validated blinded review. The
+deterministic scorer replay can be verified independently of model inference.

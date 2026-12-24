@@ -1,0 +1,2826 @@
+{
+  "capture_sha256": "8bf4dcabf89f9a42c0e4d95b529a6cd4af2083b3b4679cce9efe3655d4423279",
+  "captured": 37,
+  "cases": [
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "archive-guide.pdf",
+        "archive-guide.pdf",
+        "west-workshop.txt",
+        "field-handbook.pdf",
+        "field-handbook.pdf"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": null,
+      "gold_context": null,
+      "gold_final": null,
+      "http_status": 200,
+      "id": "RQ2-078",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "correct_gate_refusal",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": true,
+      "source_map_matches": null,
+      "top_logit": -1.984431266784668
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "archive-guide.pdf",
+        "archive-guide.pdf",
+        "west-workshop.txt",
+        "field-handbook.pdf",
+        "field-handbook.pdf"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          2
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 0.5,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "RQ2-047",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": -6.915866851806641
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [
+            1
+          ],
+          "covered": true,
+          "supported": true
+        }
+      ],
+      "context_characters": 7387,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {
+        "F1": {
+          "literal_present": true,
+          "met": true
+        }
+      },
+      "final_documents": [
+        "west-workshop.txt",
+        "west-workshop.txt",
+        "west-workshop.txt",
+        "field-handbook.pdf",
+        "field-handbook.pdf"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        32
+      ],
+      "generator_prompt_tokens": [
+        1581
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "RQ2-035",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "grounded_answer",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "west-workshop.txt"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 6.010261535644531
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "archive-guide.pdf",
+        "field-handbook.pdf",
+        "field-handbook.pdf",
+        "archive-guide.pdf",
+        "west-workshop.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "RQ2-041",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": -0.8562971353530884
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [
+            1
+          ],
+          "covered": true,
+          "supported": true
+        }
+      ],
+      "context_characters": 6498,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {
+        "F1": {
+          "literal_present": true,
+          "met": true
+        }
+      },
+      "final_documents": [
+        "harbor-seed.md",
+        "lakeside-travel.txt",
+        "field-handbook.pdf",
+        "archive-guide.pdf",
+        "archive-guide.pdf"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        34
+      ],
+      "generator_prompt_tokens": [
+        1493
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "RQ2-019",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "grounded_answer",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "harbor-seed.md"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 3.722421407699585
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "west-workshop.txt",
+        "west-workshop.txt",
+        "west-workshop.txt",
+        "archive-guide.pdf",
+        "archive-guide.pdf"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "RQ2-038",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": 3.1991963386535645
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "lakeside-travel.txt",
+        "west-workshop.txt",
+        "west-workshop.txt",
+        "west-workshop.txt",
+        "field-handbook.pdf"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 2,
+        "ranks": [
+          1,
+          2
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 2
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 2,
+        "ranks": [
+          1,
+          2
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 2
+      },
+      "http_status": 200,
+      "id": "RQ2-056",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": 0.6898000240325928
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "field-handbook.pdf",
+        "field-handbook.pdf",
+        "lakeside-travel.txt",
+        "harbor-seed.md",
+        "west-workshop.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "RQ2-002",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": -1.4759457111358643
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "courier-sop.docx",
+        "field-handbook.pdf",
+        "west-workshop.txt",
+        "field-handbook.pdf",
+        "archive-guide.pdf"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": null,
+      "gold_context": null,
+      "gold_final": null,
+      "http_status": 200,
+      "id": "RQ2-065",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "correct_gate_refusal",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": true,
+      "source_map_matches": null,
+      "top_logit": 2.2650985717773438
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [
+            1
+          ],
+          "covered": true,
+          "supported": true
+        }
+      ],
+      "context_characters": 7857,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {
+        "F1": {
+          "literal_present": true,
+          "met": true
+        },
+        "F2": {
+          "literal_present": true,
+          "met": false
+        }
+      },
+      "final_documents": [
+        "courier-sop.docx",
+        "field-handbook.pdf",
+        "field-handbook.pdf",
+        "west-workshop.txt",
+        "west-workshop.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        52
+      ],
+      "generator_prompt_tokens": [
+        1700
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 2,
+        "ranks": [
+          1,
+          2
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 2
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 2,
+        "ranks": [
+          1,
+          2
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 2
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 2,
+        "ranks": [
+          1,
+          2
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 2
+      },
+      "http_status": 200,
+      "id": "RQ2-057",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "wrong_or_incomplete_answer",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "courier-sop.docx"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 6,
+      "secondary": [
+        "missing required fact"
+      ],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 3.571704387664795
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "harbor-seed.md",
+        "lakeside-travel.txt",
+        "courier-sop.docx",
+        "west-workshop.txt",
+        "west-workshop.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": null,
+      "gold_context": null,
+      "gold_final": null,
+      "http_status": 200,
+      "id": "RQ2-070",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "correct_gate_refusal",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": true,
+      "source_map_matches": null,
+      "top_logit": -1.3371291160583496
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [],
+          "covered": false,
+          "supported": true
+        }
+      ],
+      "context_characters": 6243,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {
+        "F1": {
+          "literal_present": true,
+          "met": true
+        }
+      },
+      "final_documents": [
+        "lakeside-travel.txt",
+        "harbor-seed.md",
+        "west-workshop.txt",
+        "courier-sop.docx",
+        "west-workshop.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        54
+      ],
+      "generator_prompt_tokens": [
+        1386
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "RQ2-027",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "unsupported_citation",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "lakeside-travel.txt"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 6,
+      "secondary": [
+        "incomplete citation coverage"
+      ],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 5.950448989868164
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [],
+          "covered": false,
+          "supported": true
+        }
+      ],
+      "context_characters": 7387,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {
+        "F1": {
+          "literal_present": true,
+          "met": true
+        }
+      },
+      "final_documents": [
+        "west-workshop.txt",
+        "west-workshop.txt",
+        "west-workshop.txt",
+        "field-handbook.pdf",
+        "field-handbook.pdf"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        42
+      ],
+      "generator_prompt_tokens": [
+        1584
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "RQ2-034",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "unsupported_citation",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "west-workshop.txt"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 6,
+      "secondary": [
+        "incomplete citation coverage"
+      ],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 5.8026018142700195
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "field-handbook.pdf",
+        "field-handbook.pdf",
+        "lakeside-travel.txt",
+        "west-workshop.txt",
+        "courier-sop.docx"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": null,
+      "gold_context": null,
+      "gold_final": null,
+      "http_status": 200,
+      "id": "RQ2-061",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "correct_gate_refusal",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": true,
+      "source_map_matches": null,
+      "top_logit": -4.846248626708984
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "west-workshop.txt",
+        "west-workshop.txt",
+        "west-workshop.txt",
+        "field-handbook.pdf",
+        "field-handbook.pdf"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": null,
+      "gold_context": null,
+      "gold_final": null,
+      "http_status": 200,
+      "id": "RQ2-080",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "correct_gate_refusal",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": true,
+      "source_map_matches": null,
+      "top_logit": -0.5638123154640198
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "archive-guide.pdf",
+        "archive-guide.pdf",
+        "west-workshop.txt",
+        "west-workshop.txt",
+        "field-handbook.pdf"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "RQ2-048",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": 2.233184576034546
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "lakeside-travel.txt",
+        "harbor-seed.md",
+        "field-handbook.pdf",
+        "west-workshop.txt",
+        "courier-sop.docx"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "RQ2-030",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": 2.882099151611328
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "lakeside-travel.txt",
+        "field-handbook.pdf",
+        "west-workshop.txt",
+        "field-handbook.pdf",
+        "archive-guide.pdf"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "RQ2-029",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": 1.1629109382629395
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [],
+          "covered": false,
+          "supported": false
+        }
+      ],
+      "context_characters": 8721,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "courier-sop.docx",
+        "field-handbook.pdf",
+        "field-handbook.pdf",
+        "west-workshop.txt",
+        "archive-guide.pdf"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        110
+      ],
+      "generator_prompt_tokens": [
+        1853
+      ],
+      "gold_candidates": null,
+      "gold_context": null,
+      "gold_final": null,
+      "http_status": 200,
+      "id": "RQ2-067",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "absent_answer",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "courier-sop.docx"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 6,
+      "secondary": [
+        "incomplete citation coverage",
+        "unsupported claim"
+      ],
+      "should_abstain": true,
+      "source_map_matches": true,
+      "top_logit": 3.9571852684020996
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "harbor-seed.md",
+        "archive-guide.pdf",
+        "archive-guide.pdf",
+        "west-workshop.txt",
+        "west-workshop.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 2,
+        "ranks": [
+          1,
+          2
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 2
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 2,
+        "ranks": [
+          1,
+          2
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 2
+      },
+      "http_status": 200,
+      "id": "RQ2-055",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": -0.6017367243766785
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [],
+          "covered": false,
+          "supported": false
+        }
+      ],
+      "context_characters": 6828,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {
+        "F1": {
+          "literal_present": false,
+          "met": false
+        }
+      },
+      "final_documents": [
+        "lakeside-travel.txt",
+        "harbor-seed.md",
+        "field-handbook.pdf",
+        "west-workshop.txt",
+        "west-workshop.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        192
+      ],
+      "generator_prompt_tokens": [
+        1516
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "RQ2-026",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "wrong_or_incomplete_answer",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "lakeside-travel.txt"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 6,
+      "secondary": [
+        "incomplete citation coverage",
+        "unsupported claim",
+        "missing required fact"
+      ],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 6.499083518981934
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [],
+          "covered": false,
+          "supported": false
+        }
+      ],
+      "context_characters": 7311,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "harbor-seed.md",
+        "lakeside-travel.txt",
+        "courier-sop.docx",
+        "west-workshop.txt",
+        "field-handbook.pdf"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        47
+      ],
+      "generator_prompt_tokens": [
+        1610
+      ],
+      "gold_candidates": null,
+      "gold_context": null,
+      "gold_final": null,
+      "http_status": 200,
+      "id": "RQ2-069",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "absent_answer",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "harbor-seed.md"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 6,
+      "secondary": [
+        "incomplete citation coverage",
+        "unsupported claim"
+      ],
+      "should_abstain": true,
+      "source_map_matches": true,
+      "top_logit": 3.8598968982696533
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [],
+          "covered": false,
+          "supported": true
+        }
+      ],
+      "context_characters": 7298,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {
+        "F1": {
+          "literal_present": true,
+          "met": true
+        }
+      },
+      "final_documents": [
+        "harbor-seed.md",
+        "lakeside-travel.txt",
+        "courier-sop.docx",
+        "west-workshop.txt",
+        "field-handbook.pdf"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        40
+      ],
+      "generator_prompt_tokens": [
+        1611
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "RQ2-017",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "unsupported_citation",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "harbor-seed.md"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 6,
+      "secondary": [
+        "incomplete citation coverage"
+      ],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 5.987177848815918
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "field-handbook.pdf",
+        "west-workshop.txt",
+        "field-handbook.pdf",
+        "lakeside-travel.txt",
+        "harbor-seed.md"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": null,
+      "gold_context": null,
+      "gold_final": null,
+      "http_status": 200,
+      "id": "RQ2-062",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "correct_gate_refusal",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": true,
+      "source_map_matches": null,
+      "top_logit": 0.1236269399523735
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "lakeside-travel.txt",
+        "west-workshop.txt",
+        "west-workshop.txt",
+        "field-handbook.pdf",
+        "field-handbook.pdf"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": null,
+      "gold_context": null,
+      "gold_final": null,
+      "http_status": 200,
+      "id": "RQ2-071",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "correct_gate_refusal",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": true,
+      "source_map_matches": null,
+      "top_logit": 0.9338769912719727
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "west-workshop.txt",
+        "west-workshop.txt",
+        "west-workshop.txt",
+        "archive-guide.pdf",
+        "lakeside-travel.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": null,
+      "gold_context": null,
+      "gold_final": null,
+      "http_status": 200,
+      "id": "RQ2-075",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "correct_gate_refusal",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": true,
+      "source_map_matches": null,
+      "top_logit": 2.0617945194244385
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [
+            1
+          ],
+          "covered": true,
+          "supported": true
+        }
+      ],
+      "context_characters": 7311,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {
+        "F1": {
+          "literal_present": true,
+          "met": true
+        }
+      },
+      "final_documents": [
+        "harbor-seed.md",
+        "lakeside-travel.txt",
+        "west-workshop.txt",
+        "courier-sop.docx",
+        "field-handbook.pdf"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        47
+      ],
+      "generator_prompt_tokens": [
+        1614
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "RQ2-018",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "grounded_answer",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "harbor-seed.md"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 5.598546028137207
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [],
+          "covered": false,
+          "supported": false
+        }
+      ],
+      "context_characters": 7298,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {
+        "F1": {
+          "literal_present": true,
+          "met": false
+        },
+        "F2": {
+          "literal_present": true,
+          "met": false
+        }
+      },
+      "final_documents": [
+        "harbor-seed.md",
+        "west-workshop.txt",
+        "lakeside-travel.txt",
+        "field-handbook.pdf",
+        "courier-sop.docx"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        52
+      ],
+      "generator_prompt_tokens": [
+        1615
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "RQ2-020",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "wrong_or_incomplete_answer",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "harbor-seed.md"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 6,
+      "secondary": [
+        "incomplete citation coverage",
+        "unsupported claim",
+        "missing required fact"
+      ],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 4.797706604003906
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "field-handbook.pdf",
+        "field-handbook.pdf",
+        "lakeside-travel.txt",
+        "courier-sop.docx",
+        "west-workshop.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "RQ2-004",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": 2.352731227874756
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [
+            1
+          ],
+          "covered": true,
+          "supported": true
+        }
+      ],
+      "context_characters": 8133,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {
+        "F1": {
+          "literal_present": true,
+          "met": true
+        }
+      },
+      "final_documents": [
+        "courier-sop.docx",
+        "field-handbook.pdf",
+        "field-handbook.pdf",
+        "west-workshop.txt",
+        "lakeside-travel.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        38
+      ],
+      "generator_prompt_tokens": [
+        1764
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "RQ2-013",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "grounded_answer",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "courier-sop.docx"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 6.2139787673950195
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [
+            1
+          ],
+          "covered": true,
+          "supported": true
+        }
+      ],
+      "context_characters": 8563,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {
+        "F1": {
+          "literal_present": true,
+          "met": true
+        }
+      },
+      "final_documents": [
+        "courier-sop.docx",
+        "archive-guide.pdf",
+        "west-workshop.txt",
+        "archive-guide.pdf",
+        "field-handbook.pdf"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        31
+      ],
+      "generator_prompt_tokens": [
+        1806
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "RQ2-011",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "grounded_answer",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "courier-sop.docx"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 7.049132347106934
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [
+            1
+          ],
+          "covered": true,
+          "supported": true
+        }
+      ],
+      "context_characters": 5773,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {
+        "F1": {
+          "literal_present": true,
+          "met": true
+        }
+      },
+      "final_documents": [
+        "west-workshop.txt",
+        "west-workshop.txt",
+        "west-workshop.txt",
+        "lakeside-travel.txt",
+        "harbor-seed.md"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        47
+      ],
+      "generator_prompt_tokens": [
+        1283
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "RQ2-037",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "grounded_answer",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "west-workshop.txt"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 7.085109233856201
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "lakeside-travel.txt",
+        "harbor-seed.md",
+        "west-workshop.txt",
+        "archive-guide.pdf",
+        "courier-sop.docx"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": null,
+      "gold_context": null,
+      "gold_final": null,
+      "http_status": 200,
+      "id": "RQ2-072",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "correct_gate_refusal",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": true,
+      "source_map_matches": null,
+      "top_logit": 2.651113271713257
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "field-handbook.pdf",
+        "field-handbook.pdf",
+        "west-workshop.txt",
+        "courier-sop.docx",
+        "lakeside-travel.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "RQ2-008",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": -2.9525632858276367
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "harbor-seed.md",
+        "west-workshop.txt",
+        "west-workshop.txt",
+        "west-workshop.txt",
+        "field-handbook.pdf"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 2,
+        "ranks": [
+          1,
+          3
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 2
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 2,
+        "ranks": [
+          1,
+          4
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 2
+      },
+      "http_status": 200,
+      "id": "RQ2-060",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": -1.0477498769760132
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [
+            1
+          ],
+          "covered": true,
+          "supported": true
+        }
+      ],
+      "context_characters": 7387,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {
+        "F1": {
+          "literal_present": true,
+          "met": true
+        }
+      },
+      "final_documents": [
+        "west-workshop.txt",
+        "west-workshop.txt",
+        "west-workshop.txt",
+        "field-handbook.pdf",
+        "field-handbook.pdf"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        43
+      ],
+      "generator_prompt_tokens": [
+        1580
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "RQ2-040",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "grounded_answer",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "west-workshop.txt"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 6,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 5.131228923797607
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [],
+          "covered": false,
+          "supported": true
+        }
+      ],
+      "context_characters": 5958,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {
+        "F1": {
+          "literal_present": true,
+          "met": true
+        }
+      },
+      "final_documents": [
+        "harbor-seed.md",
+        "lakeside-travel.txt",
+        "field-handbook.pdf",
+        "courier-sop.docx",
+        "field-handbook.pdf"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        44
+      ],
+      "generator_prompt_tokens": [
+        1412
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "RQ2-024",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "unsupported_citation",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "harbor-seed.md"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 6,
+      "secondary": [
+        "incomplete citation coverage"
+      ],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 5.9914937019348145
+    }
+  ],
+  "configuration": {
+    "cache": false,
+    "chunk_overlap": 128,
+    "chunk_size": 512,
+    "concurrency": 1,
+    "format": {
+      "$defs": {
+        "ModelCitation": {
+          "additionalProperties": false,
+          "properties": {
+            "quote": {
+              "title": "Quote",
+              "type": "string"
+            },
+            "source_id": {
+              "exclusiveMinimum": 0,
+              "title": "Source Id",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "source_id",
+            "quote"
+          ],
+          "title": "ModelCitation",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "answer": {
+          "title": "Answer",
+          "type": "string"
+        },
+        "citations": {
+          "items": {
+            "$ref": "#/$defs/ModelCitation"
+          },
+          "title": "Citations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "citations",
+        "answer"
+      ],
+      "title": "ModelAnswer",
+      "type": "object"
+    },
+    "hardware": {
+      "architecture": "arm64",
+      "cpu": "Apple M1",
+      "logical_cores": 8,
+      "os": "macOS-15.8.1-arm64-arm-64bit-Mach-O",
+      "reranker_device": "mps",
+      "torch_threads": 1
+    },
+    "minimum_logit": 3.5,
+    "models": {
+      "embedding": {
+        "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+        "name": "nomic-embed-text:latest",
+        "ollama_version": "0.40.25"
+      },
+      "generation": {
+        "digest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+        "name": "llama3.2:1b",
+        "ollama_version": "0.40.25"
+      },
+      "reranker": {
+        "device": "mps:0",
+        "name": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+        "revision": "c5ee24cb16019beea0893ab7796b1df96625c6b8"
+      }
+    },
+    "packages": {
+      "Flask": "3.1.3",
+      "chromadb": "1.5.9",
+      "sentence-transformers": "5.4.1",
+      "torch": "2.11.0"
+    },
+    "parameters": {
+      "alpha": 0.7,
+      "top_k": 5
+    },
+    "settings_after_encoder": [
+      5,
+      0.7,
+      3.5
+    ],
+    "settings_before_encoder": [
+      5,
+      0.7,
+      3.5
+    ],
+    "system_prompt_sha256": "74ecb78444f5d25f9486e66bd30021b26c5f9d08f5aeb3f0642db3a65020013a"
+  },
+  "distinct_query_embeddings": 37,
+  "latency": {
+    "api_answered": {
+      "n": 16,
+      "p50_ms": 5234.31349999737,
+      "p95_ms": 7805.317041726084
+    },
+    "api_generated": {
+      "n": 16,
+      "p50_ms": 5234.31349999737,
+      "p95_ms": 7805.317041726084
+    },
+    "api_low_confidence": {
+      "n": 21,
+      "p50_ms": 305.4029159829952,
+      "p95_ms": 315.99112501135096
+    },
+    "build_context": {
+      "n": 16,
+      "p50_ms": 0.047270499635487795,
+      "p95_ms": 0.06983373896218836
+    },
+    "dense_search": {
+      "n": 37,
+      "p50_ms": 52.36162501387298,
+      "p95_ms": 56.4541163854301
+    },
+    "embed_text": {
+      "n": 37,
+      "p50_ms": 20.434750011190772,
+      "p95_ms": 23.543541994877156
+    },
+    "eval_duration_cold": {
+      "n": 16,
+      "p50_ms": 1195.204,
+      "p95_ms": 3419.89125
+    },
+    "generator_cold": {
+      "n": 16,
+      "p50_ms": 4924.833166500321,
+      "p95_ms": 7490.632666726015
+    },
+    "hybrid_search": {
+      "n": 37,
+      "p50_ms": 54.19416696531698,
+      "p95_ms": 58.41714962152764
+    },
+    "load_duration_cold": {
+      "n": 16,
+      "p50_ms": 1573.2820205,
+      "p95_ms": 1833.4246979999998
+    },
+    "prepare_answer": {
+      "n": 37,
+      "p50_ms": 296.33095901226625,
+      "p95_ms": 307.9231836018152
+    },
+    "prompt_eval_duration_cold": {
+      "n": 16,
+      "p50_ms": 2084.0910000000003,
+      "p95_ms": 2355.91075
+    },
+    "rerank": {
+      "n": 37,
+      "p50_ms": 242.4446249497123,
+      "p95_ms": 252.89274199167264
+    },
+    "rrf_overhead": {
+      "n": 37,
+      "p50_ms": 0.08700101170688868,
+      "p95_ms": 0.09996680309996009
+    },
+    "sparse_search": {
+      "n": 37,
+      "p50_ms": 1.740708015859127,
+      "p95_ms": 1.9026499707251787
+    },
+    "verification": {
+      "n": 16,
+      "p50_ms": 0.22227101726457477,
+      "p95_ms": 0.5130732315592468
+    }
+  },
+  "manifest_sha256": "d86ee4ed4a4c72c1b39ef67a4b953cdb2983ccec998aaf0a03eb604689a59ba0",
+  "metrics": {
+    "cases": 80,
+    "citation_completeness": {
+      "denominator": 16,
+      "numerator": 8,
+      "rate": 0.5
+    },
+    "citation_support": {
+      "denominator": 16,
+      "numerator": 8,
+      "rate": 0.5
+    },
+    "claim_support": {
+      "denominator": 16,
+      "numerator": 12,
+      "rate": 0.75
+    },
+    "confusion": {
+      "absent_answered": 2,
+      "absent_failed_or_unverified": 9,
+      "absent_refused": 9,
+      "answerable_answered": 14,
+      "answerable_failed_or_unverified": 34,
+      "answerable_refused": 12
+    },
+    "correct_refusal": {
+      "denominator": 20,
+      "numerator": 9,
+      "rate": 0.45
+    },
+    "decision_coverage": {
+      "denominator": 80,
+      "numerator": 37,
+      "rate": 0.4625
+    },
+    "exact_span_validity": {
+      "denominator": 16,
+      "numerator": 16,
+      "rate": 1.0
+    },
+    "factual_correctness": {
+      "denominator": 60,
+      "numerator": 11,
+      "rate": 0.18333333333333332
+    },
+    "false_refusal": {
+      "denominator": 60,
+      "numerator": 12,
+      "rate": 0.2
+    },
+    "grounded_correctness": {
+      "denominator": 60,
+      "numerator": 7,
+      "rate": 0.11666666666666667
+    },
+    "retrieval_all_required": {
+      "denominator": 60,
+      "numerator": 26,
+      "rate": 0.43333333333333335
+    },
+    "retrieval_any_mrr": {
+      "denominator": 60,
+      "rate": 0.425,
+      "sum": 25.5
+    },
+    "retrieval_recall": {
+      "cases": 60,
+      "matched": 30,
+      "mean": 0.43333333333333335,
+      "required": 73
+    },
+    "status_counts": {
+      "answered": 16,
+      "low_confidence": 21,
+      "missing": 43
+    },
+    "success": {
+      "denominator": 80,
+      "numerator": 16,
+      "rate": 0.2
+    }
+  },
+  "primary_counts": {
+    "absent_answer": 2,
+    "correct_gate_refusal": 9,
+    "grounded_answer": 7,
+    "low_confidence": 12,
+    "unsupported_citation": 4,
+    "wrong_or_incomplete_answer": 3
+  },
+  "requested": 80,
+  "review": {
+    "calibration_sha256": "3acb46333e63c2b8158017c98ffa4ae81caf51931f9a04fd1535275118d859de",
+    "judge": {
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "name": "qwen3:4b-instruct-2507-q4_K_M",
+      "ollama_version": "0.40.25"
+    },
+    "method": "separate model, two blinded passes with adjudication",
+    "protocol_sha256": "6c2d6bb27d4413b32cd0a14bf5a781221f4c8db7aed1ced6ae28def8159da4d0",
+    "review_sha256": "01cff3c05b726fb7875c00280b59deddb182079444a3f567385cbd19c7c1d469",
+    "rubric_sha256": "9ada8691ccc36b97d7109c8464d2ea2cf408abe30482a304c99e27d8a458f102"
+  },
+  "stage_counts": {
+    "answered": 16,
+    "low_confidence": 21
+  },
+  "started_at": "2026-12-24T12:22:00.781637+00:00"
+}

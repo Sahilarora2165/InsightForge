@@ -2,11 +2,12 @@
 
 import os
 from argparse import Namespace
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from subprocess import check_output
-from time import perf_counter
+from time import monotonic, perf_counter
 from unittest.mock import patch
+from uuid import uuid4
 
 from benchmark import hardware, installed_model
 from check_index import CHUNK_OVERLAP, CHUNK_SIZE, isolated_index, verify_evidence
@@ -77,7 +78,16 @@ class AskTrace:
             if not url.endswith("/api/generate"):
                 return post(url, *args, **kwargs)
             start = perf_counter()
-            attempt: dict = {}
+            body = kwargs.get("json", {})
+            attempt: dict = {
+                "model": body.get("model"),
+                "options": body.get("options"),
+                "timeout_seconds": kwargs.get("timeout"),
+                "prompt_characters": len(body.get("prompt", "")),
+                "format": "schema"
+                if isinstance(body.get("format"), dict)
+                else body.get("format"),
+            }
             try:
                 response = post(url, *args, **kwargs)
                 attempt["http_status"] = response.status_code
@@ -96,6 +106,10 @@ class AskTrace:
                                     "prompt_eval_count",
                                     "eval_count",
                                     "total_duration",
+                                    "load_duration",
+                                    "prompt_eval_duration",
+                                    "eval_duration",
+                                    "done",
                                 )
                             }
                         )
@@ -159,7 +173,60 @@ class AskTrace:
         return "answered", None
 
 
-def capture(files: dict[str, Path], cases: list[dict], options: Namespace) -> dict:
+@contextmanager
+def ask_transport(app, transport):
+    if transport == "wsgi":
+        client = app.test_client()
+
+        def ask(body, headers):
+            response = client.post("/api/ask", json=body, headers=headers)
+            return response.status_code, response.get_json(silent=True)
+
+        yield ask
+        return
+
+    from threading import Thread
+
+    from requests import RequestException, Session, Timeout
+    from werkzeug.serving import make_server
+
+    with make_server("127.0.0.1", 0, app) as server, Session() as client:
+        server_thread = Thread(target=server.serve_forever, daemon=True)
+        server_thread.start()
+
+        def ask(body, headers):
+            try:
+                response = client.post(
+                    f"http://127.0.0.1:{server.server_port}/api/ask",
+                    json=body,
+                    headers=headers,
+                    timeout=280,
+                    allow_redirects=False,
+                )
+            except Timeout:
+                return None, {"transport_error": "timeout"}
+            except RequestException:
+                return None, {"transport_error": "http_error"}
+            try:
+                return response.status_code, response.json()
+            except ValueError:
+                return response.status_code, None
+
+        try:
+            yield ask
+        finally:
+            server.shutdown()
+            server_thread.join()
+
+
+def capture(
+    files: dict[str, Path],
+    cases: list[dict],
+    options: Namespace,
+    *,
+    diagnostic=None,
+    checkpoint=None,
+) -> dict:
     os.environ["OLLAMA_MODEL"] = options.generation_model
     os.environ["RAG_RERANKER_DEVICE"] = options.device
     os.environ["REDIS_URL"] = "redis://127.0.0.1:1/0"
@@ -174,11 +241,12 @@ def capture(files: dict[str, Path], cases: list[dict], options: Namespace) -> di
         if path.suffix == ".pdf"
     }
     rows = []
-    with isolated_index(files, url, options.embedding_model) as (
-        rag,
-        documents,
-        chunks,
-    ):
+    deadline = monotonic() + getattr(options, "budget_seconds", float("inf"))
+    transport = getattr(options, "transport", "wsgi")
+    with ExitStack() as resources:
+        rag, documents, chunks = resources.enter_context(
+            isolated_index(files, url, options.embedding_model)
+        )
         from app.core.config import settings
         from app.core.database import db
         from app.core.security import create_tokens
@@ -190,29 +258,45 @@ def capture(files: dict[str, Path], cases: list[dict], options: Namespace) -> di
 
         set_num_threads(1)
         verify_evidence(index_cases(cases), chunks)
+        settings_before = (
+            settings.RAG_TOP_K,
+            settings.RAG_HYBRID_ALPHA,
+            settings.RAG_RERANKER_MIN_LOGIT,
+        )
+        load_start = perf_counter()
         require(rag.cross_encoder is not None, "Cross-encoder unavailable")
         models["reranker"] = {
             "name": settings.RAG_RERANKER_MODEL,
             "revision": settings.RAG_RERANKER_REVISION,
             "device": str(rag.cross_encoder.device),
         }
+        lazy_load_ms = (perf_counter() - load_start) * 1000
+        settings_after = (
+            settings.RAG_TOP_K,
+            settings.RAG_HYBRID_ALPHA,
+            settings.RAG_RERANKER_MIN_LOGIT,
+        )
         actor = db.session.scalars(select(User)).one()
         access_token, _ = create_tokens(actor.id, actor.role.value)
         headers = {"Authorization": f"Bearer {access_token}"}
         params = {"top_k": settings.RAG_TOP_K, "alpha": settings.RAG_HYBRID_ALPHA}
-        client = app.test_client()
+        db.session.remove()
+        ask = resources.enter_context(ask_transport(app, transport))
         for case in cases:
-            trace = AskTrace(type(rag), documents)
+            if monotonic() >= deadline:
+                break
+            trace = (
+                diagnostic(type(rag), documents)
+                if diagnostic
+                else AskTrace(type(rag), documents)
+            )
             start = perf_counter()
             with ExitStack() as stack:
                 trace.instrument(stack)
-                response = client.post(
-                    "/api/ask",
-                    json={"question": case["question"], **params},
-                    headers=headers,
+                http_status, result = ask(
+                    {"question": case["question"], **params}, headers
                 )
             duration = (perf_counter() - start) * 1000
-            result = response.get_json(silent=True)
             answer = result.get("answer") if isinstance(result, dict) else None
             raw_citations = (
                 result.get("citations") if isinstance(result, dict) else None
@@ -237,11 +321,13 @@ def capture(files: dict[str, Path], cases: list[dict], options: Namespace) -> di
                     for item in raw_citations
                 )
             )
-            if response.status_code == 200 and not shape_ok:
+            if http_status is None:
+                status, error = result["transport_error"], "Loopback transport failed"
+            elif http_status == 200 and not shape_ok:
                 status, error = "invalid_output", "Malformed response envelope"
             else:
                 status, error = trace.classify(
-                    response.status_code, answer or "", raw_citations or []
+                    http_status, answer or "", raw_citations or []
                 )
             if not shape_ok:
                 answer, raw_citations = "", []
@@ -271,13 +357,34 @@ def capture(files: dict[str, Path], cases: list[dict], options: Namespace) -> di
                         "indexed": indexed,
                     }
                 )
+            diagnostic_fields = {}
+            if diagnostic:
+                from requests import RequestException
+
+                try:
+                    direct = trace.matched_retrieval(
+                        rag, case["question"], params["top_k"]
+                    )
+                    direct_error = None
+                except (RequestException, ValueError, RuntimeError) as error:
+                    direct = None
+                    direct_error = type(error).__name__
+                diagnostic_fields = {
+                    "capture_request_id": uuid4().hex,
+                    "error_request_id": result.get("request_id")
+                    if isinstance(result, dict)
+                    else None,
+                    "trace": trace.details,
+                    "direct": direct,
+                    "direct_error": direct_error,
+                }
             rows.append(
                 {
                     "id": case["id"],
                     "status": status,
                     "error": error,
                     "answer": answer,
-                    "http_status": response.status_code,
+                    "http_status": http_status,
                     "citations": citations,
                     "ranked": trace.ranked,
                     "generation": trace.generation,
@@ -286,8 +393,15 @@ def capture(files: dict[str, Path], cases: list[dict], options: Namespace) -> di
                     "preparation_ms": trace.preparation_ms,
                     "embedding_ms": trace.embedding_ms,
                     "validation_results": trace.validation,
+                    **diagnostic_fields,
                 }
             )
+            if checkpoint:
+                checkpoint(rows[-1])
+            if http_status is None:
+                # The timed-out request may still be using the instrumented service.
+                break
+
     from hashlib import sha256
     from importlib.metadata import version
 
@@ -307,6 +421,7 @@ def capture(files: dict[str, Path], cases: list[dict], options: Namespace) -> di
             "chunk_overlap": CHUNK_OVERLAP,
             "minimum_logit": settings.RAG_RERANKER_MIN_LOGIT,
             "cache": False,
+            "transport": transport,
             "concurrency": 1,
             "system_prompt_sha256": sha256(ANSWER_SYSTEM_PROMPT.encode()).hexdigest(),
             "format": ModelAnswer.model_json_schema(),
@@ -316,4 +431,14 @@ def capture(files: dict[str, Path], cases: list[dict], options: Namespace) -> di
             },
         },
         "cases": rows,
+        **(
+            {
+                "settings_before_encoder": settings_before,
+                "settings_after_encoder": settings_after,
+                "encoder_load_ms": lazy_load_ms,
+                "requested_cases": len(cases),
+            }
+            if diagnostic
+            else {}
+        ),
     }
