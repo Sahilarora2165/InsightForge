@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     # Ollama - support both naming conventions
     OLLAMA_HOST: str = "http://localhost:11434"
     OLLAMA_BASE_URL: str | None = None  # Alternative name
-    OLLAMA_MODEL: str = "llama3"
+    OLLAMA_MODEL: str = "qwen3:4b-instruct-2507-q4_K_M"
     LLM_MODEL: str | None = None  # Alternative name
     OLLAMA_EMBED_MODEL: str = "nomic-embed-text:v1.5"
     EMBEDDING_MODEL: str | None = None  # Alternative name

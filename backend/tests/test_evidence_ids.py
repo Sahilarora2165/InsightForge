@@ -425,3 +425,70 @@ def test_requested_date_obeys_historical_rule_end(example, day, accepted):
         )
         == accepted
     )
+
+
+def test_independently_grounded_claims_can_share_one_citation(example):
+    service, _, post = example
+    row = rag.SearchResult(
+        "c",
+        "d",
+        "Policy",
+        "Keep audit records for 5 days. Notify the audit team.",
+        1,
+        None,
+        1,
+    )
+    prepared = rag.PreparedAnswer(*service.build_context([row]))
+    post.return_value.json.return_value = {
+        "response": response(
+            claim("E1", text="Keep audit records for 5 days."),
+            claim("E1", text="Notify the audit team."),
+        )
+    }
+    result = service.generate_answer("What are the audit requirements?", prepared)
+    assert len(result.citations) == 1
+    assert (
+        result.answer
+        == "Keep audit records for 5 days. [Source 1] Notify the audit team. [Source 1]"
+    )
+
+
+def test_scenario_number_cannot_override_the_source_rule(example):
+    service, _, post = example
+    rule = "Parcel charges under $40 require a signed receipt. Keep the original."
+    row = rag.SearchResult("c", "d", "Policy", rule, 1, None, 1)
+    prepared = rag.PreparedAnswer(*service.build_context([row]))
+    post.return_value.json.return_value = {
+        "response": response(
+            claim("E1", text="Parcel charges of $19 require no receipt.")
+        )
+    }
+    result = service.generate_answer(
+        "Do parcel charges of $19 need a receipt?", prepared
+    )
+    assert result.answer == f"Applicable rule: {rule} [Source 1]"
+    assert len(result.citations) == 1
+    assert not service.generate_answer(
+        "Do parcel charges need a receipt?", prepared
+    ).citations
+
+
+def test_pdf_table_binds_value_to_row_but_retains_exact_quote(example):
+    service, _, post = example
+    table = (
+        "Table 4\nWeekly . . . . . . . . . \n$250.50\nMonthly . . . . . . . . \n$900.60"
+    )
+    row = rag.SearchResult("c", "d", "Payroll 2024.pdf", table, 5, None, 1)
+    prepared = rag.PreparedAnswer(*service.build_context([row]))
+    post.return_value.json.return_value = {
+        "response": response(claim("E1", text="The weekly addition is $250.50."))
+    }
+    result = service.generate_answer("What is the weekly addition?", prepared)
+    assert "Weekly | $250.50" in post.call_args.kwargs["json"]["prompt"]
+    assert result.citations[0].quote == table
+    post.return_value.json.return_value = {
+        "response": response(claim("E1", text="The weekly addition is $900.60."))
+    }
+    assert not service.generate_answer(
+        "What is the weekly addition?", prepared
+    ).citations

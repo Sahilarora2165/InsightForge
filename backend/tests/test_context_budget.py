@@ -60,7 +60,7 @@ def test_followup_keeps_recent_whole_turns(service):
 def test_model_reported_overrun(service):
     prepared = rag.PreparedAnswer(*service.build_context([ROW]))
     rag.requests.post.return_value.json.return_value = {
-        "prompt_eval_count": 3073,
+        "prompt_eval_count": rag.INPUT_LIMIT + 1,
         "response": '{"status":"answered","claims":[{"text":"10 Days","evidence_ids":["E1"]}]}',
     }
     with pytest.raises(ValueError, match="budget"):

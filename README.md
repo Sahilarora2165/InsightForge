@@ -137,6 +137,23 @@ InternalKnowledgeHub/
 
 ## 🔧 Configuration
 
+### Native Apple Silicon profile
+
+Run the backend with `OLLAMA_HOST=http://127.0.0.1:11434` and
+`RAG_RERANKER_DEVICE=mps`. Install the two models listed below before
+starting the backend. On an 8 GB Mac use one backend process, one indexing
+job at a time and `OLLAMA_NUM_PARALLEL=1`. To reduce reloads, start native
+Ollama with `OLLAMA_MAX_LOADED_MODELS=2` if memory permits. Use one resident
+model if the host is under pressure. The existing Docker Compose service
+overrides use a different generator and embedding tag.
+
+For scores below `RAG_RERANKER_MIN_LOGIT`, a matching topic in the selected
+passages can now admit the question. Cited answers still require support in
+the authorized index. The 4,096-token window reserves 512 tokens for a single
+format recovery attempt. Initial outputs use up to 192 or 384 tokens. Dotted
+PDF rows are joined for reading only. Existing indexes and exact highlights
+keep the original page text.
+
 ### Environment Variables
 
 | Variable | Description | Default |
@@ -144,9 +161,9 @@ InternalKnowledgeHub/
 | `SECRET_KEY` | JWT secret key | (required) |
 | `DATABASE_URL` | Database connection string | `sqlite:///./data/app.db` |
 | `REDIS_URL` | Redis connection string | `redis://redis:6379/0` |
-| `OLLAMA_HOST` | Ollama API host | `http://ollama:11434` |
-| `OLLAMA_MODEL` | LLM model name | `llama3` |
-| `OLLAMA_EMBED_MODEL` | Embedding model | `nomic-embed-text` |
+| `OLLAMA_HOST` | Native Ollama API host | `http://localhost:11434` |
+| `OLLAMA_MODEL` | Native backend generator | `qwen3:4b-instruct-2507-q4_K_M` |
+| `OLLAMA_EMBED_MODEL` | Embedding model | `nomic-embed-text:v1.5` |
 | `CHROMA_PATH` | ChromaDB persistence path | `./data/chroma` |
 | `UPLOAD_PATH` | File upload directory | `./data/uploads` |
 | `JWT_ACCESS_EXPIRES` | Access token expiry (minutes) | `15` |
@@ -319,11 +336,12 @@ MIT License - See LICENSE file for details.
 
 ### Ollama not starting
 ```bash
-# Check logs
-docker logs ollama
+# Check model residency
+ollama ps
 
 # Ensure model is pulled
-docker exec -it ollama ollama pull llama3
+ollama pull qwen3:4b-instruct-2507-q4_K_M
+ollama pull nomic-embed-text:v1.5
 ```
 
 ### Database migration issues
@@ -337,9 +355,6 @@ docker exec -it backend flask db upgrade
 
 ### Out of memory
 ```bash
-# Use smaller model
-OLLAMA_MODEL=llama3:8b-instruct-q4_0
-
-# Disable GPU
-OLLAMA_NUM_GPU=0
+# Start a single native server with a lower residency limit
+OLLAMA_MAX_LOADED_MODELS=1 OLLAMA_NUM_PARALLEL=1 ollama serve
 ```

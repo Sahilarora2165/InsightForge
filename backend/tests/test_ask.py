@@ -331,7 +331,11 @@ def test_refusal_and_model_error_parity(
         reply = ollama_generate.return_value
         reply.json.return_value = {"response": ""}
 
-    body = {"question": QUESTION}
+    body = {
+        "question": "How large is the parking garage?"
+        if scenario == "weak"
+        else QUESTION
+    }
     regular = client.post("/api/ask", headers=auth_headers, json=body)
     streamed = client.post("/api/ask/stream", headers=auth_headers, json=body)
     chunks = [

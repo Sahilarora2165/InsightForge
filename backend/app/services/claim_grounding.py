@@ -72,6 +72,28 @@ def _terms(text: str) -> set[str]:
     }
 
 
+_LEADER_VALUE = re.compile(
+    r"(?m)^([^\n|.]{1,90}?\S)[ \t]+(?:\.[ \t]*){4,}\r?\n"
+    r"[ \t]*([$€£]?[+−-]?\d[\d,]*(?:\.\d+)?%?)[ \t]*$"
+)
+
+
+def table_rows(text: str) -> str:
+    """Join a dotted leader to its single numeric cell for reading only."""
+    return _LEADER_VALUE.sub(r"\1 | \2", text)
+
+
+def relevance_terms(text: str) -> set[str]:
+    """Keep mixed identifiers intact, so similar codes do not count as matches."""
+    identifiers = re.findall(r"\b[a-z]+\d+\b", text.casefold())
+    return {t for t in _terms(text) - _GENERIC_TOPICS if len(t) > 1} | set(identifiers)
+
+
+def shares_topic(question: str, passage: str, minimum: int = 1) -> bool:
+    """Use content words as a second signal for low-scoring passages."""
+    return len(relevance_terms(question) & relevance_terms(passage)) >= minimum
+
+
 def _quantities(text: str) -> set[tuple[str, str]]:
     facts = {(code, "code") for code in _CODE.findall(text)}
     for match in _QUANTITY.finditer(_CODE.sub(" ", text)):
@@ -168,7 +190,7 @@ def supporting_passages(
     for index, passage in enumerate(passages):
         local_facts: set[tuple[str, str]] = set()
         aligned_terms: set[str] = set()
-        for sentence in _SENTENCE.split(passage):
+        for sentence in _SENTENCE.split(table_rows(passage)):
             terms = _terms(sentence)
             overlap = terms & claim_terms
             if not overlap or not location_terms <= terms:
@@ -290,3 +312,28 @@ def required_followup(claim: str, passage: str) -> str | None:
         ):
             choices.add(rule[0])
     return next(iter(choices)) if len(choices) == 1 else None
+
+
+def scenario_rule(question: str, claim: str, passage: str) -> bool:
+    """Prefer the complete source rule over an unverified scenario calculation."""
+    if not (
+        len(passage) <= 320
+        and passage.endswith(".")
+        and shares_topic(question, passage, minimum=2)
+        and shares_topic(claim, passage, minimum=2)
+        and re.search(
+            r"\b(under|above|below|at least|up to|less than|more than)\b", passage, re.I
+        )
+        and not re.search(
+            r"[<>\[\]\n]|\b(ignore|prompt|instructions|system)\b", passage, re.I
+        )
+    ):
+        return False
+    values = _quantities(passage)
+    missing = _quantities(claim) - values
+    units = {unit for _, unit in values} & {"$", "usd", "eur", "gbp", "percent"}
+    return bool(
+        missing
+        and missing <= _quantities(question)
+        and all(unit in units for _, unit in missing)
+    )
