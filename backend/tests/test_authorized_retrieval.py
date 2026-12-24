@@ -1,7 +1,8 @@
 """Authorization regressions against real Chroma and SQL-backed BM25."""
 
 import json
-from unittest.mock import MagicMock, Mock
+import re
+from unittest.mock import Mock
 
 import chromadb
 import pytest
@@ -108,17 +109,26 @@ def indexed_scopes(monkeypatch, tmp_path, db_session, test_user, test_admin):
     )
     connect.reset_mock()
 
-    def answer_post(url, *, json, **kwargs):
+    def answer_post(url, **kwargs):
         assert url.endswith("/api/generate")
-        response = MagicMock()
-        response.json.return_value = {"response": "Shared fixture answer."}
-        response.iter_lines.return_value = iter(
-            [
-                b'{"response": "Shared fixture answer.", "done": false}',
-                b'{"done": true}',
-            ]
+        excerpts = re.findall(
+            r"\[Source (\d+)\] [^\n]+\n([^\n]+)", kwargs["json"]["prompt"]
         )
-        response.__enter__.return_value = response
+        citations = [
+            {"source_id": int(number), "quote": passage}
+            for number, passage in excerpts
+            if passage in {SHARED_TEXT, "handbook legacy guidance"}
+        ]
+        markers = " ".join(f"[Source {item['source_id']}]" for item in citations)
+        response = Mock()
+        response.json.return_value = {
+            "response": json.dumps(
+                {
+                    "answer": f"Shared fixture answer. {markers}",
+                    "citations": citations,
+                }
+            )
+        }
         return response
 
     post = Mock(side_effect=answer_post)
@@ -207,7 +217,7 @@ def test_ask_routes_share_authorized_candidates_and_prompt(
     stream = client.post("/api/ask/stream", headers=auth_headers, json=payload)
     assert result.status_code == stream.status_code == 200
     answer = result.get_json()
-    assert answer["answer"] == "Shared fixture answer."
+    assert answer["answer"] == "Shared fixture answer. [Source 1]"
     assert answer["cached"] is False
     assert [item["document_id"] for item in answer["citations"]] == [shared_doc.id]
     streamed = events(stream)

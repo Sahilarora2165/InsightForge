@@ -98,12 +98,9 @@ def calibrate(options: argparse.Namespace) -> dict:
                 ),
             }
             if answer.refusal is None and generator:
-                generated = rag.generate_answer(case.question, answer.context)
-                row["generated_answer"] = generated
-                row["generated_abstention"] = (
-                    generated.strip().strip('"').rstrip(".").casefold()
-                    == MODEL_REFUSAL.rstrip(".").casefold()
-                )
+                generated = rag.generate_answer(case.question, answer)
+                row["generated_answer"] = generated.answer
+                row["generated_abstention"] = generated.answer == MODEL_REFUSAL
             rows.append(row)
 
     absent_scores = [

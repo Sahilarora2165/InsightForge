@@ -93,6 +93,13 @@ Run `npm test -- --run src/__tests__/UploadPage.test.tsx` from `frontend/`. On a
 
 JSON and streaming use the same preparation path and preserve their existing response shapes. No searchable documents and insufficient evidence return an explanatory answer with empty citations. Rank-only evidence produces a distinct unavailable message. Prediction or generation failures retain the request-ID error path.
 
-The reranker uses raw logits for the configured model snapshot. `RAG_RERANKER_MIN_LOGIT` defaults to 3.5 based on the [development calibration](../eval/README.md#development-refusal-calibration). A sigmoid maps raw logits to the existing 0–1 citation relevance scale for display. Model generation takes trusted instructions through Ollama's separate `system` field and includes document excerpts as reference data in `prompt`. [Ollama generate API](https://docs.ollama.com/api/generate)
+The reranker uses raw logits for the configured model snapshot. `RAG_RERANKER_MIN_LOGIT` defaults to 3.5 based on the [development calibration](../eval/README.md#development-refusal-calibration). The API retains the existing 0–1 citation relevance field for compatibility. Model generation takes trusted instructions through Ollama's separate `system` field and includes document excerpts as reference data in `prompt`. [Ollama generate API](https://docs.ollama.com/api/generate)
 
 Run the refusal and route tests from `backend/` with `python -m pytest -q tests/test_rag_refusals.py tests/test_ask.py tests/test_authorized_retrieval.py`.
+
+
+## Verifiable citations
+
+Both ask routes verify the generated source markers and verbatim quotes against the same authorized indexed passages. Ollama receives a JSON schema for the answer and its citations. An invalid response gets one retry, then an abstention if the references still fail validation. The SSE endpoint sends the answer only after validation finishes. [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs)
+
+New citations include the answer-local `source_id`, indexed `chunk_id`, full `passage`, and matching `quote`. Chat opens the indexed passage and highlights the quote beside the stored page or paragraph label. The index stores one location per chunk, which can span several paragraphs or pages. Older history can still open its stored excerpt. Exact matching verifies quote provenance. Assess whether each quote supports its claim by reading the evidence.

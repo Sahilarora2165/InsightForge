@@ -89,6 +89,10 @@ export interface Citation {
   paragraph_number: number | null
   text_snippet: string
   relevance_score: number
+  source_id?: number | null
+  chunk_id?: string | null
+  passage?: string | null
+  quote?: string | null
 }
 
 // Ask Types

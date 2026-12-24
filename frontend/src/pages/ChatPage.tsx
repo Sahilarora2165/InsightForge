@@ -58,6 +58,9 @@ export default function ChatPage() {
   const selectedCitation = !historyQuery.isFetching && citationSelection
     ? activeHistory?.find(message => message.id === citationSelection.messageId)?.citations[citationSelection.index]
     : undefined
+  const passage = selectedCitation?.passage ?? selectedCitation?.text_snippet ?? ''
+  const quote = selectedCitation?.quote
+  const quoteStart = quote ? passage.indexOf(quote) : -1
   const currentCollection = collectionsData?.collections.find(c => c.id === currentCollectionId)
   const collectionLabel = currentCollectionId ? (currentCollection?.name || 'Collection unavailable') : 'All Documents'
 
@@ -374,7 +377,8 @@ export default function ChatPage() {
                                   onMouseLeave={e => { e.currentTarget.style.background = '#111'; e.currentTarget.style.color = '#888' }}
                                 >
                                   <FileText size={10} />
-                                  {citation.document_name}{citation.page_number && ` · p${citation.page_number}`}
+                                  {citation.source_id != null && `Source ${citation.source_id} · `}
+                                  {citation.document_name}
                                   <ChevronRight size={10} />
                                 </button>
                               ))}
@@ -466,8 +470,10 @@ export default function ChatPage() {
           style={{ background: '#000', borderLeft: '1px solid #1a1a1a' }}>
           <div className="flex items-center justify-between px-4 py-3 flex-shrink-0"
             style={{ borderBottom: '1px solid #1a1a1a' }}>
-            <span className="text-xs font-medium" style={{ color: '#888' }}>Source</span>
-            <button onClick={() => setCitationSelection(null)} className="btn-ghost p-1">
+            <span className="text-xs font-medium" style={{ color: '#888' }}>
+              Source {selectedCitation.source_id}
+            </span>
+            <button aria-label="Close source" onClick={() => setCitationSelection(null)} className="btn-ghost p-1">
               <X size={13} />
             </button>
           </div>
@@ -476,32 +482,29 @@ export default function ChatPage() {
               <p className="text-xs mb-1" style={{ color: '#555' }}>Document</p>
               <p className="text-sm font-medium" style={{ color: '#fff' }}>{selectedCitation.document_name}</p>
             </div>
-            {selectedCitation.page_number && (
+            {(selectedCitation.page_number != null || selectedCitation.paragraph_number != null) && (
               <div>
-                <p className="text-xs mb-1" style={{ color: '#555' }}>Page</p>
-                <p className="text-sm font-mono" style={{ color: '#888' }}>{selectedCitation.page_number}</p>
+                <p className="text-xs mb-1" style={{ color: '#555' }}>Indexed location</p>
+                <p className="text-sm font-mono" style={{ color: '#888' }}>
+                  {[
+                    selectedCitation.page_number != null && `Page ${selectedCitation.page_number}`,
+                    selectedCitation.paragraph_number != null && `Paragraph ${selectedCitation.paragraph_number}`,
+                  ].filter(Boolean).join(' · ')}
+                </p>
               </div>
             )}
             <div>
-              <p className="text-xs mb-1" style={{ color: '#555' }}>Relevance</p>
-              <div className="flex items-center gap-2">
-                <div className="flex-1 rounded-full h-1" style={{ background: '#1a1a1a' }}>
-                  <div className="h-1 rounded-full" style={{
-                    width: `${Math.min(selectedCitation.relevance_score * 100, 100)}%`,
-                    background: '#fff',
-                  }} />
-                </div>
-                <span className="text-xs font-mono" style={{ color: '#555' }}>
-                  {(selectedCitation.relevance_score * 100).toFixed(0)}%
-                </span>
-              </div>
-            </div>
-            <div>
               <p className="text-xs mb-1.5" style={{ color: '#555' }}>Excerpt</p>
-              <p className="text-xs leading-relaxed p-3 rounded-lg" style={{
+              <p className="text-xs leading-relaxed p-3 rounded-lg whitespace-pre-wrap break-words" style={{
                 background: '#0a0a0a', border: '1px solid #1a1a1a', color: '#888',
               }}>
-                {selectedCitation.text_snippet}
+                {quote && quoteStart >= 0 ? (
+                  <>
+                    {passage.slice(0, quoteStart)}
+                    <mark className="bg-amber-200 text-black">{quote}</mark>
+                    {passage.slice(quoteStart + quote.length)}
+                  </>
+                ) : passage}
               </p>
             </div>
           </div>
