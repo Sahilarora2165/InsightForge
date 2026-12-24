@@ -1,6 +1,7 @@
 """Conversation authorization through the public routes."""
 
-from unittest.mock import MagicMock, Mock
+import json
+from unittest.mock import Mock
 
 import pytest
 from flask_jwt_extended import create_access_token
@@ -84,13 +85,17 @@ def scoped_chats(db_session, test_user, test_admin, monkeypatch):
     model.predict.return_value = [4.95]
     monkeypatch.setattr(rag.RAGService, "_cross_encoder", model)
 
-    def answer_model(url, *, json: dict, **kwargs):
-        response = MagicMock()
-        response.json.return_value = {"response": "Fixture answer [Source 1]"}
-        response.iter_lines.return_value = iter(
-            [b'{"response":"Fixture answer [Source 1]","done":false}', b'{"done":true}']
-        )
-        response.__enter__.return_value = response
+    def answer_model(url, **kwargs):
+        passage = kwargs["json"]["prompt"].splitlines()[2]
+        response = Mock()
+        response.json.return_value = {
+            "response": json.dumps(
+                {
+                    "answer": "Fixture answer [Source 1]",
+                    "citations": [{"source_id": 1, "quote": passage}],
+                }
+            )
+        }
         return response
 
     post = Mock(side_effect=answer_model)

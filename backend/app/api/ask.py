@@ -3,7 +3,6 @@
 import json
 import logging
 from collections.abc import Iterator
-from contextlib import closing
 from typing import Any
 from uuid import uuid4
 
@@ -129,40 +128,17 @@ def _stream_answer(
     prepared: PreparedAnswer,
     history: PromptHistory | None,
 ) -> Iterator[str]:
-    if prepared.refusal is not None:
-        yield _stream_event(
-            {"chunk": prepared.refusal, "is_complete": True, "citations": []}
-        )
-        return
-    has_content = False
     try:
-        with closing(
-            rag.generate_answer(
-                question, prepared.context, history=history, stream=True
-            )
-        ) as lines:
-            for line in lines:
-                if not line:
-                    continue
-                event = json.loads(line)
-                chunk = event.get("response", "")
-                if event.get("error") or not isinstance(chunk, str):
-                    raise ValueError("Invalid generation stream event")
-                if chunk:
-                    has_content = has_content or bool(chunk.strip())
-                    yield _stream_event({"chunk": chunk, "is_complete": False})
-                if event.get("done"):
-                    if not has_content:
-                        raise ValueError("Generation returned no answer")
-                    yield _stream_event(
-                        {
-                            "chunk": "",
-                            "is_complete": True,
-                            "citations": prepared.citation_data(),
-                        }
-                    )
-                    return
-        raise ValueError("Generation stream ended before completion")
+        verified = rag.generate_answer(question, prepared, history=history)
+        citations = verified.citation_data()
+        chunk = verified.answer
+        # Withhold model output until its references have been checked.
+        if citations:
+            yield _stream_event({"chunk": chunk, "is_complete": False})
+            chunk = ""
+        yield _stream_event(
+            {"chunk": chunk, "is_complete": True, "citations": citations}
+        )
     except Exception:
         yield _stream_failure()
 

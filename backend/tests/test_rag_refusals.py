@@ -24,7 +24,7 @@ def test_unavailable_reranker_with_weak_fused_evidence(
         "A question", document_ids=("document",), top_k=5, alpha=0.7
     )
     assert result.refusal is not None and "unavailable" in result.refusal
-    assert not result.citations
+    assert not result.sources
 
 
 def test_reranking_preserves_fused_score(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -73,7 +73,7 @@ def test_calibrated_logit_boundary(
         "A question", document_ids=("document",), top_k=5, alpha=0.7
     )
     assert prepared.refusal == (None if answerable else rag.LOW_CONFIDENCE)
-    assert bool(prepared.citations) is answerable
+    assert bool(prepared.sources) is answerable
 
 
 def test_empty_scope_and_empty_candidates_are_distinct(

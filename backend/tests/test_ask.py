@@ -16,6 +16,48 @@ QUESTION = "How many vacation days can employees carry over?"
 ANSWER = "Employees can carry over five days. [Source 1]"
 
 
+@pytest.mark.parametrize(
+    ("marker", "source", "quote"),
+    [
+        (9, 9, "Employees can carry over five vacation days."),
+        (9, 1, "Employees can carry over five vacation days."),
+        (1, 1, "Fifty days."),
+    ],
+)
+def test_invalid_citation_abstains_in_json_and_sse(
+    client: FlaskClient,
+    auth_headers: dict[str, str],
+    ollama_generate: Mock,
+    marker: int,
+    source: int,
+    quote: str,
+) -> None:
+    unverified_answer = f"Employees can carry over fifty days. [Source {marker}]"
+    ollama_generate.return_value.json.return_value = {
+        "response": json.dumps(
+            {
+                "answer": unverified_answer,
+                "citations": [{"source_id": source, "quote": quote}],
+            }
+        )
+    }
+    body = {"question": QUESTION}
+    response = client.post("/api/ask", headers=auth_headers, json=body)
+    assert response.status_code == 200
+    assert response.json["answer"] == rag.MODEL_REFUSAL
+    assert response.json["citations"] == []
+    assert response.json["qa_id"] is None
+    assert ollama_generate.call_count == 2
+
+    stream = client.post("/api/ask/stream", headers=auth_headers, json=body)
+    assert json.loads(stream.get_data(as_text=True).removeprefix("data: ")) == {
+        "chunk": rag.MODEL_REFUSAL,
+        "is_complete": True,
+        "citations": [],
+    }
+    assert ollama_generate.call_count == 4
+
+
 @pytest.fixture
 def ollama_generate(
     monkeypatch: pytest.MonkeyPatch,
@@ -44,7 +86,14 @@ def ollama_generate(
     reranker.predict.return_value = [4.8, 4.7]
     monkeypatch.setattr(rag.RAGService, "_cross_encoder", reranker)
     response = Mock()
-    response.json.return_value = {"response": ANSWER}
+    response.json.return_value = {
+        "response": json.dumps(
+            {
+                "answer": ANSWER,
+                "citations": [{"source_id": 1, "quote": test_chunk.text}],
+            }
+        )
+    }
     post = Mock(return_value=response)
     monkeypatch.setattr(rag.requests, "post", post)
     return post
@@ -72,6 +121,10 @@ def test_ask_returns_citation_and_history(
             "paragraph_number": None,
             "text_snippet": test_chunk.text,
             "relevance_score": pytest.approx(0.99183743),
+            "source_id": 1,
+            "chunk_id": test_chunk.id,
+            "passage": test_chunk.text,
+            "quote": test_chunk.text,
         }
     ]
     ollama_generate.assert_called_once()
@@ -88,6 +141,92 @@ def test_ask_returns_citation_and_history(
     assert data["total"] == 1
     assert data["messages"][0]["id"] == answer["qa_id"]
     assert data["messages"][0]["citations"] == answer["citations"]
+
+
+def test_ask_returns_two_exact_passages_and_omits_unused_source(
+    client: FlaskClient,
+    auth_headers: dict[str, str],
+    ollama_generate: Mock,
+    test_chunk: Chunk,
+) -> None:
+    search = rag.RAGService.dense_search
+    assert isinstance(search, Mock)
+    first, unused = search.return_value
+    late_passage = "Vacation policy. " * 14 + test_chunk.text
+    text_only_quote = "Managers review carryover requests."
+    third = replace(
+        unused,
+        chunk_id="text-only-chunk",
+        text=text_only_quote,
+        page_number=None,
+        paragraph_number=7,
+    )
+    search.return_value = [replace(first, text=late_passage), unused, third]
+    assert isinstance(rag.RAGService._cross_encoder, Mock)
+    rag.RAGService._cross_encoder.predict.return_value = [4.9, 4.8, 4.7]
+    ollama_generate.return_value.json.return_value = {
+        "response": json.dumps(
+            {
+                "answer": f"{ANSWER} Managers review requests. [Source 3]",
+                "citations": [
+                    {"source_id": 1, "quote": test_chunk.text},
+                    {"source_id": 3, "quote": text_only_quote},
+                ],
+            }
+        )
+    }
+
+    response = client.post(
+        "/api/ask", headers=auth_headers, json={"question": QUESTION}
+    )
+    assert response.status_code == 200
+    first_citation, third_citation = response.json["citations"]
+    assert [first_citation["source_id"], third_citation["source_id"]] == [1, 3]
+    assert first_citation["passage"].index(first_citation["quote"]) > 200
+    assert first_citation["quote"] not in first_citation["text_snippet"]
+    assert first_citation["chunk_id"] == test_chunk.id
+    assert third_citation["quote"] == text_only_quote
+    assert third_citation["page_number"] is None
+    assert third_citation["paragraph_number"] == 7
+
+
+def test_model_refusal_has_no_citations(
+    client: FlaskClient, auth_headers: dict[str, str], ollama_generate: Mock
+) -> None:
+    ollama_generate.return_value.json.return_value = {
+        "response": json.dumps({"answer": rag.MODEL_REFUSAL, "citations": []})
+    }
+    response = client.post(
+        "/api/ask", headers=auth_headers, json={"question": QUESTION}
+    )
+    assert response.status_code == 200
+    assert response.json["answer"] == rag.MODEL_REFUSAL
+    assert response.json["citations"] == []
+    assert response.json["qa_id"] is None
+    ollama_generate.assert_called_once()
+
+
+def test_ask_adds_markers_from_verified_structured_citations(
+    client: FlaskClient,
+    auth_headers: dict[str, str],
+    ollama_generate: Mock,
+    test_chunk: Chunk,
+) -> None:
+    ollama_generate.return_value.json.return_value = {
+        "response": json.dumps(
+            {
+                "answer": "Five days.",
+                "citations": [{"source_id": 1, "quote": test_chunk.text}],
+            }
+        )
+    }
+    response = client.post(
+        "/api/ask", headers=auth_headers, json={"question": QUESTION}
+    )
+    assert response.status_code == 200
+    assert response.json["answer"] == "Five days.\n\n[Source 1]"
+    assert response.json["citations"][0]["quote"] == test_chunk.text
+    ollama_generate.assert_called_once()
 
 
 def test_ask_reports_generation_failure_without_saving_history(
@@ -190,7 +329,6 @@ def test_refusal_and_model_error_parity(
     else:
         reply = ollama_generate.return_value
         reply.json.return_value = {"response": ""}
-        reply.iter_lines.return_value = [b'{"response":"","done":true}']
 
     body = {"question": QUESTION}
     regular = client.post("/api/ask", headers=auth_headers, json=body)

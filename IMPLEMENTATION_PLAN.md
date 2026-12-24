@@ -52,7 +52,7 @@ Proof — test hand-calculated Recall@5 and MRR@10 with misses and multiple rele
 In rag.py separate RRF rank scores from reranker output. The current k=60 normalized fusion score cannot reach 0.4. Use development cases to select a documented threshold for each supported score space. If fallback lacks reliable evidence, return a clear unavailable state. Share decisions with streaming. Keep model errors distinct from insufficient evidence.
 Proof — test boundary values, empty results, missing reranker, unsupported questions and document text containing instructions. Record false refusals and unsupported answers on development cases. Do not tune on the held-out set.
 
-## [ ] 11 Return verifiable citations
+## [x] 11 Return verifiable citations
 
 In build_context, generate_answer and ask map source IDs to exact indexed spans. Validate cited IDs and quoted text against supplied evidence before finalizing. Return only cited sources. Retry once or abstain on invalid references. Preserve legacy fields. Render page or paragraph and highlight the matching passage in ChatPage. Remove raw score percentages.
 Proof — test a quote beyond character 200, invented source, inaccurate quote, two sources, no page and refusal. Open the correct passage from a real answer. Manually check each claim against its evidence on a development subset.

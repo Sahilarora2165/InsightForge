@@ -181,6 +181,10 @@ class Citation(BaseModel):
     paragraph_number: int | None = None
     text_snippet: str
     relevance_score: float
+    source_id: int | None = None
+    chunk_id: str | None = None
+    passage: str | None = None
+    quote: str | None = None
 
 
 class AskRequest(BaseModel):
