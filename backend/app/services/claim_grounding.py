@@ -337,3 +337,65 @@ def scenario_rule(question: str, claim: str, passage: str) -> bool:
         and missing <= _quantities(question)
         and all(unit in units for _, unit in missing)
     )
+
+
+def missing_details(claim: str, passage: str) -> list[str]:
+    """Flag additional sentences introducing several new terms in a PDF answer."""
+    present = relevance_terms(passage)
+    return [
+        statement
+        for statement in _SENTENCE.split(claim)[1:]
+        if len(terms := relevance_terms(statement)) >= 3
+        and len(terms - present) >= 2
+        and len(terms & present) <= len(terms) / 2
+    ]
+
+
+def contains_detail(statement: str, passage: str) -> bool:
+    """Require the extra assertion's words, facts and polarity in one sentence."""
+    terms = relevance_terms(statement)
+    facts = _quantities(statement)
+    return any(
+        terms <= relevance_terms(sentence)
+        and facts <= _quantities(sentence)
+        and bool(_NEGATION.search(statement)) == bool(_NEGATION.search(sentence))
+        for sentence in _SENTENCE.split(passage)
+    )
+
+
+_TABLE_NAME = re.compile(r"\btable[ \t]+\d+(?:[-.]\d+)*\b", re.I)
+
+
+def explicit_table_value(question: str, claim: str, passage: str) -> str | None:
+    """Recover a selected cell only for an explicit, unambiguous table lookup."""
+    names = _TABLE_NAME.findall(question)
+    if len(names) != 1 or re.search(
+        r"\b(and|compare|versus|difference|total)\b", question, re.I
+    ):
+        return None
+    header = None
+    matches = []
+    for line in table_rows(passage).splitlines():
+        if _TABLE_NAME.fullmatch(line.strip()):
+            header = line.strip()
+        if not header or header.casefold() != names[0].casefold():
+            continue
+        label, sep, value = line.partition(" | ")
+        if (
+            sep
+            and re.fullmatch(r"[\w -]{2,60}", label)
+            and re.fullmatch(r"[$€£]?[+−-]?\d[\d,]*(?:\.\d+)?%?", value)
+            and re.search(rf"\b{re.escape(label)}\b", question, re.I)
+        ):
+            matches.append((header, label, value))
+    if len(matches) != 1:
+        return None
+    header, label, value = matches[0]
+    facts = _quantities(claim)
+    if (
+        not _quantities(value) <= facts
+        or facts - _quantities(value) - _quantities(question)
+        or not shares_topic(question, passage, minimum=3)
+    ):
+        return None
+    return f"{header} — {label} | {value}"

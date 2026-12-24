@@ -492,3 +492,72 @@ def test_pdf_table_binds_value_to_row_but_retains_exact_quote(example):
     assert not service.generate_answer(
         "What is the weekly addition?", prepared
     ).citations
+
+
+def test_schema_length_cutoff_retries_without_releasing_a_fragment(example):
+    service, prepared, post = example
+    fragment = "Return within 5 days. " + "word " * 59 + "and"
+    assert len(fragment) == 320
+    post.return_value.json.side_effect = [
+        {"response": response(claim("E1", text=fragment))},
+        {"response": response(claim("E1"))},
+    ]
+    result = service.generate_answer("When?", prepared)
+    assert result.answer == "Return within 5 days. [Source 1]"
+    first, retry = (call.kwargs["json"] for call in post.call_args_list)
+    assert first["options"]["num_predict"] == 192
+    assert retry["options"]["num_predict"] == 512
+    assert "shorten" in retry["system"]
+
+
+def test_missing_sentence_citation_requires_same_version_and_adjacent_page(example):
+    service, _, post = example
+    start = rag.SearchResult(
+        "c",
+        "d",
+        "Travel",
+        "The vehicle allowance is $70.",
+        4,
+        None,
+        1,
+        index_version="v",
+    )
+    end = replace(
+        start,
+        chunk_id="next",
+        page_number=5,
+        text="Every vehicle must be registered in the United States.",
+    )
+    answer = "The vehicle allowance is $70. The vehicle must be registered in the United States."
+    question = "What is the vehicle allowance and where must it be registered?"
+    post.return_value.json.return_value = {
+        "response": response(claim("E1", text=answer))
+    }
+    prepared = rag.PreparedAnswer(*service.build_context([start, end]))
+    result = service.generate_answer(question, prepared)
+    assert [c.page_number for c in result.citations] == [4, 5]
+    for other in (
+        replace(end, document_id="foreign"),
+        replace(end, index_version="old"),
+        replace(end, page_number=7),
+        replace(end, text=end.text.replace("must", "must not")),
+    ):
+        prepared = rag.PreparedAnswer(*service.build_context([start, other]))
+        assert not service.generate_answer(question, prepared).citations
+
+
+def test_bare_value_requires_exact_table_and_row(example):
+    service, _, post = example
+    table = "Table 12\nPlan | Cost\nBasic . . . . . . \n$50\nDeluxe . . . . . . \n$80"
+    row = rag.SearchResult("c", "d", "Pricing.pdf", table, 2, None, 1)
+    prepared = rag.PreparedAnswer(*service.build_context([row]))
+    post.return_value.json.return_value = {
+        "response": response(claim("E1", text="$50"))
+    }
+    result = service.generate_answer("What is the Basic cost in Table 12?", prepared)
+    assert result.answer == "Table 12 — Basic | $50 [Source 1]"
+    for question in (
+        "What is the Deluxe cost in Table 12?",
+        "What is the Basic cost in Table 13?",
+    ):
+        assert not service.generate_answer(question, prepared).citations

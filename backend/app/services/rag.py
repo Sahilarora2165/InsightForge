@@ -28,7 +28,10 @@ from app.core.database import db
 from app.models import ChatSession, Chunk, Document, QAHistory
 from app.services.chat_history import PromptHistory
 from app.services.claim_grounding import (
+    contains_detail,
+    explicit_table_value,
     incomplete_comparison,
+    missing_details,
     numeric_conflict,
     relevance_terms,
     required_followup,
@@ -76,6 +79,7 @@ GENERATION_OPTIONS = {
     "num_predict": 192,
 }
 RETRY_TOKENS = 512
+CLAIM_LIMIT = 320
 COMPLEX_QUERY = re.compile(
     r"\b(and|both|compare|versus|before|after|between|each|difference|or|steps)\b", re.I
 )
@@ -86,7 +90,8 @@ ANSWER_SYSTEM_PROMPT = (
     "including conditions, required steps and exceptions. Copy exact values and units "
     "from the applicable passage. Do not repeat hypothetical numbers from the question. "
     "Check scope, dates and versions. A related topic alone is insufficient. "
-    "Use one concise claim per passage with its exact evidence ID. No markers. "
+    "Use one short sentence per claim. Put IDs only in evidence_ids. "
+    "No examples, source commentary or markers. "
     'Return {"status":"answered","claims":[{"text":"...","evidence_ids":["E1"]}]}. '
     'If unsupported or ambiguous return {"status":"insufficient_evidence","claims":[]}.'
 )
@@ -141,7 +146,7 @@ class PreparedAnswer:
 class Claim(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
 
-    text: str = Field(min_length=1, max_length=320)
+    text: str = Field(min_length=1, max_length=CLAIM_LIMIT)
     evidence_ids: list[str] = Field(min_length=1, max_length=4)
 
 
@@ -153,8 +158,8 @@ class ModelAnswer(BaseModel):
 
 
 RETRY_SYSTEM = ANSWER_SYSTEM_PROMPT + (
-    " The last JSON was incomplete or missing status. Include status and claims, "
-    "shorten each claim and close all arrays and objects."
+    " The last output was incomplete. Include status and claims, shorten each "
+    "claim to one complete sentence and close all arrays and objects."
 )
 INPUT_LIMIT = GENERATION_OPTIONS["num_ctx"] - RETRY_TOKENS
 
@@ -761,10 +766,33 @@ class RAGService:
                 if not ref.quote.strip() or ref.quote not in ref.passage:
                     return None
                 refs.append(ref)
+            if len(refs) == 1 and refs[0].page_number is not None:
+                primary = sources[claim.evidence_ids[0]]
+                page = refs[0].page_number
+                for detail in missing_details(text, refs[0].quote):
+                    # Only already authorized, packed evidence can supply a missing page.
+                    adjacent = [
+                        candidate.citation
+                        for candidate in sources.values()
+                        if primary.index_version is not None
+                        and candidate.index_version == primary.index_version
+                        and candidate.citation.document_id == refs[0].document_id
+                        and candidate.citation.page_number in (page - 1, page + 1)
+                        and candidate.citation.quote in candidate.citation.passage
+                        and contains_detail(detail, candidate.citation.quote)
+                    ]
+                    if len(adjacent) != 1:
+                        return None
+                    if adjacent[0] not in refs:
+                        refs.append(adjacent[0])
             supported = supporting_passages(question, text, [ref.quote for ref in refs])
             if not supported and len(refs) == len(output.claims) == 1:
                 quote = refs[0].quote.strip()
-                if scenario_rule(question, text, quote):
+                cell = explicit_table_value(question, text, quote)
+                if cell:
+                    text = cell
+                    supported = [0]
+                elif scenario_rule(question, text, quote):
                     text = quote
                     rule_only = True
                     supported = supporting_passages(question, quote, [quote])
@@ -875,7 +903,7 @@ class RAGService:
         history: PromptHistory | None = None,
         session: ChatSession | None = None,
     ) -> VerifiedAnswer:
-        """Retry broken JSON once. Never regenerate a rejected reference."""
+        """Retry incomplete output once. Never regenerate a rejected reference."""
         if prepared.refusal is not None:
             return VerifiedAnswer(prepared.refusal, [])
 
@@ -944,6 +972,15 @@ class RAGService:
                     return VerifiedAnswer(MODEL_REFUSAL, [])
                 else:
                     verified = self._verify_answer(output, prepared.sources, question)
+                    # The grammar can end a string at maxLength while reporting
+                    # done_reason=stop and returning syntactically valid JSON.
+                    if verified and any(
+                        len(claim.text) == CLAIM_LIMIT
+                        and not claim.text.rstrip().endswith((".", "!", "?"))
+                        for claim in output.claims
+                    ):
+                        system = RETRY_SYSTEM
+                        continue
                     if session is not None and verified and verified.citations:
                         self._check_scope(
                             prepared, session, history, verified.citations

@@ -144,7 +144,16 @@ Run the backend with `OLLAMA_HOST=http://127.0.0.1:11434` and
 starting the backend. On an 8 GB Mac use one backend process, one indexing
 job at a time and `OLLAMA_NUM_PARALLEL=1`. To reduce reloads, start native
 Ollama with `OLLAMA_MAX_LOADED_MODELS=2` if memory permits. Use one resident
-model if the host is under pressure. The existing Docker Compose service
+model if the host is under pressure. With the tested Homebrew Ollama 0.40.25
+llama.cpp runner, start an idle native installation with
+
+```sh
+LLAMA_ARG_CACHE_RAM=0 OLLAMA_NUM_PARALLEL=1 OLLAMA_MAX_LOADED_MODELS=2 ollama serve
+```
+
+Check the runner log for `prompt cache is disabled`. This setting limits
+saved prompt state between requests without changing context capacity.
+Other runners may ignore it. The existing Docker Compose service
 overrides use a different generator and embedding tag.
 
 For scores below `RAG_RERANKER_MIN_LOGIT`, a matching topic in the selected
