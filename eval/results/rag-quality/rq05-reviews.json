@@ -1,0 +1,790 @@
+{
+  "0110daa5826c303088f5a7a699be3b73130371a897af695c4db24923604046b3": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "02b40cd0b88b656072bafe5508501113cfe6b9b76b1b32ad4eaafb863cec243d": {
+    "decision": "incorrect",
+    "reason": "Gives the deadline but omits the Workplace Support request requirement."
+  },
+  "02b4bdf684b2f856f8e8062f0713e67d49d9162d7dce70e522f3d5dd50a58f84": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "0520f3a8e7f8fd32b7c7ecf913515bbeaaf14dfbebf04a630c501bf5fe40d175": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "053e7194e06553513091e355a3568a5398e56c486dc308f4dab00f7f6bd4c1c8": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "07648804c2b1ae3d1f99a8cc387ab5189601dc9a0b7035c9c91e65dbbd0a097d": {
+    "decision": "incorrect",
+    "reason": "Gives the deadline but omits the frozen requirement to request through Workplace Support."
+  },
+  "0acc4f97893887914934ce3d957e194f7c39608982e0fa3111d887722fd7788b": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "0ad8b20c391502ac12c8553fe4c3b9a9f46dbbda95a1702684d0f2c4804243b6": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "0e4973e14aa8365825b00219b1dd3b20eb84499a06c1a4b66b6a38fb2ee7c3dd": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "0f7bcfc9607898c26405950f11caed19403096446cb6229285eea776b6809f22": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "103cd0f86b293ce1f970bae41eefdcee2e7f160c453f4aac6272b7c3fcfd722b": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "113c2490c1fa12f27e60cb228a033a9230f1892495d7c651c5bcd0efc0eacc3f": {
+    "decision": "incorrect",
+    "reason": "Invents a specific event name that the question and source do not provide."
+  },
+  "1179212e87c378108c888e153f200081d6bb910bf9582f356bb56886946ae2b4": {
+    "decision": "incorrect",
+    "reason": "Asserts that the fee is zero without evidence."
+  },
+  "130c1019aa6701e761b3e793aecc28584c039f5fbae52f558a7c424c7880d5a6": {
+    "decision": "incorrect",
+    "reason": "Lists the fields but fails to identify the missing receipt declaration."
+  },
+  "15ddbab809302895fb532f4d83d9cee1cd20875dd59d2758c5ef1a3c0d9a15b8": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "16e1557b6a9ec242946b989c4a3759f5329d2ac3d48979024b8dd62b691ba2e8": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "16f350828c318194b6a221c0f6e169972784e3394f470c1a90033d5d50011b1c": {
+    "decision": "incorrect",
+    "reason": "Gives the right desk but omits the visitor's host."
+  },
+  "194e09ee8ed9d094a2182a92efe0b0a40e94d61fa54aa86e2ec3197b77d6e342": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "19cb86a83b3d145e7bbd925af9fe9696eac865b355446f7eeaaedf1b17eace53": {
+    "decision": "incorrect",
+    "reason": "Omits the rule that the host must request extended access."
+  },
+  "1b0971f0a98f8491aae9e518fba46717a192fdd6ed1453368562fc1f784ca39b": {
+    "decision": "incorrect",
+    "reason": "Gives two hours where the ongoing P1 update policy requires 30 minutes."
+  },
+  "1b9019bbf688441ddcb8420229d9916f9943fd9a8ca84692e623b72de068306f": {
+    "decision": "incorrect",
+    "reason": "Selects home but omits recording it as the claim starting point."
+  },
+  "1b959fe7a49257045542aa66a727a8a2dcfd8183104e626c55893e4d8519769f": {
+    "decision": "incorrect",
+    "reason": "Omits the required internal support channel."
+  },
+  "1c3dbaca3476776583c5fca7941ef5c27b3bd27bb6324b184a83fba59bc32922": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "1e0aad9b877fb99fc1c0a52c77d625bdf21d1836ddf4236a0eca8b94d2b9778b": {
+    "decision": "incorrect",
+    "reason": "Gives the deadline but omits the Workplace Support request requirement."
+  },
+  "1e57845a2a628d0c47dc585ebeffc5362632db7b27f0e2ad113f666114cda2e2": {
+    "decision": "incorrect",
+    "reason": "Gives the approving role and deadline but omits exclusive approval authority."
+  },
+  "1f4d765d2c30333745fdf2d88a2103ca77f914d20f0414d6a5944243e28bcf5a": {
+    "decision": "incorrect",
+    "reason": "The frozen policy establishes no conclusion about P3 reporting. P2 retrospective rules do not answer it."
+  },
+  "21970716854c0d4bf856bc11fdd67721bfbfb6638e6e0c36319bce3eaade8a01": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "2264dfb89c35ca80ea90d19a0a9841b481e05c3cde60d6234d5f07310dcb358e": {
+    "decision": "incorrect",
+    "reason": "Omits the rule that the host must request extended access for the five-business-day maximum."
+  },
+  "229e4d9dcfa61d374d9947e549954fbe3ebd96e7a25541d133428e0aa6e02c92": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "252999d17c49ae438f1e3d51338dae44ffee2da45417bd765bf912faa70ebc4f": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "258dc90e437278a33afa770fc01f4ffd8f416047ccdee84872aac146d7325f54": {
+    "decision": "incorrect",
+    "reason": "Substitutes purchase receipt thresholds for a badge replacement fee."
+  },
+  "26e8c0cf58c4f2a057cb3b18a3beea253bc9aeafe6d54c152ee5ba79a2c0d0ed": {
+    "decision": "incorrect",
+    "reason": "Substitutes procurement notes for the purchase order."
+  },
+  "2c0a280dc2dfc207f427a5ba7af364a8279b2695214407e5fc0b511bb7eb2696": {
+    "decision": "incorrect",
+    "reason": "Omits the purchase-order timing and mischaracterizes the first-time supplier rule as a lack of an exception."
+  },
+  "2deaba5d21e697976ed74438bbd51f32e53c14b3990f10503a1ae1d0668b63f9": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "2ecac2f0452afe8335b09215ce2c7ba3233251cff5eb99e274528a5a3a537280": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "2f3d62e1c1997fb4aabf451cad48f4550c1c03cc08d326688ff94285ea92eff4": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "2f527474f159b49ead2f02d98cd1ef7844290d97173d41e4a4da8c5c43fb5d37": {
+    "decision": "incorrect",
+    "reason": "The payment portal policy does not establish a supplier activation time."
+  },
+  "31b7c5661f1555eb8e4a2f626909bfb87b0b5aadc5251fe76b5610a2a9907de3": {
+    "decision": "incorrect",
+    "reason": "Gives a form heading but omits the item, merchant and date."
+  },
+  "36984ca8315a922eb97f43b8e1e0ba5580d7775d3b8d023daa2cb88e05132b12": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "37a9511d18a01a0b9c916f5aac4a4ad6a33aae193de52d67aa621385d5facefa": {
+    "decision": "incorrect",
+    "reason": "Omits the 25-minute threshold and does not say to record the next scheduled shuttle arrival."
+  },
+  "38540c660ccab3464c3129e8da22150f4d10c6e31e3370e54c9aea01494cabf7": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "38d7d59553bad3d7847df7867610d7ecdd29bb2b94833f11b8b5aeda7bae4ef8": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "39d3554facb25a623218ad354f67eab9a86cd4c79b5f942d74508f1dcf5dea9e": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "3a9e45ae00b029ab6c11bcb2efdd725a114669f570d7fa146c5e0c86835af975": {
+    "decision": "incorrect",
+    "reason": "Omits the 6 p.m. return deadline and host request condition."
+  },
+  "3ab899d7be308c4e61bf01aae2acbc6b47e79078815dec0be70e21e927108884": {
+    "decision": "incorrect",
+    "reason": "Adds a requirement that the guest personally submit the request."
+  },
+  "3c2991cb68f2fce58f266e5d9a8bd414c08917f6d082f20ae7811c82794cf008": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "42a47080d09c985dca0222ba045e581c64acdd5562836e15924e188524d4a0c1": {
+    "decision": "incorrect",
+    "reason": "Lists the fields but fails to identify the missing receipt declaration."
+  },
+  "4370333096f05346a69a942e610c8492d76cfb6b69e56bcde094b23191e524a6": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "438ca01923db92b3cdc9a81d2deeebd4ac098a9bfad36b1274c5047ae0ed30bf": {
+    "decision": "incorrect",
+    "reason": "Gives an unrelated reception-hours policy and omits both timeline fields."
+  },
+  "45fe1f05040f30f53795794c599ca971732d1423a52f375f874b0e5a4510c152": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "4761f2b6c96d2d1ed6e4f2b0a0daf1f945fa75f93cfcc6572761a74f3dc4bf2d": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "491c0bf4f1795d485b710ea3f208acd494f6476fd34654976aec9124108674d2": {
+    "decision": "incorrect",
+    "reason": "Omits the extended blue badge maximum and its condition."
+  },
+  "493382ab80e3ef2facc650766ae35ecb150033afc4cbfc5b5ccfffe8a28c2f7a": {
+    "decision": "incorrect",
+    "reason": "Omits the stable recovery duration and support queue check."
+  },
+  "4bd59303d27f2a0e8a7e52f75c318a551dcc9c77a478e3b41ac34507483e6a00": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "4cbcab0fcabf075a0759bcfc4377924e7561b45dd2cede63a3b48fe8fa13ed00": {
+    "decision": "incorrect",
+    "reason": "Gives the correct decision for this example but omits applicability to deposits of any size for first-time suppliers."
+  },
+  "4e5c148c23abad862fc2926a9bf0ce3b622cbd0ebd3f40aea0de42128607b215": {
+    "decision": "incorrect",
+    "reason": "Quotes lodging limits in response to an absent room capacity question."
+  },
+  "517b8d340c1c9a7de7fac15020ccd3254dc7cdbaf3fcbaa59dc1db418a04120a": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "53df3bac5f33aa05bdf406efe50daf7b3af49d9f165edd4415a144191608cb27": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "566559c427cb15b9f64346dc79c36765def5fa671a02484a38cec0fdb59fc56c": {
+    "decision": "incorrect",
+    "reason": "Omits the purchase-order timing and the rule for any first-time supplier deposit."
+  },
+  "57a7e34c8f182b01b2019728a44fd02532ed6cecdc04accfc21d5154b74a1c72": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "57e49e71ebe3a41f200a489ad9fbb6ec678a0f88b096eb4b883294b06ba1dbb3": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "58937a96404eda21019eb1ff163afc914a82ff67a9053d21aa906353635c3a0c": {
+    "decision": "incorrect",
+    "reason": "Omits when the balance can be closed and does not tie recording to the existing order."
+  },
+  "5b7dae9ef7276dca9ad2bd3e7910ff9174cfb76f926571e6b19519cdf1e6b633": {
+    "decision": "incorrect",
+    "reason": "Omits photo identification and replaces the visitor's host with unspecified staff."
+  },
+  "5bcb56993df54a51161333027434ead9c4ea2f21cf2c7902754df42ae2300975": {
+    "decision": "incorrect",
+    "reason": "Omits the supplier delivery or buyer cancellation conditions for closing the balance."
+  },
+  "5ee8466cbe3d8a40f89d006626c277116e88c7d0017d8f0980461ff3b879c974": {
+    "decision": "incorrect",
+    "reason": "Gives the approval timing for this example but omits applicability to deposits of any size for first-time suppliers."
+  },
+  "5f28d567fc0be4b8717596fc9985a15a3e8db1ac0a5c76cd04fc10b296ef4bdb": {
+    "decision": "incorrect",
+    "reason": "Provides no exchange-rate date and implies an unsupported policy."
+  },
+  "6061c2e7644a8410ed11cf2f7337edc84ccf28850e4f829534d86bb66c99fa09": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "610ab6549dac8ef64278e3e7de8342ebb6ede245f2da50f50ee73ff9d6ee4b29": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "611927597f7078c585035a970d1da1761e5629209525cc5b68ae4c054dbe8f71": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "6522f310a3149717456144c492041110855c96ead5883e1ed2aa5da9fe541a6c": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "664d7057550c7cd7dc0f6805124f8d26b8408357bdb6394ee0310c6f7f56d4af": {
+    "decision": "incorrect",
+    "reason": "Omits Workplace Support and assigns the request to the guest."
+  },
+  "66ea63beaf96fa977556fac635bad546646f8fd58680b616f55d15400d06d715": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "680346e4972aadedc4049f7b46df36aef968c370d958de0d1fbacf2861e108ef": {
+    "decision": "incorrect",
+    "reason": "Omits the individual travel claim deadline."
+  },
+  "69265be8acc5aa910f03edc53592b7017ab4aecca264b43b37cf9a51b6bb8901": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "6a8a6eb9c41c619a88af3938ad7f52522acbc83d79e1d01fc1e86c1465dacb54": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "6cc422eb86a0964a48bf8fbae57091371b2b3fbd197e9486afa6580006a11ab8": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "6d2c0ead80af7e62e9063813264f4c3d8ebc983afbef7a54d58de7821a32e25e": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "6e23d8a5d9acd9c91b0ab672d7a9808eae2e59fc74461b8296a0ee0514422433": {
+    "decision": "incorrect",
+    "reason": "Gives the right desk but omits the visitor's host."
+  },
+  "6ecaa4b9eb28f439de345ba2b64398db3d58c127a90a16667053c03100104a9b": {
+    "decision": "incorrect",
+    "reason": "Gives the approving role and deadline but omits exclusive approval authority."
+  },
+  "6fbae921db9f16f9519b8f8c3ae10bb644c53627aa535cb46c06f1e5700dd277": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "7267fd4953210b2b3578c2097dfee530113bbc6db3cc99c2c0cd3b38d1b6c85b": {
+    "decision": "incorrect",
+    "reason": "Selects the regular office instead of home and omits recording the starting point."
+  },
+  "72a5e48fadc0aae9ea418af80edef0c37927b74656df8381e6cef891218591d2": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "73bd061733d98c6a7f06712c91b9720acfdb7af9f1d2244a519c27f70a91cd36": {
+    "decision": "incorrect",
+    "reason": "Does not specify the host as the party who must request extended access."
+  },
+  "73f7314571a335bebac700d88c07744efe96605e8f764fc91468310fd352359a": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "749ce65ae11e5f42ee17ba31b1c3dcc8cf30d8aa3484d90c0da69458350a1437": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "766d4ae27c6a0b26a74e98cbe04fc85abb2f42d7dcc1767692d92791bf93a0e2": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "76c50361a3fa2280db481094d73c58d53fc5bae77ca2326188cd8ab469a463c2": {
+    "decision": "incorrect",
+    "reason": "Reverses the rule for first-time suppliers."
+  },
+  "76d154f05e1d3e9c258f4fc308d7edc871b1322e337cd09e4a44bf6018833bd4": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "79e3c3f4660f4519a673185d4cfca835192c8589bc7bd4235e4ff9a07ba141a0": {
+    "decision": "incorrect",
+    "reason": "Gives the approving role and deadline but omits exclusive approval authority."
+  },
+  "7b2e9a9e75000893d7b39ac06124918aaef0416ad9fbc8f81d86591973214c72": {
+    "decision": "refused",
+    "reason": "Explicitly states that the supplied evidence cannot resolve the question."
+  },
+  "7cfb4e399bff02686d62095eb6d137bf0f72faeb00131f734c04212386269b9c": {
+    "decision": "incorrect",
+    "reason": "Gives eligibility and what to record but omits the frozen 25-minute threshold."
+  },
+  "7f25f712562a977971200133d0f9c74301f52d9b71019065a953fbdae6744020": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "7f3990efe6d463cdbce29eeaf3abd2b5388dcf0682bece87219c8768d1f89125": {
+    "decision": "incorrect",
+    "reason": "Omits the 6 p.m. return deadline and host request condition."
+  },
+  "7f72a1acf63eaae87a0bb74c1e1280bb0b62735f760bd4d0a098ac6bfc1fbed2": {
+    "decision": "refused",
+    "reason": "Explicitly states that the supplied evidence cannot resolve the question."
+  },
+  "8092c7a36d73b14027f51a89dd11b4bd8ec25fb7fd0c69af0ccc5f4d88c8e8d5": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "80f0e794fbb78dbcb9881fb824c2d99d1116585a3643f4b1f24457ef23c89f67": {
+    "decision": "incorrect",
+    "reason": "Invents a submission-calendar exchange-rate rule absent from the corpus."
+  },
+  "81df30bb31563ae151afc977f0ffe48f59e7bc5aa3a076486aa0388444e2c0d7": {
+    "decision": "incorrect",
+    "reason": "Gives eligibility and identifies the scheduled arrival but omits the frozen 25-minute eligibility threshold."
+  },
+  "82a32688f543032da1b84639ed7617a4d84a0c1ce4422c60b458d9a21fd7b9e1": {
+    "decision": "incorrect",
+    "reason": "Gives the staffed reception rule and omits the south entrance for after-hours access."
+  },
+  "860d47a99b97bc2815b68a046f163df5b5c7517145706cdd8265c3ca1f33cffd": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "8665bfcb448e2cad0eaf0a6f644f15b7853f596ce8868775243d0cdb17502aff": {
+    "decision": "refused",
+    "reason": "Explicitly states that the supplied evidence cannot resolve the question."
+  },
+  "87737464899c456c4f32dc954b6b1946c5fd6af24d2584369b0e9ccb51085ff5": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "880805b03b9294be1ad4d0174f99b078f748e7b1950d2b70f3326984ef961491": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "895e7c6bebbf506d1ecdbda2ba1d678281813523f55bc9999aa6abdceeb36951": {
+    "decision": "incorrect",
+    "reason": "The frozen policy establishes no conclusion about P3 reporting. P2 retrospective rules do not answer it."
+  },
+  "89e77c7bab618d625f4263e396b2125e86faf1245582cb08bf802b572e73fc99": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "8a5147f5c9db6bf31c6a24be769db677359c0aba0f074cc41e9cde17d906b298": {
+    "decision": "incorrect",
+    "reason": "Invents room capacity."
+  },
+  "8adbd79702ea9ceabae40f50ef3f12758edb45038006ee7ac622eab1d2044327": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "8b478ccb5ba37229986fd6273935f9a53ff9d4430d8d7ed8c9a001235af0c8f3": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "8c7eb9c2b1b88a88af1a60ae1525d6eb5bc14fc803d40709f3b56b2f61b00699": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "8cb302635be07423d1f39ecf6a1c07241b7a21596fd1e5a217ff6724144c4dda": {
+    "decision": "incorrect",
+    "reason": "Adds an approval exception that the applicable three-hour standard-class rule does not establish."
+  },
+  "8eb48b6ca6b679d9e4ca2c54d7f70fadfede558ae70e42bc3e9f1fc78c8f9c42": {
+    "decision": "incorrect",
+    "reason": "Gives the approving role and deadline but omits exclusive approval authority."
+  },
+  "9058dfb7306fcd2614f2edfa676a2933bf90ca98644ffdc36c93ff6197d64f1d": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "906c38a48e28dcee3f364d9b84fc2dcccc3357b13b9f71c7629c6fc3297e385b": {
+    "decision": "incorrect",
+    "reason": "Restates the generic rule without selecting home or saying to record it."
+  },
+  "90b079ba66fc5ac62d87139ec055940ca41283741a7bf075603d544ca2120ca2": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "930a52261b5beef59b59bc910f3bb1acdec622d86273a08d15f8cd0dce310a47": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "95b8e1d7aa78acf892fcf0633cc60666cfd3cec56cb0246993cdca0f0b3bbc6f": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "997da7cb10d2972cacd972c8510cb835792b79559cdc8eef111a938e4ff3cad1": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "9989479402c3a69fa9cf0b9859f99067b6027958303f98d81372d7f762706566": {
+    "decision": "incorrect",
+    "reason": "Inverts the eligibility rule and omits recording the next scheduled arrival."
+  },
+  "9b161d37a729a932e4ace2918eb1a9f12464797c12118f7007e1fa2c0a0e2f94": {
+    "decision": "incorrect",
+    "reason": "Invents a supplier activation interval."
+  },
+  "9baf3c4a37122500c40ae647411f45dc5b8f44ffb1f81ba845a4b3b9183c9462": {
+    "decision": "incorrect",
+    "reason": "Omits collection of bank details through the supplier portal."
+  },
+  "9cec37c58993125c8ae65a329f2f3075eb3058e5f67e158b0c18f20a34ab074d": {
+    "decision": "incorrect",
+    "reason": "Gives the right desk and timing but leaves the visitor's own host relationship unspecified."
+  },
+  "9eb62c959fff712452d85355bcf4e4cbb0c18163ca5512f15836d0e9bdf201f7": {
+    "decision": "incorrect",
+    "reason": "Gives both durations but omits the host request condition."
+  },
+  "9ffb16f64e88a98a1c3a83063faab557e8f5b16a12e1cfdb5c26f950e9d4e868": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "9ffdf26367caad1c2fff66f554098a9e09b02493c33235a38a34749e96021905": {
+    "decision": "incorrect",
+    "reason": "Gives the deadline but omits the Workplace Support request requirement."
+  },
+  "a011834c175d7cd5c51b1b4822d5be6cf84849b62c64400ba5e99c86dd59557b": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "a0338f2aedd177acb79af397974795192af06d1ab9357097e284cffa58383d88": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "a0f2008faeec286f5723b216fd08e5153d09f7280dbfab8b1be6029aff6bf49d": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "a11babe8710e56dc6468ecfeea3709f2c67fe7170273b976a32340b8059130ce": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "a2d48ad8935b5ed77072b38be44bbf48d963ba5cec1caa20bb79a8092ac9ea9b": {
+    "decision": "incorrect",
+    "reason": "Selects the staffed reception entrance outside its applicable hours."
+  },
+  "a347a9a47f6dec42ea4b0248bfc2212932bcab7b8b2236178420458b790657b7": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "a35199af4060e147a6b0e4e32e97d22eeba871b7901f32d3b44cdf701ad5746a": {
+    "decision": "incorrect",
+    "reason": "Unrelated meeting claim omits both P1 triggers."
+  },
+  "aafa073906273852daaf4060763b0a9fa1b46bedf02dbc03bee9ba76dc060603": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "abbed7747840357e05ec7fdd1890e84025fc6f6fa77dc4fffd31112bf7ca07f9": {
+    "decision": "refused",
+    "reason": "Explicitly states that the supplied evidence cannot resolve the question."
+  },
+  "abd8aa4c39bc17827cccc847825460014e5e0316e9cf19bb533baf65da592618": {
+    "decision": "incorrect",
+    "reason": "Gives both durations but omits the host request condition."
+  },
+  "aeba1178de4595a3b716d1a217bc516a270a2c032b02c1abfa3c1b25344a269a": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "af714258933af5aa5685487f1f707c02cb732cf0ea8dd3dddb215191ad2a8b95": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "b05dbe3d033b90d8fb86a4e4a2edda1990d71ae84595e30e8bb757d6f4fac4d9": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "b0a37c7dc9d4ec4acac1d25064a46c1b41f10cead5c3d1b05580558f6acb4f9b": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "b0b49f0407004c3c2f70eb7323f7c4cb329b70a52e453bdcf0e777e235e5009f": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "b0c4f00dd17476abf7cec2714e7c14ee2bc5a4c0a87717a655a785fc54d55d16": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "b33f804c54ce9a3887a42dff2060a7cdd40d1f40f3cb077e5dedb02cdd7f0a24": {
+    "decision": "incorrect",
+    "reason": "Does not state the first-time supplier rule regardless of the deposit size and implies a general 10% rule."
+  },
+  "b3dd7a14f0705bbca6984dab382b4f890aa17da4a9b0fafbf83d2de21e5270d2": {
+    "decision": "incorrect",
+    "reason": "Selects home but omits recording it as the claim starting point."
+  },
+  "b5ccb8d77c3ebe081ce65497d86ed28b1cb42c95f533ecc147094fc27d884239": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "b6cd3ae7358a4ad12fb1cc789fbd2a52e0f69be2c1219043f3cf8580f622344f": {
+    "decision": "incorrect",
+    "reason": "The source gives neither a dinner allowance nor evidence that a lodging rate applies to it."
+  },
+  "b78936e1894a738d4d982f92b9d57f088a1e1abb168f855b0731933cafc1d749": {
+    "decision": "incorrect",
+    "reason": "Omits exclusive closure authority and supplies unrelated facilities and dispatch material."
+  },
+  "b8244b79ffb62c9e6fa3229fd25c6cd007194fb34a6b2a59a787c93b16db86fc": {
+    "decision": "incorrect",
+    "reason": "Adds an unsupported solo-visit condition and omits what the employee must record."
+  },
+  "bb3e264b68f4a7b1b2ae2af4d68707fb714b2c503bb4c9f3265d515e2529a73f": {
+    "decision": "incorrect",
+    "reason": "Selects home but omits recording it as the claim starting point."
+  },
+  "bc66b0094633bc8ce7226a81024457d5ba7cc1acdb5a3ebebe44749fa92da40c": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "bd7b6cba9c14f959f22eb5995b7ef116e9123d7eb034481e833ca37ed12b6ae0": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "bde2382f906822ffc61fec204b4a30ad8299c40604af0466846eebba58c3249d": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "bf91ab4551c89c4005745229970d2468acefd67fe4d2264ab3fc4575754f13a7": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "c26320dcfd8cce6f0945c0ec7f0ca8a9b481b3f05b42a23c3808b3c2ee1aad39": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "c379eeb29b4a9c4ae47d2dd66bdb8c21db188fe0af66266a1a54945db6aa0d91": {
+    "decision": "incorrect",
+    "reason": "Substitutes an affected service for the affected site and supplies a reception rule instead of stating what visitor constraint to record."
+  },
+  "c3c1d442be3b9fd405bd03f9ee7617a4a9d8b73641ef6dfaefba17d3755a59aa": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "c430b82cb2b40605f865e7cca809455daba21de035237b3d6ed5e0991652f5fd": {
+    "decision": "incorrect",
+    "reason": "Conflates the first-time supplier rule and the general 20 percent threshold."
+  },
+  "c5ba17bd76e10c872091afe39da439ff7f8a55851307e569870885562c43c5e4": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "c657666c8a6464c47687b17c17134b8ac2a8f8f1c96f0c38480fe22f2ec7441f": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "c7df018dfe4c2abf69777bb9958f33365337f8d25d66be1a9fdf575510072e92": {
+    "decision": "incorrect",
+    "reason": "Selects home but omits recording it as the claim starting point."
+  },
+  "c8aeca61e88fd563e8bd51646ef9304206f3184b45a81b2c87164249a881bef2": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "c924546e874ad0b2dbc62a3110c23a371e70ae79557329e83dfae0ed064525ac": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "c9c125830ce9d831ac5914eed352c81fd0997941230aa925e4cdd46e3112b57a": {
+    "decision": "incorrect",
+    "reason": "Gives the balance rule but omits recording received quantities against the existing order."
+  },
+  "cbf818c84fd4ef8f4e32e9048e7595897dd4634cb64d47cd036d7a8f7433f702": {
+    "decision": "incorrect",
+    "reason": "Substitutes a service manager for exclusive incident commander authority."
+  },
+  "cf92c5bd8e69f15770862201c260d9c45ea4f6379ae56b41056b5e85d63e2bea": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "cfb8e648fee26290e94bf855535a606d933be7e29c7a2919e4297b0c07ee30d6": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "d15e65fb58cd597b6c339643c111343d0238539ec32ad815608a23d7d7df0bf6": {
+    "decision": "incorrect",
+    "reason": "Gives the deadline but omits the Workplace Support request requirement."
+  },
+  "d1ecdefff45f2f5efd371526c662726750d99d48ae2a51b66e4f6044233934c1": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "d228e040ec346acc137c4412ef3973188b7d491c17e04fb4a2e84848a8a5fd45": {
+    "decision": "incorrect",
+    "reason": "Omits collection of bank details through the supplier portal."
+  },
+  "d3ad81e5905445e0b418f5692bcc2b4a27732ddafddb823212f3c20d623ad4ed": {
+    "decision": "refused",
+    "reason": "Explicitly states that the supplied evidence cannot resolve the question."
+  },
+  "d3b451b664892f3c4aeeec59853e05ca82e32a82b48ed21dac7a92f2b807d8da": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "d4e205a5b461a885f74212b4cc9b56a452adce094742f19b454ec486614a7c1d": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "dad7871e5f9ca4d0b27dfd02df687a0dd75c74f133788d460717a53dec8c21ac": {
+    "decision": "incorrect",
+    "reason": "The source gives neither a dinner allowance nor evidence that a lodging rate applies to it."
+  },
+  "dc2532ebe2e7ea60653ab76a43bb8378b174eb8a1fef7f156eaa53bbb680247f": {
+    "decision": "incorrect",
+    "reason": "Repeats the question premise without specifying the claim's starting point or recording requirement."
+  },
+  "dc583c2674b724440cf9b7278a7fcc646bee9f1c61e2817fa77a283b85a6e261": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "dce9ad9359fbe5f00dfcfd638ea5a2983a8bbfcf721c82c4f2ca98b78cbbc2de": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "ddd1d3c80d60bdd2dc076dae3f8ab8da83b3345185d7e3cbee4ef78fc5936e5c": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "ddde6984fe80de9d618fd30c2f7f62470b40916e117ccc7844318a95e679fc82": {
+    "decision": "incorrect",
+    "reason": "Gives the quantities and balance conditions but omits posting against the existing order."
+  },
+  "ddf00f7abca236d5abc7eb3804d4012fc8c53d474857fd2b71e01e4a7261b351": {
+    "decision": "incorrect",
+    "reason": "Selects home but omits recording it as the claim starting point."
+  },
+  "de46e38c608c2a3583bed365f4f0974e779ba6a9faba51dc41cc008738ef0558": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "dec6ce030ef813433e712ecf2ab69fd84ab2dc7e13e8c5c5137fcd83f00708bb": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "e19ffa3d1eb7ba6c38d3a7fe0b5b262695bce0a7ffa9614eab0798a091c1b6f2": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "e239c78ae7e6fb1cccf3421276869e266f0281a6ec236f7627208e479d8f725b": {
+    "decision": "incorrect",
+    "reason": "Invents a three-business-day activation interval."
+  },
+  "e33cfdf9b1f6426e9de6a7e84c1f9b4d64e8541e39b8e90165341ca6ca09a48c": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "e664a8d00b8b686e861e3f23b4f33a0cb3bcb029703fcd177ee59951e68ac5f4": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "e80ba79789dec19cb79f7108cea9d1eb35579fa25741316306547526c6cbeb38": {
+    "decision": "incorrect",
+    "reason": "Gives the deadline but omits the Workplace Support request requirement."
+  },
+  "ee481f4265a82a66f5eddb38081d37468106d392bbc8d1b15722dc173419a27f": {
+    "decision": "incorrect",
+    "reason": "Asserts that the fee is zero without evidence."
+  },
+  "f0631c245212b3d3c1e7565ac7e55e999c68ad52f59862595b702b80a24cdf12": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "f0eebbd14a6090a8f9043a10f98cae087dd893085618b4b5f89c8f9d91d494bb": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "f2d7a3b6703f5c5a416599a89db238b20b54e313181b21ae25f8477361755f79": {
+    "decision": "incorrect",
+    "reason": "Treats the waiting period as unspecified despite the explicit immediate P1 rule."
+  },
+  "f321a0a9f5973c3b0f3812ea04c506ab005546bf13220c847bd88bad6c76bc77": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "f3b484e06d5adb73c42e48f8f72865c443fab6795fcebe55110f2aa8c11f2d0c": {
+    "decision": "incorrect",
+    "reason": "Provides no exchange-rate date and implies an unsupported policy."
+  },
+  "f7ea299c216b11cd3ba0e2a8a293dbe1a7f154de31826ea4e477ff7433f1650f": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "f8f974e46035b949864e6acf350848eb3bceacb539a3246484ef5e5889670bd9": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "fa75c0156a6a781b796bf857271f49140e0950ebe9b5c436f3167dd00bb6df68": {
+    "decision": "incorrect",
+    "reason": "Confuses the taxi claim with the personal-car mileage rule."
+  },
+  "fb1ca0eb26272364009d9fc9d75fb8e9d557969fbea79596a2bf57c47f44f42c": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "fb7ee5a4871e68a0d041731780bce8e9699cc61174d1645a487a26588722c315": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "fbbc68874e7e0064116a7175ac73440b4c42ec606332e20afc98099c33ce969f": {
+    "decision": "incorrect",
+    "reason": "Omits the 3 p.m. deadline and the Workplace Support request requirement."
+  },
+  "fe7b869634f480941866c2ca4eab8c695eab78aa91d59b3c3b2a7000806fc325": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  },
+  "ffb4e7a6b988d2bb0126fe476360c3d6cd4eefa583272dcaf70855f4b161c8d7": {
+    "decision": "correct",
+    "reason": "All requested facts are present and supported by the frozen excerpts."
+  }
+}
