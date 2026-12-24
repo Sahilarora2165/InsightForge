@@ -42,6 +42,7 @@ def scoped_chats(db_session, test_user, test_admin, monkeypatch):
             uploaded_by=owner_id,
             collection_id=scope.id,
             status=DocumentStatus.PROCESSED,
+            index_version="v1",
         )
         db_session.add(document)
         db_session.flush()
@@ -69,6 +70,7 @@ def scoped_chats(db_session, test_user, test_admin, monkeypatch):
         return [
             rag.SearchResult(
                 chunk_id=chunk.id,
+                index_version=document.index_version,
                 document_id=document.id,
                 document_name=document.original_filename,
                 text=chunk.text,
@@ -86,13 +88,12 @@ def scoped_chats(db_session, test_user, test_admin, monkeypatch):
     monkeypatch.setattr(rag.RAGService, "_cross_encoder", model)
 
     def answer_model(url, **kwargs):
-        passage = kwargs["json"]["prompt"].splitlines()[2]
         response = Mock()
         response.json.return_value = {
             "response": json.dumps(
                 {
-                    "answer": "Fixture answer [Source 1]",
-                    "citations": [{"source_id": 1, "quote": passage}],
+                    "status": "answered",
+                    "claims": [{"text": "Fixture answer", "evidence_ids": ["E1"]}],
                 }
             )
         }

@@ -3,6 +3,7 @@
 import argparse
 import json
 from collections import Counter, defaultdict
+from itertools import groupby
 from pathlib import Path
 
 from benchmark import percentile
@@ -50,7 +51,13 @@ def packed_matches(trace):
     if context is None:
         return None
     expected = {str(i): row["chunk_id"] for i, row in enumerate(trace["final"], 1)}
-    return context["sources"] == expected
+    sources = context["sources"]
+    if "E1" in sources:
+        keys = [f"E{i}" for i in range(1, len(sources) + 1)]
+        return set(keys) == sources.keys() and [
+            chunk for chunk, _ in groupby(sources[key] for key in keys)
+        ] == list(expected.values())
+    return sources == expected
 
 
 def fusion_matches(trace):
@@ -99,7 +106,11 @@ def rejected_attempts(row: dict) -> list[list[str]]:
         result = next(checks, None)
         if not result or not result["rejection"]:
             continue
-        citations = json.loads(attempt["response"])["citations"]
+        output = json.loads(attempt["response"])
+        if "claims" in output:
+            reasons.append([result["rejection"]])
+            continue
+        citations = output["citations"]
         defects = []
         seen = set()
         for citation in citations:

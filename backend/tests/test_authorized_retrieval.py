@@ -1,7 +1,6 @@
 """Authorization regressions against real Chroma and SQL-backed BM25."""
 
 import json
-import re
 from unittest.mock import Mock
 
 import chromadb
@@ -111,21 +110,25 @@ def indexed_scopes(monkeypatch, tmp_path, db_session, test_user, test_admin):
 
     def answer_post(url, **kwargs):
         assert url.endswith("/api/generate")
-        excerpts = re.findall(
-            r"\[Source (\d+)\] [^\n]+\n([^\n]+)", kwargs["json"]["prompt"]
-        )
-        citations = [
-            {"source_id": int(number), "quote": passage}
-            for number, passage in excerpts
-            if passage in {SHARED_TEXT, "handbook legacy guidance"}
+        excerpts = json.loads(kwargs["json"]["prompt"])["evidence"]
+        ids = [
+            key
+            for key, item in excerpts.items()
+            if item["text"] in {SHARED_TEXT, "handbook legacy guidance"}
         ]
-        markers = " ".join(f"[Source {item['source_id']}]" for item in citations)
         response = Mock()
         response.json.return_value = {
             "response": json.dumps(
                 {
-                    "answer": f"Shared fixture answer. {markers}",
-                    "citations": citations,
+                    "status": "answered",
+                    "claims": [
+                        {
+                            "text": "Shared fixture answer."
+                            if len(ids) == 1
+                            else "Shared handbook guidance.",
+                            "evidence_ids": ids,
+                        }
+                    ],
                 }
             )
         }
@@ -359,3 +362,36 @@ def test_admin_cannot_ask_in_another_users_personal_collection(
     assert response.status_code == 404
     connect.assert_not_called()
     post.assert_not_called()
+
+
+@pytest.mark.parametrize("path", ["/api/ask", "/api/ask/stream"])
+@pytest.mark.parametrize("change", ["revoke", "replace"])
+def test_evidence_is_rechecked_before_delivery(
+    client, auth_headers, indexed_scopes, db_session, path, change
+):
+    shared, _, _, member, document, _, _, _, _, post, *_ = indexed_scopes
+    generate = post.side_effect
+
+    def change_access(*args, **kwargs):
+        response = generate(*args, **kwargs)
+        if change == "revoke":
+            db_session.delete(member)
+        else:
+            document.index_version = "new-version"
+        db_session.commit()
+        return response
+
+    post.side_effect = change_access
+    result = client.post(
+        path,
+        headers=auth_headers,
+        json={"question": QUESTION, "collection_id": shared.id},
+    )
+    if path.endswith("stream"):
+        frames = events(result)
+        assert len(frames) == 1 and frames[0]["error"] and frames[0]["is_complete"]
+    else:
+        assert result.status_code == 500 and result.json["request_id"]
+    assert "Shared fixture answer" not in result.get_data(as_text=True)
+    assert db_session.query(QAHistory).count() == 0
+    post.assert_called_once()

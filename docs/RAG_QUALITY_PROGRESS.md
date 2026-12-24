@@ -9,6 +9,7 @@
 | RQ-03 | Complete | `3d0a7c5a778caeb58e445cb002a5e1fd87cc817d` | Commit updating this ledger on `rag-quality/03` | [Live API, calibrated judge and failure analysis](../eval/results/rag-quality/rq-03.md) |
 | RQ-04 | Complete | `bac594589cca1d911644ebafdf24676ef9da6859` | Commit updating this ledger on `rag-quality/04` | [Full stress ranking and retrieval controls](../eval/results/rag-quality/rq-04.md) |
 | RQ-05 | Complete | `de4a9a090c5a0beec1603e0e37924c65d5e8fb91` | Commit updating this ledger on `rag-quality/05` | [Oracle and live-context generator comparison](../eval/results/rag-quality/rq-05.md) |
+| RQ-06 | Complete | `7a7b810c9af5ac2859961a312c948f166e3f1edb` | Commit updating this ledger on `rag-quality/06` | [Evidence-ID protocol and paired generation proof](../eval/results/rag-quality/rq-06.md) |
 
 Resolve the local RQ-01 checkpoint with `git rev-parse rag-quality/01`. Verify
 that its parent is the recorded Task 12 SHA and that its diff contains only the
@@ -54,4 +55,17 @@ The score replay matched byte for byte, both frozen suites validated,
 Backend mypy retained the identical 77 findings. Qwen3.5 was screened
 out on resource headroom before installation.
 
-Next card on instruction is **RQ-06**.
+Resolve the local RQ-06 checkpoint with `git rev-parse rag-quality/06`.
+On the same 30 retrieved development contexts with the admission gate
+bypassed, Qwen3 improved from 15 to 17 correct answers out of 24, with
+six true refusals in both arms. Generated tokens fell from 1,921 to 1,217.
+False refusals rose from three to five. Qwen2.5 produced 15 correct answers,
+14 with sufficient cited support. One-model residency was verified but
+system swapouts continued. The 20 reserved questions remain unevaluated.
+
+The live Chromium highlight and JSON/SSE parity checks passed. The replay
+matched byte for byte. All 160 backend, 60 evaluation and 13 frontend
+tests passed. Both Ruff checks passed. Backend mypy matched the inherited
+77 findings. The original roadmap and numeric checker are unchanged.
+
+Next card on instruction is **RQ-07**.

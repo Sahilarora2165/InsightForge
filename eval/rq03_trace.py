@@ -92,7 +92,9 @@ class DiagnosticTrace(AskTrace):
             self.details["context"] = {
                 "characters": len(content),
                 "approximate_tokens": (len(content) + 3) // 4,
-                "sources": {key: item.chunk_id for key, item in sources.items()},
+                "sources": {
+                    key: item.citation.chunk_id for key, item in sources.items()
+                },
             }
 
         observe("embed_text", vector)
@@ -112,21 +114,15 @@ class DiagnosticTrace(AskTrace):
             result = original(output, sources)
             reason = None
             if result is None:
-                ids = [item.source_id for item in output.citations]
-                if not output.answer.strip() or not ids:
-                    reason = "empty answer or citations"
+                ids = [key for claim in output.claims for key in claim.evidence_ids]
+                if not ids:
+                    reason = "empty claims"
                 elif len(set(ids)) != len(ids):
                     reason = "duplicate source"
-                elif any(item.source_id not in sources for item in output.citations):
+                elif any(key not in sources for key in ids):
                     reason = "unknown source"
-                elif any(
-                    not item.quote.strip()
-                    or item.quote not in sources[item.source_id].passage
-                    for item in output.citations
-                ):
-                    reason = "quote is not an exact source span"
                 else:
-                    reason = "answer or marker mismatch"
+                    reason = "invalid or unanchored claim"
             self.details.setdefault("verification", []).append(
                 {"ms": (perf_counter() - start) * 1000, "rejection": reason}
             )
