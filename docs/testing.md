@@ -88,3 +88,11 @@ Upload and reprocess responses include a `document` snapshot alongside the exist
 The upload view tracks each transfer separately until the API assigns a document ID. It polls `GET /api/documents/<id>` only for queued or processing rows, with backoff from one to sixteen seconds. Polling stops when a row becomes ready or failed, when access is lost, or when leaving the page. Reloading discovers active rows in the current document list.
 
 Run `npm test -- --run src/__tests__/UploadPage.test.tsx` from `frontend/`. On an isolated stack, stop the worker and upload two files with the same name and different contents. Confirm two HTTP 202 responses with distinct IDs. Refresh and verify that both rows are queued and the browser requests their individual status URLs. Navigate away to confirm the requests stop, then return and start the worker. Exercise a controlled processing failure, verify that the failed row offers retry only with write access and the appropriate global role, and retry that ID. Confirm that a ready document answers a known question and appears in its citations.
+
+## Refusals and rank-only fallback
+
+JSON and streaming use the same preparation path and preserve their existing response shapes. No searchable documents and insufficient evidence return an explanatory answer with empty citations. Rank-only evidence produces a distinct unavailable message. Prediction or generation failures retain the request-ID error path.
+
+The reranker uses raw logits for the configured model snapshot. `RAG_RERANKER_MIN_LOGIT` defaults to 3.5 based on the [development calibration](../eval/README.md#development-refusal-calibration). A sigmoid maps raw logits to the existing 0–1 citation relevance scale for display. Model generation takes trusted instructions through Ollama's separate `system` field and includes document excerpts as reference data in `prompt`. [Ollama generate API](https://docs.ollama.com/api/generate)
+
+Run the refusal and route tests from `backend/` with `python -m pytest -q tests/test_rag_refusals.py tests/test_ask.py tests/test_authorized_retrieval.py`.

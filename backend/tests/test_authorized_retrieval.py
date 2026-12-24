@@ -124,7 +124,7 @@ def indexed_scopes(monkeypatch, tmp_path, db_session, test_user, test_admin):
     post = Mock(side_effect=answer_post)
     monkeypatch.setattr(rag.requests, "post", post)
     model.predict.side_effect = lambda pairs: [
-        0.9 if "handbook" in passage else 0.1 for _, passage in pairs
+        4.9 if "handbook" in passage else 0.1 for _, passage in pairs
     ]
     return (
         shared,

@@ -4,6 +4,7 @@ Application Configuration
 import os
 from datetime import timedelta
 from typing import List, Optional
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -67,6 +68,10 @@ class Settings(BaseSettings):
     RAG_CHUNK_OVERLAP: int = 128
     RAG_TOP_K: int = 5
     RAG_HYBRID_ALPHA: float = 0.7
+    RAG_RERANKER_MODEL: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    RAG_RERANKER_REVISION: str = "c5ee24cb16019beea0893ab7796b1df96625c6b8"
+    RAG_RERANKER_DEVICE: str | None = None
+    RAG_RERANKER_MIN_LOGIT: float = Field(default=3.5, allow_inf_nan=False)
     
     # CORS
     CORS_ORIGINS: str = "http://localhost:3000,http://localhost:5173,http://localhost:80,http://localhost"

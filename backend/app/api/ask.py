@@ -134,6 +134,7 @@ def _stream_answer(
             {"chunk": prepared.refusal, "is_complete": True, "citations": []}
         )
         return
+    has_content = False
     try:
         with closing(
             rag.generate_answer(
@@ -148,8 +149,11 @@ def _stream_answer(
                 if event.get("error") or not isinstance(chunk, str):
                     raise ValueError("Invalid generation stream event")
                 if chunk:
+                    has_content = has_content or bool(chunk.strip())
                     yield _stream_event({"chunk": chunk, "is_complete": False})
                 if event.get("done"):
+                    if not has_content:
+                        raise ValueError("Generation returned no answer")
                     yield _stream_event(
                         {
                             "chunk": "",

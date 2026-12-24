@@ -47,7 +47,7 @@ Proof — add a validator and run it twice after clean indexing. Check unique ID
 Add a CLI in eval/ using production retrieval functions. Compare BM25, dense, hybrid RRF and hybrid plus cross-encoder on the same development queries. Request at least ten ranked candidates for MRR. Disable answer caching. Record model versions, corpus digest, parameters, hardware, warmups and per-query timing.
 Proof — test hand-calculated Recall@5 and MRR@10 with misses and multiple relevant passages. Exclude absent answers from retrieval averages. Run all four modes on development data and save measured p50/p95 retrieval time, sample counts and failures. Never silently substitute a missing reranker.
 
-## [ ] 10 Calibrate refusals and fallback behavior
+## [x] 10 Calibrate refusals and fallback behavior
 
 In rag.py separate RRF rank scores from reranker output. The current k=60 normalized fusion score cannot reach 0.4. Use development cases to select a documented threshold for each supported score space. If fallback lacks reliable evidence, return a clear unavailable state. Share decisions with streaming. Keep model errors distinct from insufficient evidence.
 Proof — test boundary values, empty results, missing reranker, unsupported questions and document text containing instructions. Record false refusals and unsupported answers on development cases. Do not tune on the held-out set.

@@ -71,7 +71,7 @@ def installed_model(url: str, model: str) -> dict:
     }
 
 
-def hardware(threads: int) -> dict:
+def hardware(threads: int, device: str) -> dict:
     cpu = platform.processor()
     if platform.system() == "Darwin":
         result = subprocess.run(
@@ -86,7 +86,7 @@ def hardware(threads: int) -> dict:
         "architecture": platform.machine(),
         "cpu": cpu,
         "logical_cores": os.cpu_count(),
-        "reranker_device": "cpu",
+        "reranker_device": device,
         "torch_threads": threads,
     }
 
@@ -194,7 +194,7 @@ def run(options: argparse.Namespace) -> dict:
                 RERANKER, revision=RERANKER_REVISION, local_files_only=True
             )
             rag._cross_encoder = CrossEncoder(
-                snapshot, device="cpu", local_files_only=True
+                snapshot, device=options.device, local_files_only=True
             )
             rag._cross_encoder_loaded = True
             reranker_failure = None
@@ -239,7 +239,7 @@ def run(options: argparse.Namespace) -> dict:
             )
         },
         "python": platform.python_version(),
-        "hardware": hardware(options.threads),
+        "hardware": hardware(options.threads, options.device),
         "parameters": {
             "rank_depth": RANK_DEPTH,
             "reranker_candidate_depth": HYBRID_POOL,
@@ -263,6 +263,7 @@ def main() -> None:
     parser.add_argument("--ollama-url", default="http://127.0.0.1:11434")
     parser.add_argument("--embedding-model", default="nomic-embed-text")
     parser.add_argument("--threads", type=int, default=1)
+    parser.add_argument("--device", default="cpu", help="Cross-encoder device")
     parser.add_argument("--output", type=Path, required=True)
     options = parser.parse_args()
     if options.threads < 1:

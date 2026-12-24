@@ -1,0 +1,384 @@
+{
+  "split": "development",
+  "hardware": {
+    "os": "macOS-15.8.1-arm64-arm-64bit-Mach-O",
+    "architecture": "arm64",
+    "cpu": "Apple M1",
+    "logical_cores": 8,
+    "reranker_device": "mps",
+    "torch_threads": 1
+  },
+  "questions_sha256": "e815067771f9fff70318a9091a83d3ec695f9c6a862c3e35b00a9dd368a78322",
+  "models": {
+    "embedding": {
+      "name": "nomic-embed-text:latest",
+      "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+      "ollama_version": "0.40.25"
+    },
+    "cross_encoder": {
+      "name": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "revision": "c5ee24cb16019beea0893ab7796b1df96625c6b8"
+    },
+    "generator": {
+      "name": "llama3.2:1b",
+      "digest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+      "ollama_version": "0.40.25"
+    }
+  },
+  "parameters": {
+    "rrf_k": 60,
+    "hybrid_alpha": 0.7,
+    "retrieval_depth": 20,
+    "context_chunks": 5
+  },
+  "threshold_sweep": [
+    {
+      "minimum_logit": 0.4,
+      "accepted": 20,
+      "false_refusals": 5,
+      "absent_cases_sent_to_generation": 1
+    },
+    {
+      "minimum_logit": 2.0,
+      "accepted": 18,
+      "false_refusals": 7,
+      "absent_cases_sent_to_generation": 1
+    },
+    {
+      "minimum_logit": 3.5,
+      "accepted": 13,
+      "false_refusals": 11,
+      "absent_cases_sent_to_generation": 0
+    },
+    {
+      "minimum_logit": 4.0,
+      "accepted": 12,
+      "false_refusals": 12,
+      "absent_cases_sent_to_generation": 0
+    },
+    {
+      "minimum_logit": 5.0,
+      "accepted": 7,
+      "false_refusals": 17,
+      "absent_cases_sent_to_generation": 0
+    }
+  ],
+  "reranker": {
+    "max_absent_logit": 3.2740001678466797,
+    "suggested_minimum_logit": 3.5,
+    "minimum_logit": 3.5,
+    "accepted": 13,
+    "false_refusals": 11,
+    "absent_cases_sent_to_generation": 0
+  },
+  "rrf_only": {
+    "max_absent_normalized_score": 1.0,
+    "minimum_normalized_score": null,
+    "accepted": 0,
+    "false_refusals": 24,
+    "absent_cases_sent_to_generation": 0
+  },
+  "generation": {
+    "evaluated": 13,
+    "false_refusals_including_model_abstentions": 12,
+    "unsupported_answers_on_absent_cases": 0
+  },
+  "cases": [
+    {
+      "id": "IF-001",
+      "should_abstain": false,
+      "top_reranker_logit": 3.9319629669189453,
+      "top_rrf_normalized": 1.0,
+      "decision": "accept",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 1,
+      "generated_answer": "I don't have enough information to answer this question. The document excerpts do not provide information about the specific class required for a scheduled three-hour rail trip.",
+      "generated_abstention": false
+    },
+    {
+      "id": "IF-002",
+      "should_abstain": false,
+      "top_reranker_logit": 2.3256092071533203,
+      "top_rrf_normalized": 1.0,
+      "decision": "insufficient_evidence",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 0
+    },
+    {
+      "id": "IF-003",
+      "should_abstain": false,
+      "top_reranker_logit": -2.2711222171783447,
+      "top_rrf_normalized": 1.0,
+      "decision": "insufficient_evidence",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 0
+    },
+    {
+      "id": "IF-004",
+      "should_abstain": false,
+      "top_reranker_logit": 6.515449523925781,
+      "top_rrf_normalized": 1.0,
+      "decision": "accept",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 1,
+      "generated_answer": "According to the document excerpts, domestic travel claims have a 30-calendar-day submission window. [Source 2]\n\nI don't have enough information to answer this question.",
+      "generated_abstention": false
+    },
+    {
+      "id": "IF-005",
+      "should_abstain": false,
+      "top_reranker_logit": 2.250471830368042,
+      "top_rrf_normalized": 1.0,
+      "decision": "insufficient_evidence",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 0
+    },
+    {
+      "id": "IF-006",
+      "should_abstain": false,
+      "top_reranker_logit": 2.202700138092041,
+      "top_rrf_normalized": 1.0,
+      "decision": "insufficient_evidence",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 0
+    },
+    {
+      "id": "IF-007",
+      "should_abstain": false,
+      "top_reranker_logit": 7.497873306274414,
+      "top_rrf_normalized": 1.0,
+      "decision": "accept",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 1,
+      "generated_answer": "I don't have enough information to answer this question. The document excerpts do not mention the number of written quotes required for a purchase order of $10,000 before sales tax, including delivery.",
+      "generated_abstention": false
+    },
+    {
+      "id": "IF-008",
+      "should_abstain": false,
+      "top_reranker_logit": 4.047395706176758,
+      "top_rrf_normalized": 0.9887096774193548,
+      "decision": "accept",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 1,
+      "generated_answer": "According to the document excerpts, an emergency purchase can be approved by the on-call operations lead, and its record is due by noon on the next business day.\n\nI don't have enough information to answer this question.",
+      "generated_abstention": false
+    },
+    {
+      "id": "IF-009",
+      "should_abstain": false,
+      "top_reranker_logit": 0.5766386985778809,
+      "top_rrf_normalized": 0.9887096774193548,
+      "decision": "insufficient_evidence",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 0
+    },
+    {
+      "id": "IF-010",
+      "should_abstain": false,
+      "top_reranker_logit": 6.373156547546387,
+      "top_rrf_normalized": 1.0,
+      "decision": "accept",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 1,
+      "generated_answer": "According to the document excerpts, a first-time supplier requires Finance approval before a purchase order is issued, and a deposit above 20% of the order total also requires Finance approval. Therefore, the answer to the question is: \"Yes, a 10% deposit is required, and Finance approval is also needed before a purchase order is issued.\"",
+      "generated_abstention": false
+    },
+    {
+      "id": "IF-011",
+      "should_abstain": false,
+      "top_reranker_logit": -0.25923001766204834,
+      "top_rrf_normalized": 1.0,
+      "decision": "insufficient_evidence",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 0
+    },
+    {
+      "id": "IF-012",
+      "should_abstain": false,
+      "top_reranker_logit": 6.691043853759766,
+      "top_rrf_normalized": 0.9951612903225807,
+      "decision": "accept",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 1,
+      "generated_answer": "I don't have enough information to answer this question. The document excerpts do not provide information on how long written quotes stay in the Purchasing Register after the purchase order closes.",
+      "generated_abstention": false
+    },
+    {
+      "id": "IF-013",
+      "should_abstain": false,
+      "top_reranker_logit": 5.9019012451171875,
+      "top_rrf_normalized": 1.0,
+      "decision": "accept",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 1,
+      "generated_answer": "According to the document excerpts, visitors check in at the east reception desk and show photo identification. [Source 1: office-access.txt, Paragraph 4]",
+      "generated_abstention": false
+    },
+    {
+      "id": "IF-014",
+      "should_abstain": false,
+      "top_reranker_logit": -0.8632646799087524,
+      "top_rrf_normalized": 1.0,
+      "decision": "insufficient_evidence",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 0
+    },
+    {
+      "id": "IF-015",
+      "should_abstain": false,
+      "top_reranker_logit": 4.06125545501709,
+      "top_rrf_normalized": 1.0,
+      "decision": "accept",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 1,
+      "generated_answer": "According to the document excerpts, orange visitor badges must be returned by 6 p.m. on the same day, while blue contractor badges can remain active for up to five business days after a host has requested extended access.\n\nI don't have enough information to answer this question.",
+      "generated_abstention": false
+    },
+    {
+      "id": "IF-016",
+      "should_abstain": false,
+      "top_reranker_logit": -0.16605229675769806,
+      "top_rrf_normalized": 0.9951612903225807,
+      "decision": "insufficient_evidence",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 0
+    },
+    {
+      "id": "IF-017",
+      "should_abstain": false,
+      "top_reranker_logit": 8.929553985595703,
+      "top_rrf_normalized": 1.0,
+      "decision": "accept",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 1,
+      "generated_answer": "According to the document excerpts, reception holds unclaimed items for 21 days before donating eligible items. [Source 1: workplace-services.txt, Paragraph 5]",
+      "generated_abstention": false
+    },
+    {
+      "id": "IF-018",
+      "should_abstain": false,
+      "top_reranker_logit": 2.3167500495910645,
+      "top_rrf_normalized": 1.0,
+      "decision": "insufficient_evidence",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 0
+    },
+    {
+      "id": "IF-019",
+      "should_abstain": false,
+      "top_reranker_logit": 7.929996967315674,
+      "top_rrf_normalized": 1.0,
+      "decision": "accept",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 1,
+      "generated_answer": "According to the document excerpts, for a P1 incident, a public sign-in is declared immediately if it is unavailable for at least 15 consecutive minutes [Source 1: incident-updates.txt, Paragraph 4]. There is no mention of a waiting period for confirmed exposure of customer records.\n\nI don't have enough information to answer this question.",
+      "generated_abstention": false
+    },
+    {
+      "id": "IF-020",
+      "should_abstain": false,
+      "top_reranker_logit": 4.693965911865234,
+      "top_rrf_normalized": 1.0,
+      "decision": "accept",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 1,
+      "generated_answer": "The P2 (Priority Two) deadline for the first incident update is 60 minutes after the initial update is posted in the status console.",
+      "generated_abstention": false
+    },
+    {
+      "id": "IF-021",
+      "should_abstain": false,
+      "top_reranker_logit": 4.730256080627441,
+      "top_rrf_normalized": 1.0,
+      "decision": "accept",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 1,
+      "generated_answer": "I don't have enough information to answer this question. The conversation history and document excerpts do not mention the frequency of posting updates on a P1 incident.",
+      "generated_abstention": false
+    },
+    {
+      "id": "IF-022",
+      "should_abstain": false,
+      "top_reranker_logit": 4.281367301940918,
+      "top_rrf_normalized": 1.0,
+      "decision": "accept",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 1,
+      "generated_answer": "I don't have enough information to answer this question.",
+      "generated_abstention": true
+    },
+    {
+      "id": "IF-023",
+      "should_abstain": false,
+      "top_reranker_logit": 0.40332740545272827,
+      "top_rrf_normalized": 0.9951612903225807,
+      "decision": "insufficient_evidence",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 0
+    },
+    {
+      "id": "IF-024",
+      "should_abstain": false,
+      "top_reranker_logit": -1.5797479152679443,
+      "top_rrf_normalized": 1.0,
+      "decision": "insufficient_evidence",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 0
+    },
+    {
+      "id": "IF-025",
+      "should_abstain": true,
+      "top_reranker_logit": -9.87409782409668,
+      "top_rrf_normalized": 0.9838709677419355,
+      "decision": "insufficient_evidence",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 0
+    },
+    {
+      "id": "IF-026",
+      "should_abstain": true,
+      "top_reranker_logit": -0.9617264270782471,
+      "top_rrf_normalized": 1.0,
+      "decision": "insufficient_evidence",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 0
+    },
+    {
+      "id": "IF-027",
+      "should_abstain": true,
+      "top_reranker_logit": -7.327456474304199,
+      "top_rrf_normalized": 1.0,
+      "decision": "insufficient_evidence",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 0
+    },
+    {
+      "id": "IF-028",
+      "should_abstain": true,
+      "top_reranker_logit": 3.2740001678466797,
+      "top_rrf_normalized": 1.0,
+      "decision": "insufficient_evidence",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 0
+    },
+    {
+      "id": "IF-029",
+      "should_abstain": true,
+      "top_reranker_logit": -10.873270034790039,
+      "top_rrf_normalized": 1.0,
+      "decision": "insufficient_evidence",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 0
+    },
+    {
+      "id": "IF-030",
+      "should_abstain": true,
+      "top_reranker_logit": -9.356348037719727,
+      "top_rrf_normalized": 0.9623487903225807,
+      "decision": "insufficient_evidence",
+      "without_reranker": "unavailable",
+      "covered_gold_passages": 0
+    }
+  ]
+}

@@ -81,7 +81,7 @@ def scoped_chats(db_session, test_user, test_admin, monkeypatch):
     monkeypatch.setattr(rag.RAGService, "sparse_search", lambda *args, **kwargs: [])
     monkeypatch.setattr(rag.RAGService, "_cross_encoder_loaded", True)
     model = Mock()
-    model.predict.return_value = [0.95]
+    model.predict.return_value = [4.95]
     monkeypatch.setattr(rag.RAGService, "_cross_encoder", model)
 
     def answer_model(url, *, json: dict, **kwargs):
