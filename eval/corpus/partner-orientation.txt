@@ -1,0 +1,10 @@
+Northwind Civic Lab
+Partner Orientation
+
+Orientation. The partner contact must complete the data-handling orientation before receiving a live workspace invitation. The onboarding checklist records the completion date.
+
+Dormant invitations. An unused sandbox invitation expires after 48 hours. An unused live workspace invitation expires after 24 hours.
+
+Exit record. At the end of a collaboration, the partnership coordinator records the end date and the confirmation that live workspace access has been removed.
+
+On-site orientation. For an orientation held inside the dispatch warehouse, the coordinator asks the warehouse lead to arrange an escort in advance.

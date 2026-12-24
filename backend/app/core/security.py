@@ -2,22 +2,19 @@
 Security utilities for authentication and authorization.
 """
 import hashlib
-import bcrypt
-from datetime import datetime, timedelta
-from typing import Optional, Tuple
 from functools import wraps
 
-from flask import request, jsonify, g
+import bcrypt
+from flask import g, jsonify
 from flask_jwt_extended import (
     create_access_token,
     create_refresh_token,
+    get_jwt,
     get_jwt_identity,
     verify_jwt_in_request,
-    get_jwt
 )
 
 from app.core.config import settings
-from app.core.database import db
 
 # Token blacklist (in production, use Redis)
 token_blacklist = set()
@@ -49,7 +46,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     return bcrypt.checkpw(password_bytes, hashed_bytes)
 
 
-def create_tokens(user_id: str, role: str) -> Tuple[str, str]:
+def create_tokens(user_id: str, role: str) -> tuple[str, str]:
     """Create access and refresh tokens for a user."""
     # Flask-JWT-Extended requires identity to be a string
     access_token = create_access_token(
@@ -57,13 +54,13 @@ def create_tokens(user_id: str, role: str) -> Tuple[str, str]:
         expires_delta=settings.jwt_access_expires,
         additional_claims={"type": "access", "role": role, "user_id": str(user_id)}
     )
-    
+
     refresh_token = create_refresh_token(
         identity=str(user_id),
         expires_delta=settings.jwt_refresh_expires,
         additional_claims={"type": "refresh", "role": role, "user_id": str(user_id)}
     )
-    
+
     return access_token, refresh_token
 
 
@@ -84,13 +81,13 @@ def role_required(*roles):
         def wrapper(*args, **kwargs):
             verify_jwt_in_request()
             identity = get_current_user_info()
-            
+
             if identity.get("role") not in roles:
                 return jsonify({
                     "error": "Forbidden",
                     "message": "Insufficient permissions"
                 }), 403
-            
+
             g.current_user = identity
             return fn(*args, **kwargs)
         return wrapper
@@ -120,18 +117,18 @@ def sanitize_filename(filename: str) -> str:
     """Sanitize a filename to prevent path traversal attacks."""
     import os
     import re
-    
+
     # Remove path components
     filename = os.path.basename(filename)
-    
+
     # Remove potentially dangerous characters
     filename = re.sub(r'[^\w\s\-\.]', '', filename)
-    
+
     # Remove multiple dots (except for extension)
     parts = filename.rsplit('.', 1)
     if len(parts) == 2:
         name, ext = parts
         name = name.replace('.', '_')
         filename = f"{name}.{ext}"
-    
+
     return filename or "unnamed_file"

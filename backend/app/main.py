@@ -1,14 +1,13 @@
 """
 InternalKnowledgeHub - Flask Application Factory
 """
+import logging
 import os
 import time
-import logging
-from flask import Flask, jsonify, request, g
-from flask_cors import CORS
-from flask_jwt_extended import JWTManager
-from flask_migrate import Migrate
+
+from flask import Flask, g, jsonify, request
 from flask_compress import Compress
+from flask_cors import CORS
 
 from app.core.config import settings
 from app.core.database import db
@@ -96,12 +95,12 @@ def register_timing_middleware(app: Flask) -> None:
 
 
 def register_blueprints(app: Flask) -> None:
-    from app.api.auth import auth_bp
-    from app.api.documents import documents_bp
-    from app.api.ask import ask_bp
-    from app.api.feedback import feedback_bp
     from app.api.admin import admin_bp
+    from app.api.ask import ask_bp
+    from app.api.auth import auth_bp
     from app.api.collections import collections_bp
+    from app.api.documents import documents_bp
+    from app.api.feedback import feedback_bp
 
     app.register_blueprint(auth_bp, url_prefix='/api/auth')
     app.register_blueprint(documents_bp, url_prefix='/api/documents')

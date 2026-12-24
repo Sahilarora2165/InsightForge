@@ -1,25 +1,16 @@
 """
 Authentication API Routes
 """
-from datetime import datetime, timedelta
-from flask import Blueprint, request, jsonify
-from flask_jwt_extended import (
-    jwt_required,
-    get_jwt_identity,
-    get_jwt
-)
+from datetime import datetime
+
+from flask import Blueprint, jsonify, request
+from flask_jwt_extended import get_jwt, get_jwt_identity, jwt_required
 from pydantic import ValidationError
 
-from app.services.auth import AuthService
-from app.schemas import (
-    UserRegisterRequest,
-    UserLoginRequest,
-    TokenResponse,
-    UserResponse,
-    ErrorResponse
-)
 from app.core.config import settings
 from app.core.security import get_current_user_info
+from app.schemas import UserLoginRequest, UserRegisterRequest
+from app.services.auth import AuthService
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -35,14 +26,14 @@ def register():
             'message': 'Invalid input data',
             'details': e.errors()
         }), 400
-    
+
     try:
         user, access_token, refresh_token = AuthService.register_user(
             email=data.email,
             password=data.password,
             name=data.name
         )
-        
+
         return jsonify({
             'user': user.to_dict(),
             'access_token': access_token,
@@ -50,7 +41,7 @@ def register():
             'token_type': 'bearer',
             'expires_in': settings.JWT_ACCESS_TOKEN_EXPIRES * 60
         }), 201
-        
+
     except ValueError as e:
         return jsonify({
             'error': 'Registration Failed',
@@ -69,13 +60,13 @@ def login():
             'message': 'Invalid input data',
             'details': e.errors()
         }), 400
-    
+
     try:
         user, access_token, refresh_token = AuthService.login(
             email=data.email,
             password=data.password
         )
-        
+
         return jsonify({
             'user': user.to_dict(),
             'access_token': access_token,
@@ -83,7 +74,7 @@ def login():
             'token_type': 'bearer',
             'expires_in': settings.JWT_ACCESS_TOKEN_EXPIRES * 60
         }), 200
-        
+
     except ValueError as e:
         return jsonify({
             'error': 'Authentication Failed',
@@ -99,16 +90,16 @@ def refresh():
         claims = get_jwt()
         user_id = claims.get('user_id', get_jwt_identity())
         role = claims.get('role', 'viewer')
-        
+
         access_token, refresh_token = AuthService.refresh_tokens(user_id, role)
-        
+
         return jsonify({
             'access_token': access_token,
             'refresh_token': refresh_token,
             'token_type': 'bearer',
             'expires_in': settings.JWT_ACCESS_TOKEN_EXPIRES * 60
         }), 200
-        
+
     except ValueError as e:
         return jsonify({
             'error': 'Token Refresh Failed',
@@ -124,13 +115,13 @@ def logout():
     jti = jwt_data.get('jti')
     identity = get_current_user_info()
     user_id = identity.get('user_id')
-    
+
     # Calculate expiry time
     exp = jwt_data.get('exp')
     expires_at = datetime.fromtimestamp(exp)
-    
+
     AuthService.logout(jti, user_id, expires_at)
-    
+
     return jsonify({
         'message': 'Successfully logged out'
     }), 200
@@ -142,15 +133,15 @@ def get_current_user():
     """Get current user information."""
     identity = get_current_user_info()
     user_id = identity.get('user_id')
-    
+
     user = AuthService.get_user_by_id(user_id)
-    
+
     if not user:
         return jsonify({
             'error': 'Not Found',
             'message': 'User not found'
         }), 404
-    
+
     return jsonify(user.to_dict()), 200
 
 
@@ -160,13 +151,13 @@ def update_current_user():
     """Update current user information."""
     identity = get_current_user_info()
     user_id = identity.get('user_id')
-    
+
     data = request.get_json()
-    
+
     # Only allow updating name
     allowed_fields = {'name'}
     update_data = {k: v for k, v in data.items() if k in allowed_fields}
-    
+
     try:
         user = AuthService.update_user(user_id, **update_data)
         return jsonify(user.to_dict()), 200
@@ -183,17 +174,17 @@ def change_password():
     """Change user password."""
     identity = get_current_user_info()
     user_id = identity.get('user_id')
-    
+
     data = request.get_json()
     old_password = data.get('old_password')
     new_password = data.get('new_password')
-    
+
     if not old_password or not new_password:
         return jsonify({
             'error': 'Validation Error',
             'message': 'Both old_password and new_password are required'
         }), 400
-    
+
     try:
         AuthService.change_password(user_id, old_password, new_password)
         return jsonify({

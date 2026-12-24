@@ -2,7 +2,8 @@
 Database Configuration
 """
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy.orm import scoped_session, sessionmaker
+from flask_sqlalchemy.session import Session
+from sqlalchemy.orm import scoped_session
 
 db = SQLAlchemy()
 
@@ -10,9 +11,9 @@ db = SQLAlchemy()
 # Flask-SQLAlchemy uses db.Model as the base class
 Base = db.Model
 
-def get_session():
+def get_session() -> scoped_session[Session]:
     """Get a database session from Flask-SQLAlchemy."""
     return db.session
 
 # Alias for compatibility with services that expect SessionLocal pattern
-SessionLocal = lambda: db.session
+SessionLocal = get_session

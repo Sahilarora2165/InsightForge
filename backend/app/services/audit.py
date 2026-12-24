@@ -4,15 +4,14 @@ Audit logging service for tracking user actions.
 Provides comprehensive audit trail for compliance and debugging.
 """
 
-import json
 from datetime import datetime
-from typing import Optional, Any
-from enum import Enum
+from enum import StrEnum
+from typing import Any
 
 from app.core.database import db
 
 
-class AuditAction(str, Enum):
+class AuditAction(StrEnum):
     """Types of auditable actions."""
     # Auth actions
     LOGIN = "login"
@@ -20,23 +19,23 @@ class AuditAction(str, Enum):
     REGISTER = "register"
     PASSWORD_CHANGE = "password_change"
     TOKEN_REFRESH = "token_refresh"
-    
+
     # Document actions
     DOCUMENT_UPLOAD = "document_upload"
     DOCUMENT_DELETE = "document_delete"
     DOCUMENT_VIEW = "document_view"
     DOCUMENT_PROCESS = "document_process"
-    
+
     # Query actions
     QUERY_ASK = "query_ask"
     QUERY_FEEDBACK = "query_feedback"
-    
+
     # Admin actions
     ADMIN_USER_UPDATE = "admin_user_update"
     ADMIN_USER_DELETE = "admin_user_delete"
     ADMIN_STATS_VIEW = "admin_stats_view"
     ADMIN_SYSTEM_CONFIG = "admin_system_config"
-    
+
     # System actions
     SYSTEM_ERROR = "system_error"
     RATE_LIMIT_HIT = "rate_limit_hit"
@@ -45,22 +44,22 @@ class AuditAction(str, Enum):
 class AuditLog:
     """
     In-memory audit log entry before persistence.
-    
+
     Uses SQLite/PostgreSQL for persistence, with optional
     Redis pub/sub for real-time streaming.
     """
-    
+
     def __init__(
         self,
         action: AuditAction,
-        user_id: Optional[int] = None,
-        resource_type: Optional[str] = None,
-        resource_id: Optional[str] = None,
-        details: Optional[dict] = None,
-        ip_address: Optional[str] = None,
-        user_agent: Optional[str] = None,
+        user_id: int | None = None,
+        resource_type: str | None = None,
+        resource_id: str | None = None,
+        details: dict | None = None,
+        ip_address: str | None = None,
+        user_agent: str | None = None,
         success: bool = True,
-        error_message: Optional[str] = None
+        error_message: str | None = None
     ):
         self.timestamp = datetime.utcnow()
         self.action = action
@@ -72,7 +71,7 @@ class AuditLog:
         self.user_agent = user_agent
         self.success = success
         self.error_message = error_message
-    
+
     def to_dict(self) -> dict:
         """Convert to dictionary for storage."""
         return {
@@ -92,27 +91,27 @@ class AuditLog:
 class AuditLogger:
     """
     Audit logging service.
-    
+
     Logs user actions to database with optional real-time streaming.
     """
-    
+
     def __init__(self):
         pass
-    
+
     def log(
         self,
         action: AuditAction,
-        user_id: Optional[int] = None,
-        resource_type: Optional[str] = None,
-        resource_id: Optional[str] = None,
-        details: Optional[dict] = None,
-        request: Optional[Any] = None,
+        user_id: int | None = None,
+        resource_type: str | None = None,
+        resource_id: str | None = None,
+        details: dict | None = None,
+        request: Any | None = None,
         success: bool = True,
-        error_message: Optional[str] = None
+        error_message: str | None = None
     ) -> AuditLog:
         """
         Log an audit event.
-        
+
         Args:
             action: The type of action
             user_id: ID of user performing action
@@ -122,18 +121,18 @@ class AuditLogger:
             request: Flask request object for IP/user agent extraction
             success: Whether action succeeded
             error_message: Error message if action failed
-            
+
         Returns:
             The created audit log entry
         """
         # Extract request info
         ip_address = None
         user_agent = None
-        
+
         if request:
             ip_address = request.headers.get('X-Forwarded-For', request.remote_addr)
             user_agent = request.headers.get('User-Agent')
-        
+
         # Create log entry
         log_entry = AuditLog(
             action=action,
@@ -146,16 +145,16 @@ class AuditLogger:
             success=success,
             error_message=error_message
         )
-        
+
         # Persist to database
         self._persist(log_entry)
-        
+
         return log_entry
-    
+
     def _persist(self, log_entry: AuditLog) -> None:
         """Persist audit log to database."""
         from app.models.models import AuditLog as AuditLogModel
-        
+
         try:
             db_log = AuditLogModel(
                 action=log_entry.action.value,
@@ -173,20 +172,20 @@ class AuditLogger:
             # Log to stderr as fallback
             import sys
             print(f"Failed to persist audit log: {e}", file=sys.stderr)
-    
+
     def query(
         self,
-        user_id: Optional[int] = None,
-        action: Optional[AuditAction] = None,
-        resource_type: Optional[str] = None,
-        start_date: Optional[datetime] = None,
-        end_date: Optional[datetime] = None,
+        user_id: int | None = None,
+        action: AuditAction | None = None,
+        resource_type: str | None = None,
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
         limit: int = 100,
         offset: int = 0
     ) -> list[dict]:
         """
         Query audit logs.
-        
+
         Args:
             user_id: Filter by user
             action: Filter by action type
@@ -195,14 +194,14 @@ class AuditLogger:
             end_date: End of time range
             limit: Maximum results
             offset: Pagination offset
-            
+
         Returns:
             List of audit log entries as dicts
         """
         from app.models.models import AuditLog as AuditLogModel
-        
+
         query = AuditLogModel.query
-        
+
         if user_id:
             query = query.filter(AuditLogModel.user_id == str(user_id))
         if action:
@@ -213,17 +212,17 @@ class AuditLogger:
             query = query.filter(AuditLogModel.created_at >= start_date)
         if end_date:
             query = query.filter(AuditLogModel.created_at <= end_date)
-        
+
         logs = query.order_by(AuditLogModel.created_at.desc())\
                    .offset(offset)\
                    .limit(limit)\
                    .all()
-        
+
         return [log.to_dict() for log in logs]
 
 
 # Convenience functions
-_audit_logger: Optional[AuditLogger] = None
+_audit_logger: AuditLogger | None = None
 
 
 def get_audit_logger() -> AuditLogger:
@@ -236,13 +235,13 @@ def get_audit_logger() -> AuditLogger:
 
 def audit_log(
     action: AuditAction,
-    user_id: Optional[int] = None,
-    resource_type: Optional[str] = None,
-    resource_id: Optional[str] = None,
-    details: Optional[dict] = None,
-    request: Optional[Any] = None,
+    user_id: int | None = None,
+    resource_type: str | None = None,
+    resource_id: str | None = None,
+    details: dict | None = None,
+    request: Any | None = None,
     success: bool = True,
-    error_message: Optional[str] = None
+    error_message: str | None = None
 ) -> AuditLog:
     """Convenience function to log an audit event."""
     return get_audit_logger().log(

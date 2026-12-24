@@ -1,0 +1,6 @@
+Northwind Civic Lab
+Partner Access
+
+Access request lead time. Submit a partner sandbox access request at least three business days before the planned session. Requests for live partner workspace access require seven business days.
+
+Access approvers. The partnership lead approves sandbox access. Live workspace access requires approval from both the partnership lead and the workspace owner.

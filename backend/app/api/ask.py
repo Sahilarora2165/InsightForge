@@ -1,197 +1,224 @@
-"""
-Ask (RAG Query) API Routes
-"""
-from flask import Blueprint, request, jsonify, Response
-from flask_jwt_extended import jwt_required
+"""Ask and conversation API routes."""
+
+import json
+import logging
+from collections.abc import Iterator
+from contextlib import closing
+from typing import Any
+from uuid import uuid4
+
+from flask import Blueprint, Response, abort, jsonify, request
 from pydantic import ValidationError
+from sqlalchemy import select
 
-from app.services.rag import RAGService
+from app.core.database import db
+from app.models import ChatSession, Document, User
 from app.schemas import AskRequest
-from app.core.security import get_current_user_info
+from app.services.chat_history import (
+    PromptHistory,
+    fetch_prompt_history,
+    list_history,
+    list_sessions,
+    require_chat_session,
+)
+from app.services.permissions import (
+    document_scope,
+    require_collection,
+    require_document_user,
+)
+from app.services.rag import PreparedAnswer, RAGService
 
-ask_bp = Blueprint('ask', __name__)
+ask_bp = Blueprint("ask", __name__)
+logger = logging.getLogger(__name__)
 
 
-@ask_bp.route('/ask', methods=['POST'])
-@jwt_required()
-def ask_question():
-    """Ask a question and get an AI-generated answer with citations."""
-    identity = get_current_user_info()
-    user_id = identity.get('user_id')
-    
+@ask_bp.errorhandler(ValidationError)
+def invalid_ask(error: ValidationError) -> tuple[Response, int]:
+    return jsonify(
+        {
+            "error": "Validation Error",
+            "message": "Invalid input data",
+            "details": error.errors(
+                include_input=False, include_context=False, include_url=False
+            ),
+        }
+    ), 400
+
+
+def _authorized_documents(actor_id: str, collection_id: str | None) -> tuple[str, ...]:
+    query = select(Document.id).where(document_scope(actor_id))
+    if collection_id is not None:
+        require_collection(collection_id, actor_id)
+        query = query.where(Document.collection_id == collection_id)
+    return tuple(db.session.scalars(query))
+
+
+@ask_bp.after_request
+def _private_response(response: Response) -> Response:
+    response.cache_control.no_store = True
+    return response
+
+
+def _resolve_session(actor_id: str, data: AskRequest) -> ChatSession:
+    if data.session_id is None:
+        return ChatSession(
+            id=str(uuid4()), user_id=actor_id, collection_id=data.collection_id
+        )
+
+    session = require_chat_session(actor_id, data.session_id)
+    if (
+        "collection_id" in data.model_fields_set
+        and data.collection_id != session.collection_id
+    ):
+        abort(409, "Start a new session to change the collection")
+    return session
+
+
+def _query_failure() -> dict[str, str]:
+    request_id = uuid4().hex
+    logger.exception("Ask request %s failed", request_id)
+    return {
+        "error": "Query Failed",
+        "message": "Could not answer the question",
+        "request_id": request_id,
+    }
+
+
+@ask_bp.route("/ask", methods=["POST"])
+@require_document_user
+def ask_question(actor: User) -> tuple[Response, int]:
+    """Answer a question with citations from the authorized scope."""
+    data = AskRequest.model_validate(request.get_json(silent=True))
+    session = _resolve_session(actor.id, data)
+    document_ids = _authorized_documents(actor.id, session.collection_id)
     try:
-        data = AskRequest(**request.get_json())
-    except ValidationError as e:
-        return jsonify({
-            'error': 'Validation Error',
-            'message': 'Invalid input data',
-            'details': e.errors()
-        }), 400
-    
-    try:
-        rag_service = RAGService()
-        
-        result = rag_service.ask(
+        result = RAGService().ask(
             question=data.question,
-            user_id=user_id,
-            session_id=data.session_id,
+            session=session,
             top_k=data.top_k,
             alpha=data.alpha,
-            collection_id=data.collection_id  
+            document_ids=document_ids,
+            history=fetch_prompt_history(session)
+            if data.session_id is not None
+            else None,
         )
-        
         return jsonify(result), 200
-        
-    except Exception as e:
-        return jsonify({
-            'error': 'Query Failed',
-            'message': str(e)
-        }), 500
+    except Exception:
+        db.session.rollback()
+        return jsonify(_query_failure()), 500
 
 
-@ask_bp.route('/ask/stream', methods=['POST'])
-@jwt_required()
-def ask_question_stream():
-    """Ask a question with streaming response."""
-    identity = get_current_user_info()
-    user_id = identity.get('user_id')
-    
-    try:
-        data = AskRequest(**request.get_json())
-    except ValidationError as e:
-        return jsonify({
-            'error': 'Validation Error',
-            'message': 'Invalid input data',
-            'details': e.errors()
-        }), 400
-    
-    def generate():
-        try:
-            rag_service = RAGService()
-            
-            # Perform search and rerank
-            search_results = rag_service.hybrid_search(
-                data.question,
-                top_k=20,
-                alpha=data.alpha
-            )
-            
-            if not search_results:
-                yield 'data: {"chunk": "I don\'t have any documents to search through.", "is_complete": true}\n\n'
-                return
-            
-            reranked_results = rag_service.rerank(data.question, search_results, top_k=data.top_k)
-            context, citations = rag_service.build_context(reranked_results)
-            
-            # Generate streaming response
-            response_stream = rag_service.generate_answer(data.question, context, stream=True)
-            
-            full_response = ""
-            for line in response_stream:
-                if line:
-                    try:
-                        import json
-                        data_line = json.loads(line)
-                        chunk = data_line.get('response', '')
-                        full_response += chunk
-                        
-                        yield f'data: {{"chunk": {json.dumps(chunk)}, "is_complete": false}}\n\n'
-                        
-                        if data_line.get('done', False):
-                            # Send final message with citations
-                            citations_data = [{
-                                "document_id": c.document_id,
-                                "document_name": c.document_name,
-                                "page_number": c.page_number,
-                                "paragraph_number": c.paragraph_number,
-                                "text_snippet": c.text_snippet,
-                                "relevance_score": c.relevance_score
-                            } for c in citations]
-                            
-                            yield f'data: {{"chunk": "", "is_complete": true, "citations": {json.dumps(citations_data)}}}\n\n'
-                    except:
-                        pass
-                        
-        except Exception as e:
-            yield f'data: {{"error": "{str(e)}", "is_complete": true}}\n\n'
-    
-    return Response(
-        generate(),
-        mimetype='text/event-stream',
-        headers={
-            'Cache-Control': 'no-cache',
-            'Connection': 'keep-alive',
-            'X-Accel-Buffering': 'no'
+def _stream_event(event: dict[str, Any]) -> str:
+    return f"data: {json.dumps(event)}\n\n"
+
+
+def _stream_failure() -> str:
+    failure = _query_failure()
+    return _stream_event(
+        {
+            "error": failure["message"],
+            "request_id": failure["request_id"],
+            "is_complete": True,
         }
     )
 
 
-@ask_bp.route('/history', methods=['GET'])
-@jwt_required()
-def get_chat_history():
-    """Get chat history for the current user."""
-    identity = get_current_user_info()
-    user_id = identity.get('user_id')
-    
-    session_id = request.args.get('session_id')
-    limit = request.args.get('limit', 50, type=int)
-    
-    # Validate limit
-    limit = min(limit, 100)
-    
-    try:
-        rag_service = RAGService()
-        history = rag_service.get_chat_history(
-            user_id=user_id,
-            session_id=session_id,
-            limit=limit
+def _stream_answer(
+    rag: RAGService,
+    question: str,
+    prepared: PreparedAnswer,
+    history: PromptHistory | None,
+) -> Iterator[str]:
+    if prepared.refusal is not None:
+        yield _stream_event(
+            {"chunk": prepared.refusal, "is_complete": True, "citations": []}
         )
-        
-        return jsonify({
-            'messages': history,
-            'session_id': session_id,
-            'total': len(history)
-        }), 200
-        
-    except Exception as e:
-        return jsonify({
-            'error': 'Failed to get history',
-            'message': str(e)
-        }), 500
+        return
+    has_content = False
+    try:
+        with closing(
+            rag.generate_answer(
+                question, prepared.context, history=history, stream=True
+            )
+        ) as lines:
+            for line in lines:
+                if not line:
+                    continue
+                event = json.loads(line)
+                chunk = event.get("response", "")
+                if event.get("error") or not isinstance(chunk, str):
+                    raise ValueError("Invalid generation stream event")
+                if chunk:
+                    has_content = has_content or bool(chunk.strip())
+                    yield _stream_event({"chunk": chunk, "is_complete": False})
+                if event.get("done"):
+                    if not has_content:
+                        raise ValueError("Generation returned no answer")
+                    yield _stream_event(
+                        {
+                            "chunk": "",
+                            "is_complete": True,
+                            "citations": prepared.citation_data(),
+                        }
+                    )
+                    return
+        raise ValueError("Generation stream ended before completion")
+    except Exception:
+        yield _stream_failure()
 
 
-@ask_bp.route('/sessions', methods=['GET'])
-@jwt_required()
-def get_sessions():
-    """Get list of chat sessions for the current user."""
-    identity = get_current_user_info()
-    user_id = identity.get('user_id')
-    
-    from app.models import QAHistory
-    from app.core.database import db
-    from sqlalchemy import func
-    
-    # Get distinct sessions with first question
-    sessions = db.session.query(
-        QAHistory.session_id,
-        func.min(QAHistory.created_at).label('started_at'),
-        func.max(QAHistory.created_at).label('last_activity'),
-        func.count(QAHistory.id).label('message_count'),
-        func.min(QAHistory.question).label('first_question')
-    ).filter(
-        QAHistory.user_id == user_id
-    ).group_by(
-        QAHistory.session_id
-    ).order_by(
-        func.max(QAHistory.created_at).desc()
-    ).limit(50).all()
-    
-    return jsonify({
-        'sessions': [{
-            'session_id': s.session_id,
-            'started_at': s.started_at.isoformat(),
-            'last_activity': s.last_activity.isoformat(),
-            'message_count': s.message_count,
-            'title': s.first_question[:50] + '...' if len(s.first_question) > 50 else s.first_question
-        } for s in sessions]
-    }), 200
+@ask_bp.route("/ask/stream", methods=["POST"])
+@require_document_user
+def ask_question_stream(actor: User) -> Response:
+    """Stream an answer prepared with the same retrieval scope as the JSON route."""
+    data = AskRequest.model_validate(request.get_json(silent=True))
+    session = _resolve_session(actor.id, data)
+    document_ids = _authorized_documents(actor.id, session.collection_id)
+    try:
+        rag = RAGService()
+        prepared = rag.prepare_answer(
+            data.question, document_ids=document_ids, top_k=data.top_k, alpha=data.alpha
+        )
+        history = (
+            fetch_prompt_history(session)
+            if data.session_id is not None and prepared.refusal is None
+            else None
+        )
+        events = _stream_answer(rag, data.question, prepared, history)
+    except Exception:
+        db.session.rollback()
+        events = iter((_stream_failure(),))
+    return Response(
+        events,
+        mimetype="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
+@ask_bp.route("/history", methods=["GET"])
+@require_document_user
+def get_chat_history(actor: User) -> tuple[Response, int]:
+    session_id = request.args.get("session_id")
+    limit = max(1, min(request.args.get("limit", 50, type=int), 100))
+    session = (
+        require_chat_session(actor.id, session_id) if session_id is not None else None
+    )
+    history = list_history(actor.id, session_id, limit)
+    return jsonify(
+        {
+            "messages": history,
+            "session_id": session_id,
+            "collection_id": session.collection_id if session else None,
+            "total": len(history),
+        }
+    ), 200
+
+
+@ask_bp.route("/sessions", methods=["GET"])
+@require_document_user
+def get_sessions(actor: User) -> tuple[Response, int]:
+    return jsonify({"sessions": list_sessions(actor.id)}), 200

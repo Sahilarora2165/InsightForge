@@ -1,19 +1,21 @@
 """
 Models module initialization
 """
+
 from app.models.models import (
-    User,
-    UserRole,
-    Document,
-    DocumentStatus,
-    Chunk,
-    QAHistory,
-    FeedbackType,
     AuditLog,
-    RevokedToken,
+    ChatSession,
+    Chunk,
     Collection,
     CollectionMember,
-    CollectionMemberRole
+    CollectionMemberRole,
+    Document,
+    DocumentStatus,
+    FeedbackType,
+    QAHistory,
+    RevokedToken,
+    User,
+    UserRole,
 )
 
 __all__ = [
@@ -22,11 +24,12 @@ __all__ = [
     "Document",
     "DocumentStatus",
     "Chunk",
+    "ChatSession",
     "QAHistory",
     "FeedbackType",
     "AuditLog",
     "RevokedToken",
     "Collection",
     "CollectionMember",
-    "CollectionMemberRole"
+    "CollectionMemberRole",
 ]

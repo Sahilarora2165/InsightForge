@@ -3,11 +3,24 @@ Database Models for InternalKnowledgeHub
 """
 import uuid
 from datetime import datetime
-from enum import Enum
-from typing import List, Optional
+from enum import StrEnum
+from typing import Any
 
-from sqlalchemy import Column, String, Integer, Float, Text, DateTime, ForeignKey, Enum as SQLEnum, Boolean, JSON, Index
-from sqlalchemy.orm import relationship
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    Column,
+    ColumnElement,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    and_,
+)
+from sqlalchemy import Enum as SQLEnum
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import db
 
@@ -17,25 +30,25 @@ def generate_uuid():
     return str(uuid.uuid4())
 
 
-class UserRole(str, Enum):
+class UserRole(StrEnum):
     ADMIN = "admin"
     EDITOR = "editor"
     VIEWER = "viewer"
 
 
-class DocumentStatus(str, Enum):
+class DocumentStatus(StrEnum):
     PENDING = "pending"
     PROCESSING = "processing"
     PROCESSED = "processed"
     FAILED = "failed"
 
 
-class FeedbackType(str, Enum):
+class FeedbackType(StrEnum):
     UP = "up"
     DOWN = "down"
 
 
-class CollectionMemberRole(str, Enum):
+class CollectionMemberRole(StrEnum):
     OWNER = "owner"
     EDITOR = "editor"
     VIEWER = "viewer"
@@ -44,11 +57,11 @@ class CollectionMemberRole(str, Enum):
 class User(db.Model):
     __tablename__ = "users"
 
-    id = Column(String(36), primary_key=True, default=generate_uuid)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=generate_uuid)
     email = Column(String(255), unique=True, nullable=False, index=True)
     name = Column(String(255), nullable=False)
     hashed_password = Column(String(255), nullable=False)
-    role = Column(SQLEnum(UserRole), default=UserRole.VIEWER, nullable=False)
+    role: Mapped[UserRole] = mapped_column(SQLEnum(UserRole), default=UserRole.VIEWER, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
@@ -84,13 +97,13 @@ class Collection(db.Model):
         Index('idx_collections_created_at', 'created_at'),
     )
 
-    id = Column(String(36), primary_key=True, default=generate_uuid)
-    name = Column(String(255), nullable=False)
-    description = Column(Text, nullable=True)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=generate_uuid)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_by = Column(String(36), ForeignKey("users.id"), nullable=False)
     is_default = Column(Boolean, default=False, nullable=False)  # Auto-created "My Documents" collection
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
     # Relationships
     created_by_user = relationship("User", back_populates="collections")
@@ -155,25 +168,33 @@ class Document(db.Model):
         Index('idx_documents_uploaded_by_status', 'uploaded_by', 'status'),
         Index('idx_documents_created_at', 'created_at'),
         Index('idx_documents_collection_id', 'collection_id'),
+        Index('uq_documents_collection_checksum', 'collection_id', 'checksum', unique=True),
     )
 
-    id = Column(String(36), primary_key=True, default=generate_uuid)
-    filename = Column(String(255), nullable=False)
-    original_filename = Column(String(255), nullable=False)
-    file_path = Column(String(512), nullable=False)
-    file_type = Column(String(50), nullable=False)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=generate_uuid)
+    filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    original_filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    file_path: Mapped[str] = mapped_column(String(512), nullable=False)
+    file_type: Mapped[str] = mapped_column(String(50), nullable=False)
     file_size = Column(Integer, nullable=False)
-    checksum = Column(String(64), nullable=False, unique=True, index=True)
-    status = Column(SQLEnum(DocumentStatus), default=DocumentStatus.PENDING, nullable=False)
-    error_message = Column(Text, nullable=True)
-    page_count = Column(Integer, nullable=True)
-    chunk_count = Column(Integer, default=0, nullable=False)
-    uploaded_by = Column(String(36), ForeignKey("users.id"), nullable=False)
+    checksum = Column(String(64), nullable=False, index=True)
+    status: Mapped[DocumentStatus] = mapped_column(SQLEnum(DocumentStatus), default=DocumentStatus.PENDING, nullable=False)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    page_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    chunk_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    uploaded_by: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), nullable=False)
     # nullable — documents uploaded before collections existed still work
-    collection_id = Column(String(36), ForeignKey("collections.id"), nullable=True)
+    collection_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("collections.id"), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
-    processed_at = Column(DateTime, nullable=True)
+    processed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+    index_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    index_attempt: Mapped[str | None] = mapped_column(String(32), nullable=True)
+
+    @classmethod
+    def ready_for_search(cls) -> ColumnElement[bool]:
+        return and_(cls.status == DocumentStatus.PROCESSED, cls.index_version.is_not(None))
 
     # Relationships
     uploaded_by_user = relationship("User", back_populates="documents")
@@ -188,7 +209,10 @@ class Document(db.Model):
             "file_type": self.file_type,
             "file_size": self.file_size,
             "status": self.status.value,
-            "error_message": self.error_message,
+            "error_message": self.error_message or (
+                "Reprocess this document to rebuild its index."
+                if self.status == DocumentStatus.FAILED else None
+            ),
             "page_count": self.page_count,
             "chunk_count": self.chunk_count,
             "uploaded_by": self.uploaded_by,
@@ -205,14 +229,14 @@ class Chunk(db.Model):
         Index('idx_chunks_embedding_id', 'embedding_id'),
     )
 
-    id = Column(String(36), primary_key=True, default=generate_uuid)
-    document_id = Column(String(36), ForeignKey("documents.id"), nullable=False, index=True)
-    text = Column(Text, nullable=False)
-    page_number = Column(Integer, nullable=True)
-    paragraph_number = Column(Integer, nullable=True)
-    chunk_index = Column(Integer, nullable=False)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=generate_uuid)
+    document_id: Mapped[str] = mapped_column(String(36), ForeignKey("documents.id"), nullable=False, index=True)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    page_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    paragraph_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    chunk_index: Mapped[int] = mapped_column(Integer, nullable=False)
     token_count = Column(Integer, nullable=False)
-    embedding_id = Column(String(255), nullable=True)
+    embedding_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
     chunk_metadata = Column(JSON, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
@@ -232,6 +256,17 @@ class Chunk(db.Model):
         }
 
 
+class ChatSession(db.Model):
+    __tablename__ = "chat_sessions"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=generate_uuid)
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    # Keep the original scope after collection deletion; a missing collection stays inaccessible.
+    collection_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+
+
 class QAHistory(db.Model):
     __tablename__ = "qa_history"
     __table_args__ = (
@@ -242,21 +277,21 @@ class QAHistory(db.Model):
         Index('idx_qa_collection_id', 'collection_id'),
     )
 
-    id = Column(String(36), primary_key=True, default=generate_uuid)
-    user_id = Column(String(36), ForeignKey("users.id"), nullable=False, index=True)
-    session_id = Column(String(36), nullable=False, index=True)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=generate_uuid)
+    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), nullable=False, index=True)
+    session_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
     # nullable — history before collections existed still works
-    collection_id = Column(String(36), ForeignKey("collections.id"), nullable=True)
-    question = Column(Text, nullable=False)
-    answer = Column(Text, nullable=False)
-    citations = Column(JSON, nullable=True)
-    context_chunks = Column(JSON, nullable=True)
-    model_name = Column(String(100), nullable=False)
-    latency_ms = Column(Integer, nullable=True)
-    feedback = Column(SQLEnum(FeedbackType), nullable=True)
-    feedback_comment = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    feedback_at = Column(DateTime, nullable=True)
+    collection_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("collections.id"), nullable=True)
+    question: Mapped[str] = mapped_column(Text, nullable=False)
+    answer: Mapped[str] = mapped_column(Text, nullable=False)
+    citations: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON, nullable=True)
+    context_chunks: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
+    model_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    latency_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    feedback: Mapped[FeedbackType | None] = mapped_column(SQLEnum(FeedbackType), nullable=True)
+    feedback_comment: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+    feedback_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
     # Relationships
     user = relationship("User", back_populates="qa_history")
@@ -274,6 +309,7 @@ class QAHistory(db.Model):
             "model_name": self.model_name,
             "latency_ms": self.latency_ms,
             "feedback": self.feedback.value if self.feedback else None,
+            "feedback_comment": self.feedback_comment,
             "created_at": self.created_at.isoformat()
         }
 

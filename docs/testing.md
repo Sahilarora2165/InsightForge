@@ -1,0 +1,98 @@
+# Local test baseline
+
+Run these commands from the repository root unless indicated. Use Python 3.11 or newer, Node.js 20 or newer, and Docker with Compose v2.
+
+## Backend
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r backend/requirements.txt pytest==9.2.0 pytest-cov==7.1.0 ruff==0.17.8 mypy==2.5.0
+cd backend
+python -m pytest -q tests/test_ask.py
+python -m pytest -q --cov=app --cov-report=term
+ruff check tests
+ruff format --check tests
+```
+
+The first run needs network access if the `cl100k_base` tokenizer data is absent from the tiktoken cache. Tests use a per-test in-memory SQLite database and temporary directories. The JSON ask tests run the Flask route, RAG pipeline and history persistence with deterministic search, reranking and Ollama fixtures. They assert HTTP 200 with citations and HTTP 500 on a generation service failure in separate tests. The failure must leave no history row. Redis, Chroma and Ollama services are unnecessary for these tests.
+
+Repo-wide `ruff check .`, `ruff format --check .` and `python -m mypy app --ignore-missing-imports` have inherited findings. These are separate from the passing checks on the test files. GitHub Actions workflow changes and PR gates are deferred to the final stage. That work includes correcting the worker build context in Actions and verifying image jobs on PRs.
+
+## Frontend
+
+```sh
+cd frontend
+npm ci
+npm run lint
+npm run type-check
+npm run build
+npm test -- --run
+```
+
+## Worker image
+
+Run from the repository root with Docker running. The worker Dockerfile copies files from both `backend/` and `worker/`.
+
+```sh
+docker compose config -q
+docker build -f worker/Dockerfile .
+```
+
+## Document and collection permissions
+
+Shared collection owners manage membership and collection settings. Owners and editors manage documents. Viewers can list, read and download documents. Reprocessing also requires the existing global editor or admin role. Personal collections stay with their creator, and unassigned documents stay with their uploader. A global admin needs collection membership for shared content. Access changes apply on the next document or collection request.
+
+Run `python -m pytest -q tests/test_collection_permissions.py tests/test_documents.py` from `backend/`. The matrix covers all document routes and collection membership operations, including denial after revocation and checks for unchanged files, rows and vector writes on denied operations.
+
+Back up the database before applying revision `90ab14ce3f28` with `flask --app app.main db upgrade`. The revision limits checksum uniqueness to a collection, so identical bytes can be uploaded independently to different collections. Legacy uploads deduplicate within the uploader's unassigned documents. Downgrade stops if existing copies would violate the former global checksum constraint.
+
+For a browser check, sign in as a viewer in a shared collection and download a synthetic text file from Upload. Open the saved file and check its contents. Remove that viewer through the existing collection membership endpoint as the owner. Retry the original download in the still-open viewer session. The API should return HTTP 404 and the refreshed document list should omit the file.
+
+## Authorized retrieval
+
+Run `python -m pytest -q tests/test_authorized_retrieval.py tests/test_ask.py tests/test_services.py` from `backend/`. The integration tests index synthetic passages in a temporary Chroma instance and use an isolated SQL database. Only model calls use deterministic fixtures. The tests check top-ranked dense candidates, the BM25 input corpus, model prompts, JSON citations and final stream events. They cover shared and personal collections, membership revocation, empty scopes and All Documents.
+
+Both ask routes resolve the caller's allowed document IDs before either engine ranks candidates. Chroma filters on the stored document ID. [Chroma metadata filters](https://docs.trychroma.com/docs/querying-collections/metadata-filtering)
+
+The answer cache and serialized BM25 cache are bypassed until Task 13. BM25 rebuilds its index from the authorized SQL rows on each query. Saved answers are eligible for future prompts only when their scope and source access can be verified.
+
+## Scoped conversations
+
+Back up the database before applying revision `da04490af318` with `flask --app app.main db upgrade`. It adds the session owner and immutable scope without rewriting prior answers. Existing sessions without a verified binding stay stored and hidden. Downgrade refuses to remove recorded bindings once new sessions exist.
+
+Run `python -m pytest -q tests/test_scoped_history.py tests/test_ask.py tests/test_authorized_retrieval.py` from `backend/`. A named session always uses its original collection. An All Documents session uses the caller's current allowlist. Each saved answer records the source chunks for its own context and any prior turns passed to the model. History and feedback omit answers if one of those sources becomes inaccessible. The assistant also excludes those turns from new prompts.
+
+For a browser check, switch between two saved sessions with different collections. Confirm that the collection picker follows each session. Export one while viewing the other and verify the Markdown contains only the exported session's scope and authorized turns. Leave feedback, revoke a source's collection membership, and confirm the next history or export request excludes that conversation. Repeat with document deletion in the automated suite.
+
+## Document readiness
+
+Back up the database before applying revision `b705dd474a20` with `flask --app app.main db upgrade`. The migration marks older processed and processing rows as failed because their SQL status doesn't establish that the vectors were written. Files and chunks remain stored. Reprocess those documents to publish a verified index. Downgrade restores the previous status for untouched legacy rows.
+
+`processed` means every vector write completed and the version was committed in SQL. During a reprocess, the document stays out of dense and BM25 retrieval until publication succeeds. Failed writes leave the document failed and unsearchable. A retry of identical content upserts the same chunk IDs. An interrupted job can be retried, and a newer attempt or deletion prevents an earlier attempt from publishing. [Chroma upsert documentation](https://docs.trychroma.com/docs/collections/update-data)
+
+From `backend/`, run `python -m pytest -q tests/test_document_readiness.py tests/test_documents.py tests/test_authorized_retrieval.py`. The readiness tests use isolated Chroma storage and inject an error after a vector batch. They check both retrievers during the failure, retry through Celery task entry points, replace changed content, and delete during embedding preparation. Upload and reprocess requests still run synchronously in Task 05.
+
+## Queued uploads and reprocessing
+
+Run `docker compose up --build` with the database migrated to the current head. The API and worker share the broker, database, and `/app/data/uploads` volume. Compose runs `celery -A worker.tasks:celery_app`. For host development, use the same absolute `UPLOAD_PATH`, database URL and broker URL in both processes.
+
+`POST /api/documents` and `POST /api/documents/<id>/reprocess` return HTTP 202 with the document ID and its current status after dispatch. The API reports `pending` for queued work. A duplicate of a ready document returns HTTP 200. If the broker rejects a job before the worker claims it, the API returns HTTP 503 and retains the file in `failed` state. Upload the same file again or use an authorized reprocess request to retry. A worker retries recoverable failures at most three times with 1, 2 and 4 second delays. Scheduled retries remain queued. Invalid documents fail without retry. [Celery task retry documentation](https://docs.celeryq.dev/en/stable/userguide/tasks.html#retrying)
+
+From `backend/`, run `python -m pytest -q tests/test_document_queue.py tests/test_document_readiness.py`. On an isolated stack, stop the worker, upload a synthetic PDF and check that it is pending with no indexed results. Start the worker, wait for `processed`, and retrieve the known passage. Also verify malformed input, a stopped broker, and a successful index replacement after reprocessing. Stop only the test services when finished.
+
+## Upload progress
+
+Upload and reprocess responses include a `document` snapshot alongside the existing ID, status and message. The document list and detail responses include `can_reprocess`. The retry endpoint checks authorization on every request.
+
+The upload view tracks each transfer separately until the API assigns a document ID. It polls `GET /api/documents/<id>` only for queued or processing rows, with backoff from one to sixteen seconds. Polling stops when a row becomes ready or failed, when access is lost, or when leaving the page. Reloading discovers active rows in the current document list.
+
+Run `npm test -- --run src/__tests__/UploadPage.test.tsx` from `frontend/`. On an isolated stack, stop the worker and upload two files with the same name and different contents. Confirm two HTTP 202 responses with distinct IDs. Refresh and verify that both rows are queued and the browser requests their individual status URLs. Navigate away to confirm the requests stop, then return and start the worker. Exercise a controlled processing failure, verify that the failed row offers retry only with write access and the appropriate global role, and retry that ID. Confirm that a ready document answers a known question and appears in its citations.
+
+## Refusals and rank-only fallback
+
+JSON and streaming use the same preparation path and preserve their existing response shapes. No searchable documents and insufficient evidence return an explanatory answer with empty citations. Rank-only evidence produces a distinct unavailable message. Prediction or generation failures retain the request-ID error path.
+
+The reranker uses raw logits for the configured model snapshot. `RAG_RERANKER_MIN_LOGIT` defaults to 3.5 based on the [development calibration](../eval/README.md#development-refusal-calibration). A sigmoid maps raw logits to the existing 0–1 citation relevance scale for display. Model generation takes trusted instructions through Ollama's separate `system` field and includes document excerpts as reference data in `prompt`. [Ollama generate API](https://docs.ollama.com/api/generate)
+
+Run the refusal and route tests from `backend/` with `python -m pytest -q tests/test_rag_refusals.py tests/test_ask.py tests/test_authorized_retrieval.py`.

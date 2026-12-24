@@ -1,0 +1,6 @@
+Northwind Civic Lab
+Equipment Checkout
+
+Standard loan. Tablets have a standard loan of three business days. Portable routers have a standard loan of one business day because only two units are available.
+
+Extensions. Ask the equipment desk for an extension by noon on the last scheduled loan day. The desk may approve one extension of up to two business days if nobody else has reserved the item.

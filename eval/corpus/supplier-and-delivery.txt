@@ -1,0 +1,10 @@
+Northwind Civic Lab
+Supplier And Delivery
+
+Deposits. A deposit above 20% of the order total requires Finance approval before a purchase order is issued. The same approval is required for a proposed deposit of any size when dealing with a first-time supplier.
+
+Partial deliveries. For a partial delivery, record only the quantities received against the existing purchase order. Leave the remaining quantities open until the supplier delivers them or the buyer cancels them.
+
+Procurement notes. Keep written supplier quotes in the Purchasing Register for 18 months after the order closes.
+
+Travel-related orders. When buying tickets or hotel rooms for a group, record procurement approval and the receipt rules independently. File the group purchase order under the event name.

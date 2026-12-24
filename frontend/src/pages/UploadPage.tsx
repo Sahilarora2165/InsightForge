@@ -1,75 +1,171 @@
-import { useState, useCallback, useEffect, useRef } from 'react'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useState, useCallback, useRef } from 'react'
+import { useQuery, useQueries, useMutation, useQueryClient, queryOptions } from '@tanstack/react-query'
+import { isAxiosError } from 'axios'
 import { useDropzone } from 'react-dropzone'
 import {
   Upload, FileText, File, Trash2, RefreshCw, Download,
   CheckCircle, XCircle, Clock, Loader2, AlertCircle, FolderOpen,
 } from 'lucide-react'
 import { documentsApi, collectionsApi } from '../api'
-import type { Document } from '../types'
+import type { Document, DocumentListResponse, DocumentUploadResponse } from '../types'
+import { useAuthStore } from '../store/authStore'
 import toast from 'react-hot-toast'
+
+const isIndexing = (status: Document['status']) => status === 'pending' || status === 'processing'
+
+function documentUnavailable(error: unknown) {
+  return isAxiosError(error) && [401, 403, 404].includes(error.response?.status ?? 0)
+}
 
 export default function UploadPage() {
   const queryClient = useQueryClient()
-  const [uploadProgress, setUploadProgress] = useState<Record<string, number>>({})
+  const userId = useAuthStore(state => state.user?.id)
+  const listKey = ['documents', 'upload', userId]
+  const detailKey = (id: string) => ['document-upload-status', userId, id]
+  const [transfers, setTransfers] = useState<Record<number, { filename: string; percent: number }>>({})
+  const [accepted, setAccepted] = useState<Record<string, Document>>({})
   const [selectedCollectionId, setSelectedCollectionId] = useState<string>('')
-  const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const nextTransfer = useRef(0)
 
   const { data: collectionsData } = useQuery({
-    queryKey: ['collections'],
+    queryKey: ['collections', 'upload', userId],
     queryFn: () => collectionsApi.list(),
   })
 
   const { data, isLoading } = useQuery({
-    queryKey: ['documents'],
+    queryKey: listKey,
     queryFn: () => documentsApi.list(1, 50),
+    staleTime: 0,
   })
 
-  // Poll for pending docs
-  useEffect(() => {
-    const pending = data?.documents.filter(d => d.status === 'pending' || d.status === 'processing')
-    if (pending && pending.length > 0) {
-      if (!pollingRef.current) {
-        pollingRef.current = setInterval(() => {
-          queryClient.invalidateQueries({ queryKey: ['documents'] })
-          queryClient.refetchQueries({ queryKey: ['documents'] })
-        }, 3000)
+  const documents = new Map(Object.values(accepted).map(doc => [doc.id, doc]))
+  data?.documents.forEach(doc => documents.set(doc.id, doc))
+  const active = [...documents.values()].filter(doc => isIndexing(doc.status))
+  const detailQueries = useQueries({
+    queries: active.map(doc => queryOptions({
+      queryKey: detailKey(doc.id),
+      queryFn: ({ signal }) => documentsApi.get(doc.id, signal),
+      staleTime: 0,
+      retry: false,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+      refetchInterval: (query) => {
+        const { data: latest, error, dataUpdateCount, errorUpdateCount } = query.state
+        if (documentUnavailable(error) || !isIndexing(latest?.status ?? doc.status)) return false
+        return 1000 * 2 ** Math.min(4, Math.max(0, dataUpdateCount + errorUpdateCount - 1))
+      },
+    })),
+  })
+
+  const statusUnavailable = new Set<string>()
+  active.forEach((doc, index) => {
+    const result = detailQueries[index]
+    if (documentUnavailable(result.error)) documents.delete(doc.id)
+    else if (result.data) documents.set(doc.id, result.data)
+    if (result.isError) statusUnavailable.add(doc.id)
+  })
+  const visibleDocuments = [...documents.values()].sort((a, b) => b.created_at.localeCompare(a.created_at))
+
+  async function acceptDocument(document: Document) {
+    await queryClient.cancelQueries({ queryKey: detailKey(document.id) })
+    queryClient.setQueryData(detailKey(document.id), document)
+    queryClient.setQueryData<DocumentListResponse>(listKey, current => current && ({
+      ...current,
+      documents: current.documents.map(doc => doc.id === document.id ? document : doc),
+    }))
+    setAccepted(current => ({ ...current, [document.id]: document }))
+  }
+
+  function refreshLists() {
+    void queryClient.invalidateQueries({ queryKey: ['documents'] })
+    void queryClient.invalidateQueries({ queryKey: ['collections'] })
+  }
+
+  async function reportJobError(error: unknown, fallback: string) {
+    if (isAxiosError<DocumentUploadResponse>(error) && error.response?.status === 503) {
+      const result = error.response.data
+      if (result.document) {
+        await acceptDocument(result.document)
+        toast.error(result.message)
+        return
       }
-    } else {
-      if (pollingRef.current) { clearInterval(pollingRef.current); pollingRef.current = null }
     }
-    return () => { if (pollingRef.current) { clearInterval(pollingRef.current); pollingRef.current = null } }
-  }, [data?.documents, queryClient])
+    toast.error(fallback)
+  }
 
   const uploadMutation = useMutation({
-    mutationFn: (file: File) => documentsApi.upload(file, selectedCollectionId || null,
-      (progress) => setUploadProgress(prev => ({ ...prev, [file.name]: progress }))
-    ),
-    onSuccess: (_data, file) => {
-      toast.success(`${file.name} uploaded`)
-      setUploadProgress(prev => { const { [file.name]: _, ...rest } = prev; return rest })
+    mutationFn: ({ file, transferId, collectionId }: { file: File; transferId: number; collectionId: string | null }) =>
+      documentsApi.upload(file, collectionId, percent => setTransfers(current => {
+        const transfer = current[transferId]
+        return transfer ? { ...current, [transferId]: { ...transfer, percent } } : current
+      })),
+    onSuccess: async (result) => {
+      await acceptDocument(result.document)
+      if (result.status === 'failed') toast.error(result.message)
+      else toast.success(isIndexing(result.status) ? `${result.filename} queued` : `${result.filename} ready`)
+    },
+    onError: (error) => reportJobError(error, 'Could not accept upload'),
+    onSettled: (_result, _error, { transferId }) => {
+      setTransfers(current => {
+        const remaining = { ...current }
+        delete remaining[transferId]
+        return remaining
+      })
+      refreshLists()
+    },
+  })
+
+  const downloadMutation = useMutation({
+    mutationFn: (document: Document) => documentsApi.download(document.id),
+    onSuccess: (blob, document) => {
+      const url = URL.createObjectURL(blob)
+      const link = window.document.createElement('a')
+      link.href = url
+      link.download = document.original_filename
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    },
+    onError: () => {
+      toast.error('Download failed')
       queryClient.invalidateQueries({ queryKey: ['documents'] })
-      queryClient.refetchQueries({ queryKey: ['documents'] })
       queryClient.invalidateQueries({ queryKey: ['collections'] })
     },
-    onError: () => { toast.error('Upload failed'); setUploadProgress({}) },
   })
 
   const deleteMutation = useMutation({
     mutationFn: documentsApi.delete,
-    onSuccess: () => { toast.success('Deleted'); queryClient.invalidateQueries({ queryKey: ['documents'] }) },
+    onSuccess: (_result, id) => {
+      toast.success('Deleted')
+      setAccepted(current => {
+        const remaining = { ...current }
+        delete remaining[id]
+        return remaining
+      })
+      refreshLists()
+    },
     onError: () => toast.error('Delete failed'),
   })
 
   const reprocessMutation = useMutation({
     mutationFn: documentsApi.reprocess,
-    onSuccess: () => { toast.success('Reprocessing started'); queryClient.invalidateQueries({ queryKey: ['documents'] }) },
-    onError: () => toast.error('Reprocess failed'),
+    onSuccess: async (result) => {
+      await acceptDocument(result.document)
+      if (result.status === 'processed') toast.success('Document ready')
+      else if (result.status === 'failed') toast.error(result.message)
+      else toast.success('Reprocessing queued')
+    },
+    onError: (error) => reportJobError(error, 'Reprocess failed'),
+    onSettled: refreshLists,
   })
 
+  const { mutate: upload } = uploadMutation
   const onDrop = useCallback((files: File[]) => {
-    files.forEach(f => uploadMutation.mutate(f))
-  }, [uploadMutation])
+    files.forEach(file => {
+      const transferId = nextTransfer.current++
+      setTransfers(current => ({ ...current, [transferId]: { filename: file.name, percent: 0 } }))
+      upload({ file, transferId, collectionId: selectedCollectionId || null })
+    })
+  }, [selectedCollectionId, upload])
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -94,9 +190,9 @@ export default function UploadPage() {
   }[status])
 
   const statusLabel = (status: Document['status']) => ({
-    processed: { label: 'Processed', color: '#4ade80' },
+    processed: { label: 'Ready', color: '#4ade80' },
     processing: { label: 'Processing', color: '#60a5fa' },
-    pending:    { label: 'Pending',   color: '#fbbf24' },
+    pending:    { label: 'Queued',   color: '#fbbf24' },
     failed:     { label: 'Failed',    color: '#f87171' },
   }[status])
 
@@ -156,16 +252,16 @@ export default function UploadPage() {
       </div>
 
       {/* Progress */}
-      {Object.entries(uploadProgress).length > 0 && (
+      {Object.entries(transfers).length > 0 && (
         <div className="card p-4 space-y-3">
-          {Object.entries(uploadProgress).map(([filename, progress]) => (
-            <div key={filename}>
+          {Object.entries(transfers).map(([id, { filename, percent }]) => (
+            <div key={id}>
               <div className="flex justify-between mb-1.5">
                 <span className="text-xs" style={{ color: '#888' }}>{filename}</span>
-                <span className="text-xs font-mono" style={{ color: '#555' }}>{progress}%</span>
+                <span className="text-xs font-mono" style={{ color: '#555' }}>{percent}%</span>
               </div>
               <div className="w-full h-0.5 rounded-full" style={{ background: '#1a1a1a' }}>
-                <div className="h-0.5 rounded-full transition-all" style={{ width: `${progress}%`, background: '#fff' }} />
+                <div className="h-0.5 rounded-full transition-all" style={{ width: `${percent}%`, background: '#fff' }} />
               </div>
             </div>
           ))}
@@ -184,19 +280,19 @@ export default function UploadPage() {
           <div className="flex items-center justify-center py-12">
             <Loader2 className="animate-spin" size={18} style={{ color: '#555' }} />
           </div>
-        ) : data?.documents.length === 0 ? (
+        ) : visibleDocuments.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 gap-2">
             <AlertCircle size={18} style={{ color: '#333' }} />
             <p className="text-xs" style={{ color: '#555' }}>No documents yet</p>
           </div>
         ) : (
           <div>
-            {data?.documents.map((doc, idx) => {
+            {visibleDocuments.map((doc, idx) => {
               const sl = statusLabel(doc.status)
               return (
                 <div key={doc.id}
                   className="flex items-center gap-3 px-4 py-3 transition-colors"
-                  style={{ borderBottom: idx < (data.documents.length - 1) ? '1px solid #1a1a1a' : 'none' }}
+                  style={{ borderBottom: idx < (visibleDocuments.length - 1) ? '1px solid #1a1a1a' : 'none' }}
                   onMouseEnter={e => (e.currentTarget.style.background = '#0a0a0a')}
                   onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
                 >
@@ -217,18 +313,20 @@ export default function UploadPage() {
 
                   <div className="flex items-center gap-1.5 flex-shrink-0">
                     {statusIcon(doc.status)}
-                    <span className="text-xs font-mono" style={{ color: sl?.color }}>{sl?.label}</span>
+                    <span className="text-xs font-mono" style={{ color: sl?.color }} title={doc.error_message ?? undefined}>{sl?.label}</span>
+                    {statusUnavailable.has(doc.id) && <span className="text-xs">Status unavailable</span>}
                   </div>
 
                   <div className="flex items-center gap-0.5 flex-shrink-0">
-                    <button onClick={() => window.open(`/api/documents/${doc.id}/download`)}
+                    <button onClick={() => downloadMutation.mutate(doc)}
+                      disabled={downloadMutation.isPending}
                       className="btn-ghost p-1.5" title="Download">
                       <Download size={13} />
                     </button>
-                    {doc.status === 'failed' && (
+                    {doc.status === 'failed' && doc.can_reprocess && (
                       <button onClick={() => reprocessMutation.mutate(doc.id)}
                         disabled={reprocessMutation.isPending}
-                        className="btn-ghost p-1.5 disabled:opacity-40" title="Reprocess">
+                        className="btn-ghost p-1.5 disabled:opacity-40" title="Retry processing" aria-label={`Retry processing ${doc.original_filename}`}>
                         <RefreshCw size={13} />
                       </button>
                     )}

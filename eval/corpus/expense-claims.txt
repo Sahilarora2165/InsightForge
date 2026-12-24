@@ -1,0 +1,10 @@
+Northwind Civic Lab
+Expense Claims
+
+Missing receipts. A missing receipt declaration is allowed for a single purchase under $30. The declaration must describe the item, merchant and date. Purchases of $30 or more need a duplicate receipt from the merchant.
+
+Submission calendar. File domestic travel claims within 14 calendar days of returning. International travel claims have a 30-calendar-day submission window.
+
+Local transport. A taxi from the rail station to an approved work site may be reimbursed when no scheduled shuttle arrives within 25 minutes. Log the next shuttle's scheduled arrival on the expense claim.
+
+Mileage. Personal-car mileage claims must start at the employee's regular office or the employee's home, whichever is closer to the event. The claim must state the starting point.

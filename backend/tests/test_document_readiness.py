@@ -1,0 +1,175 @@
+"""Verify publication through Flask, the worker and real Chroma storage."""
+
+import io
+from pathlib import Path
+from unittest.mock import Mock
+
+import chromadb
+import pytest
+
+from app.core.config import settings
+from app.core.database import db
+from app.models import Document, DocumentStatus, UserRole
+from app.services.ingest import DocumentProcessingError, IngestService
+from app.services.rag import RAGService
+
+
+@pytest.fixture
+def index_store(monkeypatch, tmp_path: Path):
+    instance = chromadb.PersistentClient(path=str(tmp_path / "readiness-vector-test"))
+    monkeypatch.setattr(
+        "app.services.rag.chromadb.HttpClient", Mock(return_value=instance)
+    )
+    monkeypatch.setattr(RAGService, "embed_text", lambda self, text: [1.0, 0.0])
+    return RAGService().collection
+
+
+def test_upload_never_reports_ready_when_vector_write_fails(
+    client, auth_headers, index_store, monkeypatch, dispatch
+):
+    def unavailable(*args, **kwargs):
+        raise RuntimeError("Synthetic vector failure")
+
+    monkeypatch.setattr(type(index_store), "add", unavailable)
+    monkeypatch.setattr(type(index_store), "upsert", unavailable)
+    response = client.post(
+        "/api/documents",
+        headers=auth_headers,
+        data={"file": (io.BytesIO(b"Synthetic readiness evidence."), "readiness.txt")},
+    )
+    assert response.status_code == 202
+    with pytest.raises(DocumentProcessingError):
+        IngestService().process_document(
+            *dispatch.call_args.kwargs["args"][:1],
+            job_id=dispatch.call_args.kwargs["args"][1],
+        )
+    assert index_store.count() == 0
+
+
+def test_partial_index_retry_and_changed_content_use_only_the_committed_version(
+    app, client, auth_headers, db_session, test_user, index_store, monkeypatch, dispatch
+):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2]))
+    from worker import tasks
+
+    monkeypatch.setattr("app.main.create_app", lambda: app)
+    monkeypatch.setattr("app.services.rag.VECTOR_BATCH_SIZE", 1)
+    # Keep extraction real and force multiple deterministic chunks.
+    monkeypatch.setattr(settings, "RAG_CHUNK_SIZE", 10)
+    monkeypatch.setattr(settings, "RAG_CHUNK_OVERLAP", 0)
+    original_upsert = type(index_store).upsert
+    attempted_ids: list[str] = []
+
+    def partial_failure(collection, *, ids, **kwargs):
+        if not attempted_ids:
+            original_upsert(collection, ids=ids, **kwargs)
+            attempted_ids.extend(ids)
+            document_id = kwargs["metadatas"][0]["document_id"]
+            service = RAGService()
+            assert collection.count() == 1
+            assert not service.dense_search("harbor", document_ids=(document_id,))
+            assert not service.sparse_search("harbor", document_ids=(document_id,))
+            return
+        raise RuntimeError("Synthetic failure after the first vector batch")
+
+    source = (
+        b"harbor beacon guide. travel details.\n\n" + b"routine office notes. " * 45
+    )
+    with monkeypatch.context() as fault:
+        fault.setattr(type(index_store), "upsert", partial_failure)
+        queued = client.post(
+            "/api/documents",
+            headers=auth_headers,
+            data={"file": (io.BytesIO(source), "readiness.txt")},
+        )
+        assert queued.status_code == 202
+        document_id = queued.json["id"]
+        with pytest.raises(DocumentProcessingError):
+            IngestService().process_document(
+                document_id, job_id=dispatch.call_args.kwargs["args"][1]
+            )
+    document = db_session.get(Document, document_id)
+    assert document.status == DocumentStatus.FAILED
+    assert "Retry reprocessing" in document.error_message
+    assert document.index_version is None
+    assert document.chunks.count() == 0
+    assert index_store.count() == 0
+
+    first = tasks.process_document.apply(args=(document_id,)).get()
+    assert first["status"] == "processed"
+    db_session.expire_all()
+    old_version = document.index_version
+    old_ids = {row.id for row in document.chunks.all()}
+    assert old_version and old_ids.issuperset(attempted_ids)
+    assert set(index_store.get()["ids"]) == old_ids
+
+    # Two forced Celery deliveries of the same source must not append chunks or vectors.
+    for _ in range(2):
+        result = tasks.reprocess_document.apply(args=(document_id,)).get()
+        assert result["status"] == "processed"
+        db_session.expire_all()
+        assert document.index_version == old_version
+        assert {row.id for row in document.chunks.all()} == old_ids
+        assert set(index_store.get()["ids"]) == old_ids
+
+    test_user.role = UserRole.EDITOR
+    db_session.commit()
+    Path(document.file_path).write_text(
+        "orchard guide.\n\n" + "new routine office notes. " * 55, encoding="utf-8"
+    )
+    replaced = client.post(
+        f"/api/documents/{document_id}/reprocess", headers=auth_headers
+    )
+    assert replaced.json["status"] == "pending"
+    assert (
+        tasks.reprocess_document.apply(
+            args=tuple(dispatch.call_args.kwargs["args"])
+        ).get()["status"]
+        == "processed"
+    )
+    db_session.expire_all()
+    current_ids = {row.id for row in document.chunks.all()}
+    assert document.index_version != old_version
+    assert old_ids.isdisjoint(current_ids)
+    assert set(index_store.get()["ids"]) == current_ids
+
+    # A leftover vector from an inactive version must be excluded before top-k ranking.
+    index_store.upsert(
+        ids=[next(iter(old_ids))],
+        embeddings=[[1.0, 0.0]],
+        metadatas=[{"document_id": document_id, "index_version": old_version}],
+    )
+    service = RAGService()
+    dense = service.dense_search("orchard", top_k=1, document_ids=(document_id,))
+    assert len(dense) == 1 and dense[0].chunk_id in current_ids
+    sparse = service.sparse_search("orchard", document_ids=(document_id,))
+    assert sparse and {hit.chunk_id for hit in sparse}.issubset(current_ids)
+    assert not service.sparse_search("harbor", document_ids=(document_id,))
+
+
+def test_delete_while_embeddings_are_prepared_prevents_a_late_publish(
+    app, db_session, test_document, index_store, monkeypatch
+):
+    document_id = test_document.id
+    source = Path(test_document.file_path)
+    source.write_text("Synthetic file removed during processing.", encoding="utf-8")
+    test_document.file_type = "txt"
+    db_session.commit()
+
+    def delete_before_publish(service, texts):
+        with app.app_context():
+            assert (
+                db.session.get(Document, document_id).status
+                == DocumentStatus.PROCESSING
+            )
+            assert IngestService().delete_document(document_id)
+        return [[1.0, 0.0]] * len(texts)
+
+    monkeypatch.setattr(RAGService, "embed_texts_batch", delete_before_publish)
+    ingest = IngestService()
+    assert ingest.process_document(document_id, force=True) is None
+    assert ingest.process_document(document_id) is None
+    assert index_store.count() == 0
+    assert not source.exists()
+    assert not RAGService().dense_search("removed", document_ids=(document_id,))
+    assert not RAGService().sparse_search("removed", document_ids=(document_id,))

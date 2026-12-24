@@ -1,0 +1,10 @@
+Northwind Civic Lab
+Workplace Services
+
+Meeting rooms. A room reservation is released 10 minutes after its start time if no attendee has checked in using the room panel.
+
+Lost property. Put found belongings in the labeled cabinet beside reception. Reception holds unclaimed items for 21 days before donating items that can be donated.
+
+Temporary mobility assistance. Submit a Workplace Support request by 3 p.m. on the business day before a visit if a guest needs a portable ramp at reception.
+
+Deliveries. Couriers with packages that need a signature must use the west loading dock. Reception will only accept envelopes that do not require a signature.

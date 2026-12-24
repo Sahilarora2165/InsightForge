@@ -1,0 +1,8 @@
+Northwind Civic Lab
+Purchasing
+
+Quote thresholds. Orders from $2,000 through $9,999 require two written quotes. Orders of $10,000 or more require three written quotes. Use the total order value before sales tax, including delivery charges.
+
+Emergency supplies. Only the on-call operations lead may approve an emergency purchase outside the normal process. An emergency purchase record must be entered by noon on the next business day.
+
+New supplier intake. Send the completed Supplier Intake Form to Vendor Operations. Do not include bank details in a regular email. Vendor Operations collects payment details through the supplier portal.

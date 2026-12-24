@@ -1,0 +1,8 @@
+Northwind Civic Lab
+Incident Updates
+
+Priority-one criteria. Declare P1 if public sign-in is unavailable for at least 15 consecutive minutes. A confirmed exposure of customer records is P1 immediately.
+
+First update. For a P1 incident, post an initial update in the status console within 20 minutes of declaration. For P2, send the initial update to the internal support channel within 60 minutes.
+
+Updates while open. Post P1 updates every 30 minutes even if there is no new information. P2 updates are due every two hours while the incident remains open.

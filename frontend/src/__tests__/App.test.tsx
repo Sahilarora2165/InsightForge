@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { BrowserRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from '../App'
 
@@ -25,7 +25,7 @@ const queryClient = new QueryClient({
 const renderWithProviders = (component: React.ReactNode) => {
   return render(
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>{component}</BrowserRouter>
+      <MemoryRouter>{component}</MemoryRouter>
     </QueryClientProvider>
   )
 }
@@ -33,8 +33,7 @@ const renderWithProviders = (component: React.ReactNode) => {
 describe('App', () => {
   it('redirects to login when not authenticated', () => {
     renderWithProviders(<App />)
-    
-    // Should show login page
-    expect(screen.getByText('InternalKnowledgeHub')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'InsightForge' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /sign in/i })).toBeInTheDocument()
   })
 })
