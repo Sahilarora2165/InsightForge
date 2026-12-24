@@ -5,6 +5,7 @@
 | Card | Status | Predecessor | Checkpoint | Local evidence |
 | --- | --- | --- | --- | --- |
 | RQ-01 | Complete | `e653b12473cd670c55897b827cece95c26ca12f9` | Commit introducing this ledger on `rag-quality/01` | [Verified checkpoint, M1 inventory and isolated smoke](../eval/results/rag-quality/rq-01.md) |
+| RQ-02 | Complete | `95edc41ce5d646e440a90328b59d019a6044c66e` | Commit updating this ledger on `rag-quality/02` | [Frozen development benchmark and proof](../eval/results/rag-quality/rq-02.md) |
 
 Resolve the local RQ-01 checkpoint with `git rev-parse rag-quality/01`. Verify
 that its parent is the recorded Task 12 SHA and that its diff contains only the
@@ -20,4 +21,10 @@ The native smoke deliberately left Redis, workers and Docker off. Deployment
 readiness and end-to-end quality and performance remain later acceptance checks.
 The unchanged Task 12 baseline has 77 inherited mypy findings.
 
-Next card on instruction is **RQ-02**.
+Resolve the local RQ-02 checkpoint with `git rev-parse rag-quality/02`.
+Verification covered both clean indexes, 99 development evidence references,
+40 evaluation tests, 115 backend tests, byte-identical fixture replay and the
+unchanged 77 mypy findings. The factual and security suites are separately
+scored. Live quality and security acceptance remain later remediation work.
+
+Next card on instruction is **RQ-03**.

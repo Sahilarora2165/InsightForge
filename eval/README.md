@@ -130,3 +130,76 @@ See the [completed review](results/answer-review-development.json) and
 [aggregate report](results/answer-quality-development.json) for one AI-reviewed
 development run using the runner's default `llama3.2:1b`. The earlier `llama3` runs timed out
 on IF-019 in two attempts on this host.
+
+## RQ-02 frozen development benchmark
+
+The remediation evaluator is versioned separately from Task 12. Its
+[manifest](stress/manifest.json) binds the original source files and question
+file, the stress documents and development labels, and the review rubric.
+The original question file is hashed as bytes. Capture loads only the original
+development split. Stress documents are fictional fixtures authored for this
+repository and distributed under its MIT license. The five
+[security scenarios](stress/security/cases.json) use separate datasets and
+decision counts.
+
+The [original label audit](stress/original-audit.json) lists the required facts
+or absence rationale for all 30 development questions. Stress labels in
+[the case file](stress/cases.jsonl) distinguish version and role, permit
+paraphrases, and require every listed fact. A broad shuttle question requires
+both applicable rates and their traveler classes. Cases labeled absent have no
+fact in the scoped documents.
+
+Run with the backend environment active and a native loopback Ollama service
+as documented in [RQ-01](results/rag-quality/rq-01.md). The index commands start
+fresh Chroma and SQLite instances. Use a temporary output directory for raw
+captures and intermediate judgments.
+
+```sh
+python eval/rq02.py validate
+python eval/rq02.py index --corpus original
+python eval/rq02.py index --corpus stress
+
+rq_state=$(mktemp -d)
+python eval/rq02_replay.py "$rq_state"
+for rq_corpus in original stress; do
+  for rq_pass in first second; do
+    python eval/rq02.py score --corpus "$rq_corpus" \
+      --capture "$rq_state/$rq_corpus-capture.json" \
+      --review "$rq_state/$rq_corpus-review.json" \
+      --output "$rq_state/$rq_corpus-$rq_pass.json"
+  done
+  cmp "$rq_state/$rq_corpus-first.json" "$rq_state/$rq_corpus-second.json"
+done
+```
+
+For a later authorized live run, the CLI can record the authenticated ask route,
+ranking depth, gate outcomes, generation attempts and exact citation location.
+Run each corpus in its own process. Choose a judge with a different underlying
+model from the tested generator. The two blinded review contexts share judge
+weights. A separate context adjudicates disputes using the same evidence rubric.
+Unresolved judgments stay visible and cannot earn credit. Review inputs have
+the original evidence and question, candidate answer, and cited material.
+Generation receives only the question and the production retrieval context.
+
+```sh
+HF_HUB_OFFLINE=1 python eval/rq02.py capture --corpus stress --device mps \
+  --generation-model llama3.2:1b --output "$rq_state/stress-live.json"
+python eval/rq02.py review --corpus stress --judge llama3:latest \
+  --capture "$rq_state/stress-live.json" --output "$rq_state/stress-judgments.json"
+python eval/rq02.py score --corpus stress --capture "$rq_state/stress-live.json" \
+  --review "$rq_state/stress-judgments.json" --output "$rq_state/stress-score.json"
+```
+
+The score includes unique gold span coverage, first relevant reciprocal rank and
+all-required-evidence recall at the recorded ranking depth. Factual and grounded
+correctness share the full answerable denominator. Claim and citation metrics
+report the number of observed claims and emitted citations. Check the separate
+decision-coverage rate before comparing runs. For security, supply scoped
+observations as a JSON map from case ID to boolean check results, using the check
+names in [the security evaluator](rq02_security.py). The security CLI reports
+missing observations as unresolved.
+
+```sh
+python eval/rq02.py security --observations "$rq_state/security-observations.json" \
+  --output "$rq_state/security-score.json"
+```

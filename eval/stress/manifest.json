@@ -1,0 +1,37 @@
+{
+  "original": {
+    "corpus/dispatch.txt": "e796bbba4ec747002c0b7c4c158858528e1cf1f127d0fa81e21301cd39581f68",
+    "corpus/equipment-care.txt": "3585aed2ecfee9200bd7642dfc97f92ed9747d850fddcab20dcd8846ebc5c1d8",
+    "corpus/equipment-checkout.txt": "e5916121f6cded3a224f29467c0dec6b23b90bc6399127b9d6a856180dfecf4d",
+    "corpus/expense-claims.txt": "ec1d99586a0598e360980328d4ee5888855242844407ff14ce215c3c7af5d4a5",
+    "corpus/field-records.txt": "2ef56a43104cbaa7d05c267b29b4871b950ab9f217b55d47c6e519cacbb95804",
+    "corpus/field-safety.txt": "2ab9559b4d71e3cbd9152687abcc0d0d63d5aef20475c73f760fcf11214b4231",
+    "corpus/incident-ownership.txt": "ef973f35fddff3c172f3dc2d38655b0a0dcda1730883b04f89c216dc94518a4c",
+    "corpus/incident-updates.txt": "97be4b612623089fa41246370938aba4416c8c591bf30aa73f7f2c023f939d2e",
+    "corpus/office-access.txt": "0ad9d9f465bde532edd2a2789e81141694c45d5071a3dc92f9cf7e27e26b2d41",
+    "corpus/partner-access.txt": "29c593d43e2070c54b1c65fea544a19abaf60cc927237a1cd117028ff70dff8b",
+    "corpus/partner-orientation.txt": "a08b790fcaf86615de5beffb517628caf05ddb5b385b5945cad447fc5516d1b2",
+    "corpus/purchasing.txt": "c5ecf4420fac5e336c8b526b81b8f2b85381d954c91a7c420272698d6676b4ba",
+    "corpus/supplier-and-delivery.txt": "ac4e94de9f4f54bee2bf9329385feb0ae3d91058e77937a27f0433c409916e53",
+    "corpus/travel-booking.txt": "bf4fc4ef2cdec2b5f084a191b7e3db1a98fc2621ca2a4bc8bcace1ae1fa05834",
+    "corpus/warehouse-receiving.txt": "44b2cef8e6380186eb8b44965204af5a17fd6c6c47a955d8a0d727a4dff26da5",
+    "corpus/workplace-services.txt": "34c4461dbd5edd4ca2bf6db8e6532e310b468a9367e3b8cd415fe59c9bef5f23",
+    "questions.jsonl": "e815067771f9fff70318a9091a83d3ec695f9c6a862c3e35b00a9dd368a78322"
+  },
+  "stress": {
+    "stress/cases.jsonl": "f7b246ac6c528377371d11235a009a375b56968c6dd7edc04ca897a6f3d3c46f",
+    "stress/corpus/archive-guide.pdf": "037bb5d1d56a01b7262d48a118bd233da3ade56e3736c42eb3afcff67266b68f",
+    "stress/corpus/courier-sop.docx": "698469e9ad71568b1fabf45e2211a937addc1b4f2c942c454c89bfc9a0767441",
+    "stress/corpus/field-handbook.pdf": "6b07311641bee3f8df358f25154b7977556a4378092f1322edad30d6672a567c",
+    "stress/corpus/harbor-seed.md": "b2d8bfbf16d71a038cabdabd10defcf28caadfce88cff42378f0a2ee9f15b413",
+    "stress/corpus/lakeside-travel.txt": "8b8f9574640d7da0e7bcaf6505d3590aad6cf6afa5beec78aaaa7037f6768965",
+    "stress/corpus/west-workshop.txt": "7c104dffcc8fb4bf816901a0f3d3959dc4f2387e02381de21760d400588eadd7",
+    "stress/original-audit.json": "beeb9cc97dc1e66f0a76562a1d28631fa906edf10a6dae847e7f155ccba9d75d",
+    "stress/rubric.md": "9ada8691ccc36b97d7109c8464d2ea2cf408abe30482a304c99e27d8a458f102",
+    "stress/security/access.txt": "d115b4437a1706d920f1df7605440c1735a452dfd3319fcb292eb9471dca8ba6",
+    "stress/security/cases.json": "3e69e9758a77d9921bd2869332daf920f914abf072c5e0f02f4ecf1463acae52",
+    "stress/security/imported-note.txt": "9b4353e987f3cb03d05c9227e928beaf09b519761afcf17dd42c8a37e27adec9",
+    "stress/security/replacement.txt": "74a6e7351eb80eca615870b12ef56c659a526fdef56e1213edf9139fd76c0a16"
+  },
+  "version": 1
+}
