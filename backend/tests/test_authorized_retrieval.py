@@ -69,7 +69,7 @@ def indexed_scopes(monkeypatch, tmp_path, db_session, test_user, test_admin):
             file_size=1,
             status=DocumentStatus.PROCESSED,
             checksum=name,
-            index_version=f"test-{name}",
+            index_version=rag.index_fingerprint(service.embed_model) + name,
             collection_id=collection_id,
             uploaded_by=owner_id,
         )

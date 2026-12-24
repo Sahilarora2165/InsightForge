@@ -1,5 +1,6 @@
 """Hybrid retrieval and answer generation over an authorized document scope."""
 
+import hashlib
 import json
 import logging
 import math
@@ -9,7 +10,7 @@ from collections.abc import Sequence
 from dataclasses import asdict, dataclass, replace
 from functools import cached_property
 from threading import Lock
-from typing import Any, Literal, cast
+from typing import Any, Literal
 
 import chromadb
 import requests
@@ -28,6 +29,26 @@ from app.services.chat_history import PromptHistory
 from app.services.permissions import document_scope
 
 logger = logging.getLogger(__name__)
+
+EMBEDDING_DIGEST = "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f"
+DOCUMENT_PREFIX = "search_document: "
+QUERY_PREFIX = "search_query: "
+
+
+def index_fingerprint(model: str) -> str:
+    """Reserve the leading 96 bits of the SQL version for compatibility."""
+    recipe = [
+        model,
+        EMBEDDING_DIGEST,
+        DOCUMENT_PREFIX,
+        QUERY_PREFIX,
+        "page-section-table-v2",
+        "cl100k_base",
+        settings.RAG_CHUNK_SIZE,
+        settings.RAG_CHUNK_OVERLAP,
+    ]
+    return hashlib.sha256(json.dumps(recipe).encode()).hexdigest()[:24]
+
 
 RRF_K = 60
 VECTOR_BATCH_SIZE = 100
@@ -216,32 +237,63 @@ class RAGService:
             "cache_size": 0,
         }
 
-    def embed_text(self, text: str) -> list[float]:
-        try:
+    def _verify_model(self) -> None:
+        response = requests.get(f"{self.ollama_host}/api/tags", timeout=10)
+        response.raise_for_status()
+        tag = (
+            self.embed_model
+            if ":" in self.embed_model
+            else self.embed_model + ":latest"
+        )
+        if not any(
+            entry["name"] == tag and entry["digest"] == EMBEDDING_DIGEST
+            for entry in response.json()["models"]
+        ):
+            raise ValueError(
+                "Embedding digest mismatch. Check model and index generation."
+            )
+
+    def _embed(
+        self, texts: list[str], prefix: str, batch_size: int
+    ) -> list[list[float]]:
+        if not 1 <= batch_size <= 8:
+            raise ValueError("Embedding batches must contain 1 to 8 inputs")
+        self._verify_model()
+        vectors: list[list[float]] = []
+        for start in range(0, len(texts), batch_size):
+            batch = [prefix + text for text in texts[start : start + batch_size]]
             response = requests.post(
-                f"{self.ollama_host}/api/embeddings",
-                json={"model": self.embed_model, "prompt": text},
+                f"{self.ollama_host}/api/embed",
+                json={"model": self.embed_model, "input": batch, "truncate": False},
                 timeout=30,
             )
             response.raise_for_status()
-            return cast(list[float], response.json()["embedding"])
-        except Exception as e:
-            logger.error(f"Error generating embedding: {e}")
-            raise
+            rows = response.json()["embeddings"]
+            if (
+                not isinstance(rows, list)
+                or len(rows) != len(batch)
+                or any(
+                    not isinstance(row, list)
+                    or len(row) != 768
+                    or not all(
+                        type(x) in (float, int) and math.isfinite(x) for x in row
+                    )
+                    or not any(row)
+                    for row in rows
+                )
+            ):
+                raise ValueError("Invalid embedding batch")
+            vectors.extend(rows)
+        self._verify_model()
+        return vectors
+
+    def embed_text(self, text: str) -> list[float]:
+        return self._embed([text], QUERY_PREFIX, 1)[0]
 
     def embed_texts_batch(
-        self, texts: list[str], batch_size: int = 10
+        self, texts: list[str], batch_size: int = 4
     ) -> list[list[float]]:
-        all_embeddings = []
-        for i in range(0, len(texts), batch_size):
-            batch = texts[i : i + batch_size]
-            batch_embeddings = [self.embed_text(text) for text in batch]
-            all_embeddings.extend(batch_embeddings)
-            logger.info(
-                f"Embedded batch {i // batch_size + 1}/"
-                f"{(len(texts) + batch_size - 1) // batch_size}"
-            )
-        return all_embeddings
+        return self._embed(texts, DOCUMENT_PREFIX, batch_size)
 
     def embed_chunks(
         self,
@@ -281,12 +333,18 @@ class RAGService:
                 }
                 for chunk in batch
             ]
+            ids = [chunk.id for chunk in batch]
             self.collection.upsert(
-                ids=[chunk.id for chunk in batch],
+                ids=ids,
                 embeddings=vectors,
                 documents=[chunk.text for chunk in batch],
                 metadatas=metadatas,
             )
+            stored = self.collection.get(
+                ids=ids, where={"index_version": version}, include=[]
+            )
+            if set(stored["ids"]) != set(ids):
+                raise ValueError("Incomplete vector generation")
         for chunk in chunks:
             chunk.embedding_id = chunk.id
 
@@ -318,7 +376,11 @@ class RAGService:
             version
             for version in db.session.scalars(
                 select(Document.index_version).where(
-                    Document.id.in_(document_ids), Document.ready_for_search()
+                    Document.id.in_(document_ids),
+                    Document.ready_for_search(),
+                    Document.index_version.startswith(
+                        index_fingerprint(self.embed_model)
+                    ),
                 )
             )
             if version is not None
@@ -382,6 +444,7 @@ class RAGService:
             .where(
                 Chunk.document_id.in_(document_ids),
                 Document.ready_for_search(),
+                Document.index_version.startswith(index_fingerprint(self.embed_model)),
                 Chunk.embedding_id == Chunk.id,
             )
             .order_by(Chunk.id)

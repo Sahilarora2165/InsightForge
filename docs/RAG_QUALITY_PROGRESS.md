@@ -10,6 +10,7 @@
 | RQ-04 | Complete | `bac594589cca1d911644ebafdf24676ef9da6859` | Commit updating this ledger on `rag-quality/04` | [Full stress ranking and retrieval controls](../eval/results/rag-quality/rq-04.md) |
 | RQ-05 | Complete | `de4a9a090c5a0beec1603e0e37924c65d5e8fb91` | Commit updating this ledger on `rag-quality/05` | [Oracle and live-context generator comparison](../eval/results/rag-quality/rq-05.md) |
 | RQ-06 | Complete | `7a7b810c9af5ac2859961a312c948f166e3f1edb` | Commit updating this ledger on `rag-quality/06` | [Evidence-ID protocol and paired generation proof](../eval/results/rag-quality/rq-06.md) |
+| RQ-07 | Complete | `64c8c0051a2772f02d4d72ede6977cce2673be9d` | Commit updating this ledger on `rag-quality/07` | [Source ranges, retrieval A/B, worker and rollback](../eval/results/rag-quality/rq-07.md) |
 
 Resolve the local RQ-01 checkpoint with `git rev-parse rag-quality/01`. Verify
 that its parent is the recorded Task 12 SHA and that its diff contains only the
@@ -68,4 +69,15 @@ matched byte for byte. All 160 backend, 60 evaluation and 13 frontend
 tests passed. Both Ruff checks passed. Backend mypy matched the inherited
 77 findings. The original roadmap and numeric checker are unchanged.
 
-Next card on instruction is **RQ-07**.
+Resolve the local RQ-07 checkpoint with `git rev-parse rag-quality/07`.
+At 250/48 with verified Nomic v1.5 prefixes, complete evidence at five
+remained 24/24 and 60/60. Original MRR@10 stayed at 1.0 and stress rose
+from 0.98333 to 0.98889. Stress indexing grew from 0.836 to 0.923 seconds.
+All 99 evidence references resolved. The 20 reserved queries were not run.
+Real Celery solo, HTTP Chroma and native Ollama verified scan rejection,
+replacement failure, rollback and cleanup. Rebuild legacy indexes separately
+before switching runtimes. No existing user data was reindexed.
+All 173 backend and 60 evaluation tests, both Ruff checks and metric replay
+passed. Mypy retained 74 inherited errors, three fewer than RQ-06.
+
+Next card on instruction is **RQ-08**.

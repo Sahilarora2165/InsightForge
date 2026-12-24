@@ -42,8 +42,7 @@ class TestIngestService:
         content, page_count = IngestService()._extract_text_file(str(path))
         assert page_count == 1
         assert content == [
-            {"text": "First paragraph.", "page": None, "paragraph": 1},
-            {"text": "Second paragraph.", "page": None, "paragraph": 2},
+            {"text": path.read_text(), "page": None, "paragraph": 1},
         ]
 
 
@@ -91,15 +90,20 @@ class TestRAGService:
         self, monkeypatch: pytest.MonkeyPatch, chroma_client: Mock
     ) -> None:
         response = Mock()
-        response.json.return_value = {"embedding": [0.1, 0.2]}
+        response.json.return_value = {"embeddings": [[0.1, 0.2] * 384]}
+        monkeypatch.setattr(rag.RAGService, "_verify_model", lambda self: None)
         post = Mock(return_value=response)
         monkeypatch.setattr(rag.requests, "post", post)
         service = rag.RAGService()
 
-        assert service.embed_text("test text") == [0.1, 0.2]
+        assert service.embed_text("test text") == [0.1, 0.2] * 384
         post.assert_called_once_with(
-            f"{service.ollama_host}/api/embeddings",
-            json={"model": service.embed_model, "prompt": "test text"},
+            f"{service.ollama_host}/api/embed",
+            json={
+                "model": service.embed_model,
+                "input": [rag.QUERY_PREFIX + "test text"],
+                "truncate": False,
+            },
             timeout=30,
         )
 
@@ -123,3 +127,45 @@ class TestConfigSettings:
         assert settings.jwt_access_expires.total_seconds() == 3600
         assert settings.jwt_refresh_expires.total_seconds() == 604800
         assert settings.MAX_UPLOAD_SIZE == 52_428_800
+
+
+def test_real_batch_contract_and_digest(monkeypatch):
+    service = rag.RAGService()
+    tags = Mock()
+    tags.json.return_value = {
+        "models": [{"name": "nomic-embed-text:v1.5", "digest": rag.EMBEDDING_DIGEST}]
+    }
+    service.embed_model = "nomic-embed-text:v1.5"
+    monkeypatch.setattr(rag.requests, "get", Mock(return_value=tags))
+    post = Mock()
+    monkeypatch.setattr(rag.requests, "post", post)
+    vectors = [[i + 1.0] * 768 for i in range(3)]
+    post.return_value.json.side_effect = [
+        {"embeddings": vectors[:2]},
+        {"embeddings": vectors[2:]},
+    ]
+    assert service.embed_texts_batch(["A", "B", "C"], 2) == vectors
+    assert [call.kwargs["json"]["input"] for call in post.call_args_list] == [
+        [rag.DOCUMENT_PREFIX + "A", rag.DOCUMENT_PREFIX + "B"],
+        [rag.DOCUMENT_PREFIX + "C"],
+    ]
+    assert all(call.kwargs["json"]["truncate"] is False for call in post.call_args_list)
+    post.return_value.json.side_effect = None
+    for bad in [[], [[1]], [[0] * 768], [[float("nan")] * 768], vectors]:
+        post.return_value.json.return_value = {"embeddings": bad}
+        with pytest.raises(ValueError, match="Invalid embedding"):
+            service.embed_texts_batch(["A"])
+    with pytest.raises(ValueError):
+        service.embed_texts_batch(["A"], 9)
+    tags.json.return_value["models"][0]["digest"] = "changed"
+    with pytest.raises(ValueError, match="digest"):
+        service.embed_text("A")
+
+
+@pytest.mark.parametrize(
+    "field", ["DOCUMENT_PREFIX", "QUERY_PREFIX", "EMBEDDING_DIGEST"]
+)
+def test_preprocessing_invalidates_version(field, monkeypatch):
+    before = IngestService._index_version("doc", "model", [])
+    monkeypatch.setattr(rag, field, "different")
+    assert IngestService._index_version("doc", "model", []) != before
