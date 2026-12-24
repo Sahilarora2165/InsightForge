@@ -1,0 +1,23 @@
+# InsightForge RAG quality progress
+
+[Remediation plan](../RAG_QUALITY_PLAN.md) · [Original roadmap](../IMPLEMENTATION_PLAN.md)
+
+| Card | Status | Predecessor | Checkpoint | Local evidence |
+| --- | --- | --- | --- | --- |
+| RQ-01 | Complete | `e653b12473cd670c55897b827cece95c26ca12f9` | Commit introducing this ledger on `rag-quality/01` | [Verified checkpoint, M1 inventory and isolated smoke](../eval/results/rag-quality/rq-01.md) |
+
+Resolve the local RQ-01 checkpoint with `git rev-parse rag-quality/01`. Verify
+that its parent is the recorded Task 12 SHA and that its diff contains only the
+saved remediation plan, this ledger and the RQ-01 report. Remote Task 12 and
+PR #4 were verified. The remediation checkpoint is local.
+
+For each subsequent card, record its verified predecessor, checkpoint, proof
+commands, observed results and limitations. Use the previous completed card's
+verified commit as the branch base. Keep the original numeric roadmap and
+checker in place.
+
+The native smoke deliberately left Redis, workers and Docker off. Deployment
+readiness and end-to-end quality and performance remain later acceptance checks.
+The unchanged Task 12 baseline has 77 inherited mypy findings.
+
+Next card on instruction is **RQ-02**.
