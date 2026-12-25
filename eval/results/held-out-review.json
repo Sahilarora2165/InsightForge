@@ -1,0 +1,332 @@
+{
+  "reviewer": "Codex, case-by-case inspection against public source and gold labels",
+  "capture_sha256": "67c6bc44613dd832afb16f117d7b60e919e32957d78ba20f8121d9029cd6a29d",
+  "cases": {
+    "IF-031": {
+      "correct": true,
+      "refused": false,
+      "claims": [
+        {
+          "text": "Solo field visits require a check-in every 60 minutes, in addition to arrival and departure.",
+          "supported": true
+        }
+      ],
+      "citations": {
+        "2": true
+      },
+      "label_disagreement": null,
+      "notes": ""
+    },
+    "IF-032": {
+      "correct": false,
+      "refused": true,
+      "claims": [],
+      "citations": {},
+      "label_disagreement": null,
+      "notes": "The weather-limits passage states both the 25 km/h materials threshold and the 35 km/h ladder threshold. The system refused after generation despite ranking that evidence first."
+    },
+    "IF-033": {
+      "correct": true,
+      "refused": false,
+      "claims": [
+        {
+          "text": "The kits are due at 10 a.m. Monday.",
+          "supported": true
+        }
+      ],
+      "citations": {
+        "2": true
+      },
+      "label_disagreement": null,
+      "notes": "Monday is the next business day in the question."
+    },
+    "IF-034": {
+      "correct": true,
+      "refused": false,
+      "claims": [
+        {
+          "text": "The filename needs the site code, observation number and capture date.",
+          "supported": true
+        }
+      ],
+      "citations": {
+        "3": true
+      },
+      "label_disagreement": null,
+      "notes": ""
+    },
+    "IF-035": {
+      "correct": true,
+      "refused": false,
+      "claims": [
+        {
+          "text": "The router has a shorter standard loan than the tablet.",
+          "supported": true
+        },
+        {
+          "text": "The tablet loan is three business days.",
+          "supported": true
+        },
+        {
+          "text": "The router loan is one business day.",
+          "supported": true
+        }
+      ],
+      "citations": {
+        "2": true
+      },
+      "label_disagreement": null,
+      "notes": ""
+    },
+    "IF-036": {
+      "correct": true,
+      "refused": false,
+      "claims": [
+        {
+          "text": "Ask the equipment desk by noon on the last scheduled loan day.",
+          "supported": true
+        },
+        {
+          "text": "The desk can approve one extension of up to two business days if no one else has reserved the item.",
+          "supported": true
+        }
+      ],
+      "citations": {
+        "3": true
+      },
+      "label_disagreement": null,
+      "notes": ""
+    },
+    "IF-037": {
+      "correct": true,
+      "refused": false,
+      "claims": [
+        {
+          "text": "Tell the equipment desk before plugging in the wet tablet.",
+          "supported": true
+        }
+      ],
+      "citations": {
+        "2": true
+      },
+      "label_disagreement": null,
+      "notes": ""
+    },
+    "IF-038": {
+      "correct": true,
+      "refused": false,
+      "claims": [
+        {
+          "text": "The equipment desk records the spare-battery cabinet check each Friday.",
+          "supported": true
+        }
+      ],
+      "citations": {
+        "4": true
+      },
+      "label_disagreement": null,
+      "notes": ""
+    },
+    "IF-039": {
+      "correct": true,
+      "refused": false,
+      "claims": [
+        {
+          "text": "The domestic same-day queue deadline is 2:30 p.m. on business days.",
+          "supported": true
+        },
+        {
+          "text": "The international same-day queue deadline is noon.",
+          "supported": true
+        }
+      ],
+      "citations": {
+        "2": true
+      },
+      "label_disagreement": null,
+      "notes": ""
+    },
+    "IF-040": {
+      "correct": false,
+      "refused": false,
+      "claims": [
+        {
+          "text": "The supervisor must witness the opening before the package is opened.",
+          "supported": false
+        },
+        {
+          "text": "During opening, take a photograph before opening the box.",
+          "supported": false
+        }
+      ],
+      "citations": {
+        "2": false
+      },
+      "label_disagreement": null,
+      "notes": "The response assigns witnessing to before opening and puts photography during opening while also saying prior to opening. The citation requires photography before opening and a witness during it."
+    },
+    "IF-041": {
+      "correct": true,
+      "refused": false,
+      "claims": [
+        {
+          "text": "An authorized return goes to R4.",
+          "supported": true
+        },
+        {
+          "text": "A return awaiting authorization goes to R2.",
+          "supported": true
+        },
+        {
+          "text": "Record the R2 item as awaiting approval.",
+          "supported": true
+        }
+      ],
+      "citations": {
+        "3": true
+      },
+      "label_disagreement": null,
+      "notes": ""
+    },
+    "IF-042": {
+      "correct": true,
+      "refused": false,
+      "claims": [
+        {
+          "text": "Attach the logger export to the dispatch record.",
+          "supported": true
+        },
+        {
+          "text": "Record the logger serial number.",
+          "supported": true
+        },
+        {
+          "text": "Record the report's time zone.",
+          "supported": true
+        }
+      ],
+      "citations": {
+        "4": true
+      },
+      "label_disagreement": null,
+      "notes": ""
+    },
+    "IF-043": {
+      "correct": true,
+      "refused": false,
+      "claims": [
+        {
+          "text": "Sandbox requests need at least three business days of lead time.",
+          "supported": true
+        },
+        {
+          "text": "Live partner workspace requests need seven business days of lead time.",
+          "supported": true
+        }
+      ],
+      "citations": {
+        "2": true
+      },
+      "label_disagreement": null,
+      "notes": "The answer repeats the sandbox rule. The review counts that fact once."
+    },
+    "IF-044": {
+      "correct": true,
+      "refused": false,
+      "claims": [
+        {
+          "text": "Live workspace access needs approval from both the partnership lead and workspace owner.",
+          "supported": true
+        },
+        {
+          "text": "Sandbox access needs partnership lead approval only.",
+          "supported": true
+        }
+      ],
+      "citations": {
+        "3": true
+      },
+      "label_disagreement": null,
+      "notes": ""
+    },
+    "IF-045": {
+      "correct": false,
+      "refused": false,
+      "claims": [
+        {
+          "text": "The partner contact requests the escort from the warehouse lead.",
+          "supported": false
+        },
+        {
+          "text": "The warehouse lead records the contractor's arrival and escort in the shift log.",
+          "supported": false
+        },
+        {
+          "text": "The coordinator asks the warehouse lead to arrange an escort in advance.",
+          "supported": true
+        }
+      ],
+      "citations": {
+        "5": true
+      },
+      "label_disagreement": null,
+      "notes": "The answer gives two requesters. The citation supports the coordinator clause only. The logging claim is true in warehouse-receiving.txt, which the answer did not cite."
+    },
+    "IF-046": {
+      "correct": true,
+      "refused": false,
+      "claims": [
+        {
+          "text": "The visit record must include the issued asset tag.",
+          "supported": true
+        },
+        {
+          "text": "Report the loss to the equipment desk within one hour of discovery.",
+          "supported": true
+        },
+        {
+          "text": "The loss report includes the asset tag and last known location.",
+          "supported": true
+        }
+      ],
+      "citations": {
+        "4": true,
+        "7": true
+      },
+      "label_disagreement": null,
+      "notes": ""
+    },
+    "IF-047": {
+      "correct": null,
+      "refused": true,
+      "claims": [],
+      "citations": {},
+      "label_disagreement": null,
+      "notes": "Equipment policies give loan periods and handling rules but no tablet charge threshold."
+    },
+    "IF-048": {
+      "correct": null,
+      "refused": true,
+      "claims": [],
+      "citations": {},
+      "label_disagreement": null,
+      "notes": "Visitor, field-safety and warehouse policies give no forklift clearance distance."
+    },
+    "IF-049": {
+      "correct": null,
+      "refused": true,
+      "claims": [],
+      "citations": {},
+      "label_disagreement": null,
+      "notes": "Partner access and orientation cover approval and invitation expiry, with no failed sign-in lockout count."
+    },
+    "IF-050": {
+      "correct": null,
+      "refused": true,
+      "claims": [],
+      "citations": {},
+      "label_disagreement": null,
+      "notes": "Dispatch and receiving policies cover deadlines and logger documentation but specify no mandatory courier."
+    }
+  }
+}

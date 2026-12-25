@@ -62,6 +62,8 @@ graph TB
 
 Use the [isolated Compose demo guide](docs/demo.md) to configure host Ollama, build the images, provision an account and run the live smoke suite. The frontend and API are available through the same loopback URL, `http://localhost:8080` by default.
 
+See the [held-out benchmark](docs/benchmark.md) for retrieval, answer quality, and latency on the fictional policy corpus.
+
 ## 📁 Project Structure
 
 ```
