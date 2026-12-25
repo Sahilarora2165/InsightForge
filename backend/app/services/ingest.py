@@ -28,6 +28,7 @@ from werkzeug.datastructures import FileStorage
 
 from app.core.config import settings
 from app.core.database import db
+from app.core.telemetry import timed_stage
 from app.models import Chunk, Document, DocumentStatus, User
 from app.services.rag import RAGService, index_fingerprint
 
@@ -155,6 +156,7 @@ class IngestService:
             if not keep_file:
                 file_path.unlink(missing_ok=True)
 
+    @timed_stage("ingestion")
     def process_document(
         self,
         document_id: str,

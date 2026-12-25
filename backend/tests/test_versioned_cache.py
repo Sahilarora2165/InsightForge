@@ -1,6 +1,7 @@
 """Task 13 regression: a warm JSON ask must avoid retrieval and generation."""
 
 import json
+import logging
 import os
 import subprocess
 import sys
@@ -60,10 +61,13 @@ def cache_redis(monkeypatch):
     client.close()
 
 
-def test_exact_hit_persists_new_history(client, auth_headers, generation, cache_redis):
+def test_exact_hit_persists_new_history(client, auth_headers, generation, cache_redis, caplog):
     body = {"question": QUESTION, "top_k": 1}
-    cold = client.post("/api/ask", headers=auth_headers, json=body).json
-    warm = client.post("/api/ask", headers=auth_headers, json=body).json
+    caplog.set_level(logging.INFO, logger="app.core.telemetry")
+    cold_response = client.post("/api/ask", headers=auth_headers, json=body)
+    warm_response = client.post("/api/ask", headers=auth_headers, json=body)
+    cold = cold_response.json
+    warm = warm_response.json
     assert cold["answer"] == warm["answer"] == ANSWER
     assert cold["citations"] == warm["citations"]
     assert cold["cached"] is False
@@ -71,6 +75,23 @@ def test_exact_hit_persists_new_history(client, auth_headers, generation, cache_
     assert cold["qa_id"] != warm["qa_id"]
     assert cold["session_id"] != warm["session_id"]
     assert generation.call_count == 1
+
+    events = [
+        json.loads(record.getMessage())
+        for record in caplog.records if record.name == "app.core.telemetry"
+    ]
+    cold_id = cold_response.headers["X-Request-ID"]
+    warm_id = warm_response.headers["X-Request-ID"]
+    assert cold_id != warm_id
+    assert {
+        event["outcome"]
+        for event in events
+        if event["stage"] == "cache_lookup" and event["request_id"] == cold_id
+    } == {"miss"}
+    warm_stages = {
+        event["stage"]: event["outcome"] for event in events if event["request_id"] == warm_id
+    }
+    assert warm_stages == {"cache_lookup": "hit", "ask": "ok"}
 
 
 def ask(client, headers, **overrides):

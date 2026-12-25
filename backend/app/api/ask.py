@@ -11,6 +11,7 @@ from pydantic import ValidationError
 from sqlalchemy import select
 
 from app.core.database import db
+from app.core.telemetry import request_id, timed
 from app.models import ChatSession, Document, User
 from app.schemas import AskRequest
 from app.services.chat_history import (
@@ -74,12 +75,12 @@ def _resolve_session(actor_id: str, data: AskRequest) -> ChatSession:
 
 
 def _query_failure() -> dict[str, str]:
-    request_id = uuid4().hex
-    logger.exception("Ask request %s failed", request_id)
+    correlation_id = request_id()
+    logger.warning("Ask request %s failed", correlation_id)
     return {
         "error": "Query Failed",
         "message": "Could not answer the question",
-        "request_id": request_id,
+        "request_id": correlation_id,
     }
 
 
@@ -91,16 +92,18 @@ def ask_question(actor: User) -> tuple[Response, int]:
     session = _resolve_session(actor.id, data)
     document_ids = _authorized_documents(actor.id, session.collection_id)
     try:
-        result = RAGService().ask(
-            question=data.question,
-            session=session,
-            top_k=data.top_k,
-            alpha=data.alpha,
-            document_ids=document_ids,
-            history=fetch_prompt_history(session)
-            if data.session_id is not None
-            else None,
-        )
+        with timed("ask") as timing:
+            result = RAGService().ask(
+                question=data.question,
+                session=session,
+                top_k=data.top_k,
+                alpha=data.alpha,
+                document_ids=document_ids,
+                history=fetch_prompt_history(session)
+                if data.session_id is not None
+                else None,
+            )
+            timing.outcome = "ok" if result["citations"] else "refused"
         return jsonify(result), 200
     except Exception:
         db.session.rollback()
@@ -130,10 +133,12 @@ def _stream_answer(
     session: ChatSession,
 ) -> Iterator[str]:
     try:
-        verified = rag.generate_answer(
-            question, prepared, history=history, session=session
-        )
-        citations = verified.citation_data()
+        with timed("ask_stream_answer") as timing:
+            verified = rag.generate_answer(
+                question, prepared, history=history, session=session
+            )
+            citations = verified.citation_data()
+            timing.outcome = "ok" if citations else "refused"
         chunk = verified.answer
         # Withhold model output until its references have been checked.
         if citations:
@@ -156,9 +161,10 @@ def ask_question_stream(actor: User) -> Response:
     document_ids = _authorized_documents(actor.id, session.collection_id)
     try:
         rag = RAGService()
-        prepared = rag.prepare_answer(
-            data.question, document_ids=document_ids, top_k=data.top_k, alpha=data.alpha
-        )
+        with timed("ask_stream_prepare"):
+            prepared = rag.prepare_answer(
+                data.question, document_ids=document_ids, top_k=data.top_k, alpha=data.alpha
+            )
         history = (
             fetch_prompt_history(session)
             if data.session_id is not None and prepared.refusal is None

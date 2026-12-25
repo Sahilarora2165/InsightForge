@@ -61,3 +61,6 @@ gunicorn>=21.2.0
 # Testing (install separately: pip install pytest pytest-cov)
 # pytest>=7.4.0
 # pytest-cov>=4.1.0
+
+# Optional at runtime. Tracing export is disabled by default.
+langfuse==5.3.0
