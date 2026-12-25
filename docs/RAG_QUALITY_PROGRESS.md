@@ -105,4 +105,11 @@ All 204 backend and 60 evaluation tests passed. Both Ruff checks and the
 deterministic score replay passed. Mypy reproduced 74 inherited diagnostics.
 The stress verifier p50/p95 rose from 0.49/4.28 ms to 2.37/9.62 ms.
 
-Next card on instruction is **RQ-10**.
+## RQ-10 and selected RQ-11 native optimizations
+
+From `083b6fc` on `rag-quality/10`, see the [local results](../eval/results/rag-quality/rq-10.md).
+After targeted checks, 66/84 development questions were complete, compared
+with 38/84 before. False refusals fell from 43 to 15. The new four-PDF suite
+returned 24/30 complete answers. All 32 absent questions were refused.
+The 90% correctness, 10% false refusal and PDF latency goals remain open.
+This combined implementation has no final acceptance or deployment sign-off.

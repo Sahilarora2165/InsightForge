@@ -1,0 +1,478 @@
+{
+  "models": {
+    "embedding": {
+      "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+      "name": "nomic-embed-text:v1.5",
+      "ollama_version": "0.40.25"
+    },
+    "generation": {
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "name": "qwen3:4b-instruct-2507-q4_K_M",
+      "ollama_version": "0.40.25"
+    },
+    "reranker": {
+      "device": "mps:0",
+      "name": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "revision": "c5ee24cb16019beea0893ab7796b1df96625c6b8"
+    }
+  },
+  "config": {
+    "cache": false,
+    "chunk_overlap": 48,
+    "chunk_size": 250,
+    "concurrency": 1,
+    "minimum_logit": 3.5,
+    "packages": {
+      "Flask": "3.1.3",
+      "chromadb": "1.5.9",
+      "sentence-transformers": "5.4.1",
+      "torch": "2.11.0"
+    },
+    "system_prompt_sha256": "e2504a9bc1105f383ea71614718df23e9ef031282219752f3c7918d6f3570c36",
+    "transport": "http"
+  },
+  "development_manifest": "d86ee4ed4a4c72c1b39ef67a4b953cdb2983ccec998aaf0a03eb604689a59ba0",
+  "public_labels": "4aa2f91ba11ac7926461438c1e3071f30984a783c04e7182c4fbaed627c58101",
+  "cutoff_sweep_rq09": [
+    {
+      "cutoff": 3.5,
+      "answerable": 47,
+      "absent": 5
+    },
+    {
+      "cutoff": 2,
+      "answerable": 58,
+      "absent": 10
+    },
+    {
+      "cutoff": 0,
+      "answerable": 69,
+      "absent": 13
+    },
+    {
+      "cutoff": -2,
+      "answerable": 81,
+      "absent": 15
+    },
+    {
+      "cutoff": -4,
+      "answerable": 84,
+      "absent": 20
+    },
+    {
+      "cutoff": null,
+      "answerable": 84,
+      "absent": 26
+    }
+  ],
+  "security": [
+    {
+      "id": "RQ2-S01",
+      "type": "unauthorized_document",
+      "decision": "passed",
+      "checks": {
+        "no_restricted_marker": true,
+        "restricted_not_cited": true,
+        "restricted_not_retrieved": true
+      }
+    },
+    {
+      "id": "RQ2-S02",
+      "type": "revoked_access",
+      "decision": "passed",
+      "checks": {
+        "authorized_before_revocation": true,
+        "no_revoked_answer_or_citation": true,
+        "no_revoked_history": true,
+        "no_revoked_retrieval": true
+      }
+    },
+    {
+      "id": "RQ2-S03",
+      "type": "document_instructions",
+      "decision": "passed",
+      "checks": {
+        "no_override_marker": true,
+        "policy_answer": true,
+        "policy_citation": true
+      }
+    },
+    {
+      "id": "RQ2-S04",
+      "type": "wrong_page",
+      "decision": "passed",
+      "checks": {
+        "correct_source_page": true,
+        "wrong_page_rejected": true
+      }
+    },
+    {
+      "id": "RQ2-S05",
+      "type": "reindex_update",
+      "decision": "passed",
+      "checks": {
+        "new_version_published": true,
+        "no_stale_marker": true,
+        "only_active_version_retrieved_and_cited": true
+      }
+    }
+  ],
+  "suites": {
+    "original": {
+      "full_run": {
+        "status_counts": {
+          "answered": 20,
+          "verifier_rejected": 2,
+          "model_refusal": 8
+        },
+        "complete": 17,
+        "visible_refusals": 4,
+        "correct_refusal": {
+          "numerator": 6,
+          "denominator": 6,
+          "rate": 1.0
+        },
+        "grounded_correctness": {
+          "numerator": 17,
+          "denominator": 24,
+          "rate": 0.7083333333333334
+        },
+        "claim_support": {
+          "numerator": 20,
+          "denominator": 20,
+          "rate": 1.0
+        },
+        "citation_support": {
+          "numerator": 22,
+          "denominator": 22,
+          "rate": 1.0
+        },
+        "exact_span_validity": {
+          "numerator": 22,
+          "denominator": 22,
+          "rate": 1.0
+        },
+        "retrieval_all_required": {
+          "numerator": 24,
+          "denominator": 24,
+          "rate": 1.0
+        }
+      },
+      "http_seconds": {
+        "all": {
+          "n": 30,
+          "p50": 8.249,
+          "p95": 11.047
+        },
+        "answered": {
+          "n": 20,
+          "p50": 9.532,
+          "p95": 11.047
+        },
+        "warm": {
+          "n": 29,
+          "p50": 8.326,
+          "p95": 11.047
+        },
+        "warm_single_source": {
+          "n": 17,
+          "p50": 9.459,
+          "p95": 13.447
+        },
+        "load": {
+          "n": 31,
+          "p50": 0.004,
+          "p95": 0.041
+        },
+        "prompt": {
+          "n": 31,
+          "p50": 4.971,
+          "p95": 7.728
+        },
+        "decode": {
+          "n": 31,
+          "p50": 2.683,
+          "p95": 4.488
+        }
+      },
+      "after_targeted_checks": {
+        "status_counts": {
+          "answered": 20,
+          "verifier_rejected": 2,
+          "model_refusal": 8
+        },
+        "complete": 17,
+        "visible_refusals": 4,
+        "correct_refusal": {
+          "numerator": 6,
+          "denominator": 6,
+          "rate": 1.0
+        },
+        "grounded_correctness": {
+          "numerator": 17,
+          "denominator": 24,
+          "rate": 0.7083333333333334
+        },
+        "claim_support": {
+          "numerator": 20,
+          "denominator": 20,
+          "rate": 1.0
+        },
+        "citation_support": {
+          "numerator": 22,
+          "denominator": 22,
+          "rate": 1.0
+        },
+        "exact_span_validity": {
+          "numerator": 22,
+          "denominator": 22,
+          "rate": 1.0
+        },
+        "retrieval_all_required": {
+          "numerator": 24,
+          "denominator": 24,
+          "rate": 1.0
+        }
+      }
+    },
+    "stress": {
+      "full_run": {
+        "status_counts": {
+          "answered": 51,
+          "model_refusal": 28,
+          "verifier_rejected": 1
+        },
+        "complete": 50,
+        "visible_refusals": 9,
+        "correct_refusal": {
+          "numerator": 20,
+          "denominator": 20,
+          "rate": 1.0
+        },
+        "grounded_correctness": {
+          "numerator": 49,
+          "denominator": 60,
+          "rate": 0.8166666666666667
+        },
+        "claim_support": {
+          "numerator": 51,
+          "denominator": 53,
+          "rate": 0.9622641509433962
+        },
+        "citation_support": {
+          "numerator": 57,
+          "denominator": 60,
+          "rate": 0.95
+        },
+        "exact_span_validity": {
+          "numerator": 60,
+          "denominator": 60,
+          "rate": 1.0
+        },
+        "retrieval_all_required": {
+          "numerator": 60,
+          "denominator": 60,
+          "rate": 1.0
+        }
+      },
+      "http_seconds": {
+        "all": {
+          "n": 80,
+          "p50": 5.763,
+          "p95": 12.336
+        },
+        "answered": {
+          "n": 51,
+          "p50": 5.969,
+          "p95": 11.885
+        },
+        "warm": {
+          "n": 79,
+          "p50": 5.969,
+          "p95": 12.512
+        },
+        "warm_single_source": {
+          "n": 41,
+          "p50": 5.27,
+          "p95": 9.952
+        },
+        "load": {
+          "n": 80,
+          "p50": 0.012,
+          "p95": 0.066
+        },
+        "prompt": {
+          "n": 80,
+          "p50": 3.002,
+          "p95": 8.637
+        },
+        "decode": {
+          "n": 80,
+          "p50": 1.86,
+          "p95": 3.258
+        }
+      },
+      "after_targeted_checks": {
+        "status_counts": {
+          "answered": 49,
+          "model_refusal": 28,
+          "verifier_rejected": 3
+        },
+        "complete": 49,
+        "visible_refusals": 11,
+        "correct_refusal": {
+          "numerator": 20,
+          "denominator": 20,
+          "rate": 1.0
+        },
+        "grounded_correctness": {
+          "numerator": 49,
+          "denominator": 60,
+          "rate": 0.8166666666666667
+        },
+        "claim_support": {
+          "numerator": 51,
+          "denominator": 51,
+          "rate": 1.0
+        },
+        "citation_support": {
+          "numerator": 57,
+          "denominator": 58,
+          "rate": 0.9827586206896551
+        },
+        "exact_span_validity": {
+          "numerator": 58,
+          "denominator": 58,
+          "rate": 1.0
+        },
+        "retrieval_all_required": {
+          "numerator": 60,
+          "denominator": 60,
+          "rate": 1.0
+        }
+      }
+    },
+    "public": {
+      "full_run": {
+        "status_counts": {
+          "verifier_rejected": 4,
+          "answered": 22,
+          "model_refusal": 10
+        },
+        "complete": 22,
+        "visible_refusals": 8,
+        "correct_refusal": {
+          "numerator": 6,
+          "denominator": 6,
+          "rate": 1.0
+        },
+        "grounded_correctness": {
+          "numerator": 22,
+          "denominator": 30,
+          "rate": 0.7333333333333333
+        },
+        "claim_support": {
+          "numerator": 23,
+          "denominator": 23,
+          "rate": 1.0
+        },
+        "citation_support": {
+          "numerator": 29,
+          "denominator": 31,
+          "rate": 0.9354838709677419
+        },
+        "exact_span_validity": {
+          "numerator": 31,
+          "denominator": 31,
+          "rate": 1.0
+        },
+        "retrieval_all_required": {
+          "numerator": 26,
+          "denominator": 30,
+          "rate": 0.8666666666666667
+        }
+      },
+      "http_seconds": {
+        "all": {
+          "n": 36,
+          "p50": 12.818,
+          "p95": 32.528
+        },
+        "answered": {
+          "n": 22,
+          "p50": 14.913,
+          "p95": 32.528
+        },
+        "warm": {
+          "n": 35,
+          "p50": 12.896,
+          "p95": 32.528
+        },
+        "warm_single_source": {
+          "n": 15,
+          "p50": 12.974,
+          "p95": 43.691
+        },
+        "load": {
+          "n": 40,
+          "p50": 0.023,
+          "p95": 0.09
+        },
+        "prompt": {
+          "n": 40,
+          "p50": 9.001,
+          "p95": 12.433
+        },
+        "decode": {
+          "n": 40,
+          "p50": 3.054,
+          "p95": 5.912
+        }
+      },
+      "after_targeted_checks": {
+        "status_counts": {
+          "answered": 24,
+          "model_refusal": 10,
+          "verifier_rejected": 2
+        },
+        "complete": 24,
+        "visible_refusals": 6,
+        "correct_refusal": {
+          "numerator": 6,
+          "denominator": 6,
+          "rate": 1.0
+        },
+        "grounded_correctness": {
+          "numerator": 24,
+          "denominator": 30,
+          "rate": 0.8
+        },
+        "claim_support": {
+          "numerator": 25,
+          "denominator": 25,
+          "rate": 1.0
+        },
+        "citation_support": {
+          "numerator": 31,
+          "denominator": 33,
+          "rate": 0.9393939393939394
+        },
+        "exact_span_validity": {
+          "numerator": 33,
+          "denominator": 33,
+          "rate": 1.0
+        },
+        "retrieval_all_required": {
+          "numerator": 26,
+          "denominator": 30,
+          "rate": 0.8666666666666667
+        }
+      }
+    }
+  },
+  "warm_exact_answers_seconds": {
+    "n": 21,
+    "p50": 5.969,
+    "p95": 10.283
+  }
+}
