@@ -1,3 +1,4 @@
+import { demoMode } from '../config'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, Loader2, Zap, ArrowRight } from 'lucide-react'
@@ -108,15 +109,17 @@ export default function LoginPage() {
           </form>
         </div>
 
-        <p className="text-center mt-5 text-xs" style={{ color: '#555' }}>
-          No account?{' '}
-          <Link to="/register" className="transition-colors" style={{ color: '#888' }}
-            onMouseEnter={e => (e.currentTarget.style.color = '#fff')}
-            onMouseLeave={e => (e.currentTarget.style.color = '#888')}
-          >
-            Create one
-          </Link>
-        </p>
+        {!demoMode && (
+          <p className="text-center mt-5 text-xs" style={{ color: '#555' }}>
+            No account?{' '}
+            <Link to="/register" className="transition-colors" style={{ color: '#888' }}
+              onMouseEnter={e => (e.currentTarget.style.color = '#fff')}
+              onMouseLeave={e => (e.currentTarget.style.color = '#888')}
+            >
+              Create one
+            </Link>
+          </p>
+        )}
       </div>
     </div>
   )

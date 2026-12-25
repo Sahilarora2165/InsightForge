@@ -79,7 +79,7 @@ Proof — inspect one successful trace, refusal, timeout and cache hit. Verify I
 Use the existing /api/ask/stream route and authenticated fetch in ChatPage. Reuse JSON preparation, refusal and citation validation. Frame events with a JSON serializer. Distinguish provisional text from validated final output. Discard invalid drafts, support cancellation and persist a completed answer exactly once. Keep JSON fallback.
 Proof — test split UTF-8 frames, quotes, timeout, abort, retry and refusal. Compare final sources and access controls with JSON. Verify first visible output and completion through the actual proxy in a browser.
 
-## [ ] 16 Validate a deployable demo build
+## [x] 16 Validate a deployable demo build
 
 Use isolated Compose volumes and synthetic data. Verify migrations, health and readiness, worker registration, Chroma persistence and Ollama reachability. Document host Ollama setup for Mac and Linux. Pin tested image versions. Disable public registration and privileged demo actions, set resource limits and rate limits, require real configuration outside development.
 Proof — clean build and restart, then automated login, upload, poll, ask, citation, refusal and permission checks. Test a dependency outage and recovery. Document restore and rollback without touching personal data.

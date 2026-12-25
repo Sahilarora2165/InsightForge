@@ -1,3 +1,4 @@
+import { demoMode } from '../config'
 import { useState, useCallback, useRef } from 'react'
 import { useQuery, useQueries, useMutation, useQueryClient, queryOptions } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
@@ -330,12 +331,14 @@ export default function UploadPage() {
                         <RefreshCw size={13} />
                       </button>
                     )}
-                    <button
-                      onClick={() => { if (confirm('Delete this document?')) deleteMutation.mutate(doc.id) }}
-                      disabled={deleteMutation.isPending}
-                      className="btn-danger p-1.5 disabled:opacity-40" title="Delete">
-                      <Trash2 size={13} />
-                    </button>
+                    {!demoMode && (
+                      <button
+                        onClick={() => { if (confirm('Delete this document?')) deleteMutation.mutate(doc.id) }}
+                        disabled={deleteMutation.isPending}
+                        className="btn-danger p-1.5 disabled:opacity-40" title="Delete">
+                        <Trash2 size={13} />
+                      </button>
+                    )}
                   </div>
                 </div>
               )

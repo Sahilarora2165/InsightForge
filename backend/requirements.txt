@@ -34,7 +34,7 @@ markdown>=3.5.0
 chardet>=5.2.0
 
 # Vector Database & Embeddings
-chromadb>=0.4.18
+chromadb==1.5.9
 sentence-transformers>=2.2.2
 
 # RAG & NLP

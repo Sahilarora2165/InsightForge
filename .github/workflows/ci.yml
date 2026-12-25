@@ -8,7 +8,7 @@ on:
 
 env:
   PYTHON_VERSION: "3.11"
-  NODE_VERSION: "20"
+  NODE_VERSION: "24"
 
 jobs:
   # Backend linting and type checking
@@ -50,7 +50,7 @@ jobs:
 
     services:
       redis:
-        image: redis:7-alpine
+        image: redis:7-alpine@sha256:286bd4264adb303147270bb2d735352497e950f7b73b2ca42364d63d7daf61ee
         ports:
           - 6379:6379
         options: >-
@@ -154,43 +154,31 @@ jobs:
   docker-build:
     runs-on: ubuntu-latest
     needs: [backend-test, frontend-build]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-
     steps:
       - uses: actions/checkout@v4
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build backend image
-        uses: docker/build-push-action@v5
-        with:
-          context: ./backend
-          push: false
-          tags: internal-knowledge-hub-backend:test
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Build worker image
-        uses: docker/build-push-action@v5
-        with:
-          context: ./backend
-          file: ./backend/Dockerfile.worker
-          push: false
-          tags: internal-knowledge-hub-worker:test
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Build frontend image
-        uses: docker/build-push-action@v5
-        with:
-          context: ./frontend
-          push: false
-          tags: internal-knowledge-hub-frontend:test
-          build-args: |
-            VITE_API_URL=http://localhost:8000
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+      - name: Validate Compose and build its deployable images
+        run: |
+          fixture=$(mktemp)
+          compose() { docker compose -p insightforge-ci --env-file "$fixture" "$@"; }
+          cleanup() {
+            compose down --volumes
+            rm -f "$fixture"
+          }
+          trap cleanup EXIT
+          for name in POSTGRES_PASSWORD SECRET_KEY JWT_SECRET_KEY; do
+            printf '%s=%s\n' "$name" "$(openssl rand -hex 32)" >> "$fixture"
+          done
+          printf 'DEMO_ORIGIN=http://localhost:8080\n' >> "$fixture"
+          compose config -q
+          compose build backend frontend
+          compose up -d --wait --wait-timeout 90 db
+          compose run --rm --no-deps migrate
+          compose run --rm --no-deps frontend nginx -t
+          compose run --rm --no-deps worker celery -A worker.tasks:celery_app report >/dev/null
 
   # Security scan
   security-scan:

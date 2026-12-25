@@ -1,3 +1,4 @@
+import { demoMode } from '../config'
 import { useState } from 'react'
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -37,7 +38,7 @@ export default function Layout() {
   ]
 
   const filteredNav = navigation.filter(
-    (item) => !item.roles || (user && item.roles.includes(user.role))
+    (item) => !item.roles || (!demoMode && user && item.roles.includes(user.role))
   )
 
   return (

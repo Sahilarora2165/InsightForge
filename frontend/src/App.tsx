@@ -1,3 +1,4 @@
+import { demoMode } from './config'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useAuthStore } from './store/authStore'
 import Layout from './components/Layout'
@@ -27,7 +28,7 @@ function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+      {!demoMode && <Route path="/register" element={<RegisterPage />} />}
       <Route
         path="/"
         element={
@@ -40,14 +41,16 @@ function App() {
         <Route path="collections" element={<CollectionsPage />} />
         <Route path="history" element={<HistoryPage />} />
         <Route path="upload" element={<UploadPage />} />
-        <Route
-          path="admin"
-          element={
-            <PrivateRoute roles={['admin']}>
-              <AdminPage />
-            </PrivateRoute>
-          }
-        />
+        {!demoMode && (
+          <Route
+            path="admin"
+            element={
+              <PrivateRoute roles={['admin']}>
+                <AdminPage />
+              </PrivateRoute>
+            }
+          />
+        )}
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
