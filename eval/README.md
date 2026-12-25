@@ -1,6 +1,6 @@
 # InsightForge evaluation corpus
 
-The 16 source files in `corpus/` are original, fictional Northwind Civic Lab policies authored for InsightForge and distributed under the repository's [MIT license](../LICENSE). They contain no private company material. The historical `evals/` directory is separate from this corpus.
+The 16 source files in `corpus/` are original, fictional Northwind Civic Lab policies authored for InsightForge and distributed under the repository's [MIT license](../LICENSE). They contain no private company material.
 
 | Split | Answerable | Absent | Total |
 | --- | ---: | ---: | ---: |

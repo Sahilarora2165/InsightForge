@@ -64,3 +64,22 @@ temp/
 *.tmp
 .venv312/
 .venv/
+
+# Local scratch and generated frontend files
+/.local/
+/scratch/
+*.local.md
+/frontend/*.tsbuildinfo
+/frontend/vite.config.js
+/frontend/vite.config.d.ts
+
+# Archived personal project files
+/AGENTS.md
+/CLAUDE.md
+/opencode.json
+/IMPLEMENTATION_PLAN.md
+/PROJECT_SPEC.md
+/RAG_QUALITY_PLAN.md
+/FEATURES_AND_METRICS.md
+/evals/
+/taj mahal.pdf
