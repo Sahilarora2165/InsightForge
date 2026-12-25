@@ -1,340 +1,231 @@
 # InsightForge
 
-A production-grade internal knowledge management system that allows employees to ask questions about internal documents and receive grounded answers with exact page/paragraph citations.
+Local-first document Q&A with access-scoped hybrid retrieval, verbatim citations, and evidence-based abstention.
 
-## 🎯 Features
+![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-API-333333?logo=flask&logoColor=white)
+![React and TypeScript](https://img.shields.io/badge/React-TypeScript-3178C6?logo=react&logoColor=white)
+![PostgreSQL 15](https://img.shields.io/badge/PostgreSQL-15-4169E1?logo=postgresql&logoColor=white)
+![Redis 7](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
+![Chroma 1.5.9 client](https://img.shields.io/badge/Chroma-1.5.9%20client-555555)
+![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+[![CI](https://github.com/Sahilarora2165/InsightForge/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Sahilarora2165/InsightForge/actions/workflows/ci.yml)
 
-- **Hybrid RAG Pipeline**: Dense (embeddings) + Sparse (BM25) retrieval with cross-encoder re-ranking
-- **Document Ingestion**: Support for PDF, DOCX, MD, TXT files with async processing
-- **LLM Integration**: Ollama with Llama3 for completely local, air-gap compatible deployment
-- **Role-Based Access**: Admin, Editor, Viewer roles with JWT authentication
-- **Citation Tracking**: Exact page/paragraph citations for every answer
-- **Feedback Loop**: Thumbs up/down for continuous improvement
-- **100% Open Source**: No paid APIs, CPU-friendly, < 4GB RAM
+[Architecture](#architecture) · [Benchmarks](#benchmarks) · [Engineering Highlights](#engineering-highlights) · [Quickstart](#quickstart) · [Reproducibility](#reproducibility) · [Documentation](#documentation)
 
-## 🏗️ Architecture
+## Why InsightForge
+
+A basic RAG demo retrieves a few passages and asks a model to answer. An internal knowledge system also has to enforce document permissions, show inspectable evidence, and handle missing information explicitly. InsightForge applies those checks from document ingestion through answer delivery and saved history.
+
+| Concern | Naive RAG Prototype | InsightForge |
+| --- | --- | --- |
+| Access Control | One shared index searched without user scope | Collection permissions constrain SQL and Chroma before ranking |
+| Citations & Grounding | File names or model-generated references | Validated source IDs and verbatim quotes with an indexed passage in the UI |
+| Unanswerable Queries | Best available matches always reach the model | Evidence admission, explicit refusals, and a distinct unavailable response for rank-only evidence |
+| Streaming & Reliability | Token stream with ad hoc retries | Provisional drafts, a validated final event, and per-user request deduplication |
+
+## Architecture
 
 ```mermaid
-graph TB
-    subgraph Frontend
-        UI[React + Vite + TypeScript]
-        TW[Tailwind CSS]
+flowchart TB
+    UI["React / TypeScript"] --> Edge["Nginx · loopback · rate limits · SSE buffering off"]
+    Edge --> API["Flask API"]
+
+    subgraph Ingest["Async ingestion"]
+        Queue["Redis broker"] --> Worker["Celery worker"]
+        Worker --> Index["Deterministic chunking and embeddings"]
+        Index -->|Persist vectors| Chroma[("Chroma")]
+        Index -->|Commit metadata, chunks and ready version| SQL[("PostgreSQL")]
     end
-    
-    subgraph Backend
-        API[Flask API]
-        AUTH[JWT Auth]
-        RAG[RAG Service]
+
+    subgraph Ask["Authorized retrieval and generation"]
+        Scope["Resolve RBAC scope and verify history"]
+        Scope --> Dense["Nomic embeddings + Chroma search"]
+        Dense --> Sparse["BM25 over authorized SQL chunks"]
+        Dense --> Fusion["Weighted RRF · k=60"]
+        Sparse --> Fusion
+        Fusion --> Rank["MiniLM cross-encoder"]
+        Rank --> Gate["Evidence admission"]
+        Gate --> Generate["Ollama · structured generation"]
+        Generate --> Verify["Verify source IDs and verbatim spans"]
+        Verify --> Response["JSON or authoritative SSE final"]
+        Gate -->|Insufficient evidence or rank-only| Response
     end
-    
-    subgraph Workers
-        CELERY[Celery Workers]
-        INGEST[Document Ingestion]
-    end
-    
-    subgraph Storage
-        DB[(PostgreSQL/SQLite)]
-        REDIS[(Redis)]
-        CHROMA[(ChromaDB)]
-    end
-    
-    subgraph LLM
-        OLLAMA[Ollama]
-        LLAMA[Llama3]
-        EMBED[Embeddings]
-    end
-    
-    UI --> API
-    API --> AUTH
-    API --> RAG
-    API --> CELERY
-    CELERY --> INGEST
-    INGEST --> CHROMA
-    INGEST --> DB
-    RAG --> CHROMA
-    RAG --> OLLAMA
-    OLLAMA --> LLAMA
-    OLLAMA --> EMBED
-    CELERY --> REDIS
+
+    API -->|Upload / reprocess| Queue
+    API -->|Ask| Scope
+    Chroma -.-> Dense
+    SQL -.-> Scope
+    SQL -.-> Sparse
+    Response --> Edge
 ```
 
-## 🚀 Quick Start
+1. **Accept and index.** Flask queues uploads in Redis. Celery extracts and chunks the document, persists embeddings in Chroma, then publishes the searchable version and chunk metadata in PostgreSQL. BM25 builds its index from eligible SQL chunks at query time.
+2. **Authorize and rank.** Flask resolves readable document IDs and rechecks saved history. Nomic dense search and BM25 run sequentially within that scope. Weighted reciprocal rank fusion combines their rankings before MiniLM reranks the candidates.
+3. **Admit evidence and generate.** The evidence gate uses the cross-encoder’s raw logits and a topic-match check. Admitted passages go to Ollama as reference data. Flask validates the returned evidence IDs and quotes against the indexed passages.
+4. **Deliver the result.** JSON and SSE share the preparation and validation path. The browser can display provisional drafts. The `final` event carries the authoritative result, and retries reuse the same request ID.
 
-Use the [isolated Compose demo guide](docs/demo.md) to configure host Ollama, build the images, provision an account and run the live smoke suite. The frontend and API are available through the same loopback URL, `http://localhost:8080` by default.
+## Benchmarks
 
-See the [held-out benchmark](docs/benchmark.md) for retrieval, answer quality, and latency on the fictional policy corpus.
+**20 held-out questions** (16 answerable, 4 absent) across **16 documents and 16 chunks**, with 18 labeled evidence references. Task 17 evaluated the synthetic policy corpus on an **8 GiB Apple M1** with local **Qwen3-4B-Instruct Q4_K_M**, **Nomic-Embed-Text v1.5**, and MPS MiniLM reranking. Settings and thresholds were frozen before the run. Answers and citation support received a case-by-case AI review. Exact spans were also checked against the saved capture and source files.
 
-## 📁 Project Structure
+| Retrieval mode | Completed | Any evidence @5 | Gold references @5 | Recall@5 | MRR@10 | Retrieval p95 | Total p95 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| BM25 | 20/20 | 16/16 | 18/18 | 1.000 | 0.917 | 11.9 ms | — |
+| Dense | 20/20 | 16/16 | 18/18 | 1.000 | 1.000 | 123.3 ms | — |
+| Hybrid RRF | 20/20 | 16/16 | 18/18 | 1.000 | 1.000 | 44.4 ms | — |
+| Hybrid RRF + cross-encoder | 20/20 | 16/16 | 18/18 | 1.000 | 1.000 | 531.7 ms | — |
 
-```
-InternalKnowledgeHub/
-├── frontend/                 # React + Vite + TypeScript
-│   ├── src/
-│   │   ├── api/             # Axios wrappers
-│   │   ├── components/      # React components
-│   │   ├── hooks/           # Custom hooks
-│   │   ├── pages/           # Page components
-│   │   ├── store/           # Zustand state
-│   │   └── types/           # TypeScript types
-│   ├── public/
-│   └── package.json
-├── backend/
-│   ├── app/
-│   │   ├── api/             # Flask blueprints
-│   │   ├── core/            # Config, security, db
-│   │   ├── crud/            # Database operations
-│   │   ├── models/          # SQLAlchemy models
-│   │   ├── schemas/         # Pydantic schemas
-│   │   ├── services/        # Business logic
-│   │   └── main.py          # Flask app
-│   ├── migrations/          # Alembic migrations
-│   ├── tests/               # Pytest tests
-│   ├── requirements.txt
-│   └── Dockerfile
-├── worker/
-│   └── tasks.py             # Celery tasks, shared backend image
-├── docker-compose.yml
-├── .github/workflows/ci.yml
-├── Makefile
-└── README.md
-```
+| Answer metric | Count and rate |
+| --- | ---: |
+| Factually correct answers | 13/16 (81.25%) |
+| Claims supported by citations | 26/30 (86.67%) |
+| Citations supporting a claim | 15/16 (93.75%) |
+| Correct refusals | 4/4 (100.00%) |
+| False refusals | 1/16 (6.25%) |
+| Exact indexed citation spans | 16/16 (100.00%) |
 
-## 🔧 Configuration
+Hybrid RRF reached **1.000 Recall@5 and MRR@10 at 44.4 ms p95**. Reranking took **531.7 ms p95** with the same rank metrics on this split. The authenticated JSON pipeline used reranking, answered 15 requests, and returned five model refusals. Across its 20 uncached requests, p95 was **413.3 ms** for retrieval, **413.5 ms** with preparation, and **8,663.4 ms** end to end. It correctly refused all four absent questions and verified all 16 citation spans. This single synthetic run used a fixed mode order, and answer quality was measured only on the selected pipeline.
 
-### Native Apple Silicon profile
+See the [held-out benchmark report](docs/benchmark.md) for the protocol, model SHA-256 digests, reproduction scripts, and IF-032, where the model refused after the correct passage ranked first and cleared the evidence gate.
 
-Run the backend with `OLLAMA_HOST=http://127.0.0.1:11434` and
-`RAG_RERANKER_DEVICE=mps`. Install the two models listed below before
-starting the backend. On an 8 GB Mac use one backend process, one indexing
-job at a time and `OLLAMA_NUM_PARALLEL=1`. To reduce reloads, start native
-Ollama with `OLLAMA_MAX_LOADED_MODELS=2` if memory permits. Use one resident
-model if the host is under pressure. With the tested Homebrew Ollama 0.40.25
-llama.cpp runner, start an idle native installation with
+## Engineering Highlights
+
+- **Pre-retrieval collection RBAC.** `owner`, `editor`, and `viewer` permissions determine the document allowlist before SQL BM25 scoring or Chroma ranking. Saved conversation evidence is rechecked against current access.
+- **Calibrated abstention.** Weighted RRF supplies rankings. The evidence gate uses the reranker’s separate score space, a development-calibrated raw-logit cutoff of `3.5`, and topic matching. Ollama receives trusted instructions in its `system` field and document passages as reference data.
+- **Verbatim span verification.** The validator resolves citations to authorized indexed chunks and checks each quote against its passage. The source drawer highlights the quote and shows the stored page or paragraph when available.
+- **Idempotent SSE delivery.** The UTF-8 stream reader handles split frames. `draft` events are provisional, `final` is authoritative, and Stop uses `AbortController` to clear the in-flight draft. Retry and JSON fallback reuse `request_id` so a completed answer is saved once per user and ID.
+- **Retryable ingestion.** Celery uses deterministic chunk IDs and publishes readiness only after vectors persist. A newer indexing attempt or deletion prevents an older job from publishing its results.
+- **Observability and versioned caching.** Structured request-ID telemetry records stage latencies. Langfuse export is optional and metadata-only. The opt-in Redis cache serves eligible new-session JSON asks, rechecks scope and citations on a hit, and makes stale keys unreachable when source or access versions change.
+
+## Quickstart
+
+Use Git, Docker with Compose v2, host Ollama, and OpenSSL. Allocate at least 4 GiB to Docker and leave additional memory for Ollama. The live smoke script requires Python 3.10+.
+
+**1. Clone the repository and start Ollama.**
 
 ```sh
-LLAMA_ARG_CACHE_RAM=0 OLLAMA_NUM_PARALLEL=1 OLLAMA_MAX_LOADED_MODELS=2 ollama serve
+git clone https://github.com/Sahilarora2165/InsightForge.git
+cd InsightForge
 ```
 
-Check the runner log for `prompt cache is disabled`. This setting limits
-saved prompt state between requests without changing context capacity.
-Other runners may ignore it. The existing Docker Compose service
-overrides use a different generator and embedding tag.
+On macOS with Docker Desktop, start Ollama in a separate terminal if it is stopped.
 
-For scores below `RAG_RERANKER_MIN_LOGIT`, a matching topic in the selected
-passages can now admit the question. Cited answers still require support in
-the authorized index. The 4,096-token window reserves 512 tokens for a single
-format recovery attempt. Initial outputs use up to 192 or 384 tokens. Dotted
-PDF rows are joined for reading only. Existing indexes and exact highlights
-keep the original page text.
-
-### Environment Variables
-
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `SECRET_KEY` | JWT secret key | (required) |
-| `DATABASE_URL` | Database connection string | `sqlite:///./data/app.db` |
-| `REDIS_URL` | Redis connection string | `redis://redis:6379/0` |
-| `OLLAMA_HOST` | Native Ollama API host | `http://localhost:11434` |
-| `OLLAMA_MODEL` | Native backend generator | `qwen3:4b-instruct-2507-q4_K_M` |
-| `OLLAMA_EMBED_MODEL` | Embedding model | `nomic-embed-text:v1.5` |
-| `CHROMA_PATH` | ChromaDB persistence path | `./data/chroma` |
-| `UPLOAD_PATH` | File upload directory | `./data/uploads` |
-| `JWT_ACCESS_EXPIRES` | Access token expiry (minutes) | `15` |
-| `JWT_REFRESH_EXPIRES` | Refresh token expiry (days) | `7` |
-
-### Request and ingestion traces
-
-Use the `X-Request-ID` response header to find the matching backend logs. JSON
-ask failures and streaming error events include the same ID. Each stage reports
-its duration in milliseconds and its outcome. Cache lookups report hit, miss or
-skipped, and model calls include prompt and completion counts when Ollama supplies
-them. Ingestion attempts have their own correlation IDs in worker logs.
-
-Local timings are available by default. To export stage metadata, set
-`LANGFUSE_ENABLED=true` and supply `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY`
-and `LANGFUSE_SECRET_KEY` for Langfuse Cloud or a compatible self-hosted
-instance. Restart the backend and worker after changing the export settings.
-The SDK sends batches in the background with a one-second export timeout.
-Requests and worker jobs do not wait for a batch to arrive. Stage records contain
-IDs, operation names, durations, outcomes and reported token counts.
-
-### Swapping LLM Models
-
-Pull the new model on the Ollama host, set `OLLAMA_MODEL` in the demo environment file, and rerun `compose up -d --wait` using the function in the [demo guide](docs/demo.md). Rerun the smoke suite after changing the model. An embedding-model change requires rebuilding the document indexes.
-
-### Low VRAM Mode
-
-For systems with limited GPU memory:
-
-```bash
-# In .env
-OLLAMA_KEEP_ALIVE=0
-OLLAMA_NUM_GPU=0
+```sh
+OLLAMA_HOST=127.0.0.1:11434 ollama serve
 ```
 
-## 🧪 Testing
+On Linux with Docker Engine, bind Ollama to the Docker host gateway in a separate terminal. Keep port 11434 restricted to the Docker host interface. For an engine with a custom host gateway, see the [demo guide](docs/demo.md#start-host-ollama).
 
-```bash
-# Run all tests
-make test
-
-# Backend tests only
-make test-backend
-
-# Frontend tests only
-make test-frontend
-
-# With coverage
-make coverage
+```sh
+gateway=$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}')
+OLLAMA_HOST="$gateway:11434" ollama serve
 ```
 
-## 📚 API Documentation
+In the clone terminal on Linux, export the same listener address before pulling. On macOS, use the default Ollama CLI address.
 
-### Authentication
-
-```bash
-# Register
-POST /api/auth/register
-{
-  "email": "user@example.com",
-  "password": "securepass123",
-  "name": "John Doe"
-}
-
-# Login
-POST /api/auth/login
-{
-  "email": "user@example.com",
-  "password": "securepass123"
-}
-# Returns: { "access_token": "...", "refresh_token": "..." }
-
-# Refresh Token
-POST /api/auth/refresh
-Authorization: Bearer <refresh_token>
+```sh
+# Linux only
+gateway=$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}')
+export OLLAMA_HOST="$gateway:11434"
 ```
 
-### Documents
-
-```bash
-# Upload document
-POST /api/documents
-Content-Type: multipart/form-data
-file: <file>
-
-# List documents
-GET /api/documents
-
-# Get document status
-GET /api/documents/{id}
-```
-
-### Ask Questions
-
-```bash
-# Ask a question
-POST /api/ask
-{
-  "question": "What is the vacation policy?",
-  "top_k": 5,
-  "alpha": 0.7
-}
-# Returns: { "answer": "...", "citations": [...], "session_id": "..." }
-```
-
-### Feedback
-
-```bash
-# Submit feedback
-POST /api/feedback
-{
-  "qa_id": "uuid",
-  "thumb": "up"  # or "down"
-}
-```
-
-## 🔒 Security
-
-- JWT access tokens expire in 15 minutes
-- Refresh tokens expire in 7 days
-- Passwords hashed with bcrypt
-- Role-based access control (Admin/Editor/Viewer)
-- CORS hardened for production
-- Input sanitization and validation
-
-## 🐳 Docker Services
-
-| Service | Image | Port |
-|---------|-------|------|
-| frontend | nginx:alpine | 80 |
-| backend | python:3.11-slim | 8000 |
-| worker | python:3.11-slim | - |
-| db | postgres:15-alpine | 5432 |
-| redis | redis:7-alpine | 6379 |
-| ollama | ollama/ollama | 11434 |
-| chroma | chromadb/chroma | 8001 |
-
-## 🛠️ Development
-
-```bash
-# Start in development mode
-make dev
-
-# Run linting
-make lint
-
-# Format code
-make format
-
-# Build images
-make build
-```
-
-## 📊 Acceptance Criteria
-
-- ✅ Upload 10MB PDF → processed within 30s on 4-core CPU
-- ✅ Question with answer on page 4 → citation contains page 4
-- ✅ Answer latency < 3s (excluding LLM think time)
-- ✅ Thumbs feedback stored and shown in admin stats
-- ✅ JWT expires in 15 min, refresh in 7 days
-- ✅ Unit tests > 80% coverage
-- ✅ All services healthy via docker-compose
-
-## 📄 License
-
-MIT License - See LICENSE file for details.
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Create a Pull Request
-
-## 🆘 Troubleshooting
-
-### Ollama not starting
-```bash
-# Check model residency
-ollama ps
-
-# Ensure model is pulled
+```sh
 ollama pull qwen3:4b-instruct-2507-q4_K_M
 ollama pull nomic-embed-text:v1.5
 ```
 
-### Database migration issues
-```bash
-# Reset database
-make db-reset
+**2. Configure and launch the stack.** Use a private Compose env file based on [`.env.demo.example`](.env.demo.example). Its `OLLAMA_HOST` is the container-side address, `http://host.docker.internal:11434`.
 
-# Run migrations manually
-docker exec -it backend flask db upgrade
+```sh
+project="insightforge-smoke-$(date +%Y%m%d%H%M%S)"
+demo_env=$(mktemp)
+chmod 600 "$demo_env"
+for key in POSTGRES_PASSWORD SECRET_KEY JWT_SECRET_KEY; do
+  printf '%s=%s\n' "$key" "$(openssl rand -hex 32)" >> "$demo_env"
+done
+printf 'DEMO_PORT=8080\nDEMO_ORIGIN=http://localhost:8080\n' >> "$demo_env"
+printf 'OLLAMA_HOST=http://host.docker.internal:11434\n' >> "$demo_env"
+
+compose() { env -u OLLAMA_HOST docker compose -p "$project" --env-file "$demo_env" "$@"; }
+
+compose config -q
+compose build backend
+compose up --build -d --wait --wait-timeout 150
+compose ps -a
 ```
 
-### Out of memory
-```bash
-# Start a single native server with a lower residency limit
-OLLAMA_MAX_LOADED_MODELS=1 OLLAMA_NUM_PARALLEL=1 ollama serve
+The backend build supplies the shared local image to the migration and Celery worker services. The demo publishes only Nginx at `127.0.0.1:8080`. Open **http://localhost:8080** for the UI and its same-origin API. PostgreSQL, Redis, Chroma, and Flask run on the Compose network.
+
+**3. Verify readiness and create an account.**
+
+```sh
+curl -fsS http://localhost:8080/health
+curl -fsS http://localhost:8080/ready
+compose exec -T backend alembic current
+compose exec backend flask create-user --role editor editor@example.com 'Demo Editor'
 ```
+
+`/health` checks Nginx liveness. `/ready` checks PostgreSQL, Redis, Chroma, and both Ollama model tags. The migration service should exit successfully. Enter a unique password of at least 16 characters at the account prompt.
+
+**4. Walk through the public-data demo.** Sign in, upload [`expense-claims.txt`](eval/corpus/expense-claims.txt) to your private collection, and wait for **Ready**.
+
+1. **Exact lookup.** Ask “How many calendar days does a domestic traveler have to file a claim after returning?” Expect **14 calendar days**.
+2. **Paraphrase.** In a new chat, ask “I lost the receipt for a $29 purchase. What should I write on the substitute form?” Expect a missing receipt declaration with the **item, merchant, and date**.
+3. **Inspect the citation.** Open the source from the answer and find the highlighted wording in the indexed passage.
+4. **Unanswerable question.** In a new chat, ask “What is the warranty period for the orbital telescope mirror?” Expect an evidence-based refusal with no citations.
+
+See the [90-second walkthrough](docs/demo.md#90-second-walkthrough) for a presentation sequence and an example request trace.
+
+## Reproducibility
+
+### Tests and CI
+
+The local baseline is **242 backend tests** with isolated Redis and **16 frontend tests**. Use Python 3.11+ and Node.js 20+ for local testing. The Compose and CI frontend builds use Node.js 24.
+
+**Backend** from the repository root. Run an isolated Redis instance at `127.0.0.1:6379` for the cache tests.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r backend/requirements.txt pytest==9.2.0 pytest-cov==7.1.0 ruff==0.17.8 mypy==2.5.0
+(
+  cd backend
+  REDIS_URL=redis://127.0.0.1:6379/0 python -m pytest -q --cov=app --cov-report=term
+  ruff check .
+  python -m mypy app --ignore-missing-imports
+)
+```
+
+**Frontend** from the repository root.
+
+```sh
+(
+  cd frontend
+  npm ci
+  npm run lint
+  npm run type-check
+  npm run build
+  npm test -- --run
+)
+```
+
+[GitHub Actions](https://github.com/Sahilarora2165/InsightForge/actions/workflows/ci.yml) runs backend lint and tests, frontend lint and build, and Compose image and startup checks. The workflow reports mypy and dependency audit findings as non-blocking.
+
+### Regenerate the held-out tables
+
+The renderer reads [the saved JSONL capture](eval/results/held-out.jsonl) and [case review](eval/results/held-out-review.json). Run this from the repository root. An empty diff confirms a byte-for-byte match without rerunning inference.
+
+```sh
+python3 eval/held_out_report.py > /tmp/insightforge-held-out-tables.md
+sed -n '/^<!-- BEGIN GENERATED BENCHMARK TABLES -->$/,/^<!-- END GENERATED BENCHMARK TABLES -->$/p' docs/benchmark.md \
+  | diff - /tmp/insightforge-held-out-tables.md
+```
+
+## Documentation
+
+| Reference | Contents |
+| --- | --- |
+| [Benchmark](docs/benchmark.md) | Held-out results, model digests, latency definitions, and failure analysis |
+| [Demo and operations](docs/demo.md) | Host Ollama setup, live smoke checks, restore, and rollback |
+| [Testing](docs/testing.md) | Local test setup and focused verification for permissions, citations, caching, and streaming |

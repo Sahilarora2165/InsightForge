@@ -17,7 +17,7 @@ ruff format --check tests
 
 The first run needs network access if the `cl100k_base` tokenizer data is absent from the tiktoken cache. Tests use a per-test in-memory SQLite database and temporary directories. The JSON ask tests run the Flask route, RAG pipeline and history persistence with deterministic search, reranking and Ollama fixtures. They assert HTTP 200 with citations and HTTP 500 on a generation service failure in separate tests. The failure must leave no history row. Redis, Chroma and Ollama services are unnecessary for these tests.
 
-Repo-wide `ruff check .`, `ruff format --check .` and `python -m mypy app --ignore-missing-imports` have inherited findings. These are separate from the passing checks on the test files. GitHub Actions workflow changes and PR gates are deferred to the final stage. That work includes correcting the worker build context in Actions and verifying image jobs on PRs.
+For the full 242-test backend suite, set `REDIS_URL` to a disposable Redis instance before running pytest. CI also checks the shared backend and worker image and the Compose demo. The workflow treats mypy findings as non-blocking.
 
 ## Frontend
 

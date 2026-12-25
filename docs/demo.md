@@ -4,8 +4,8 @@ Use Docker Engine with Compose v2 or newer, Python 3.10+, and host Ollama. Alloc
 
 ## Start host Ollama
 
-- **macOS with Docker Desktop:** start `OLLAMA_HOST=127.0.0.1:11434 ollama serve` if Ollama is stopped. Docker Desktop routes `host.docker.internal` to the host, including a loopback Ollama listener. [Docker Desktop host networking](https://docs.docker.com/desktop/features/networking/networking-how-tos/#connect-a-container-to-a-service-on-the-host)
-- **Linux with Docker Engine:** get the Docker bridge gateway with `docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}'`. Start Ollama with `OLLAMA_HOST=<bridge-gateway>:11434 ollama serve`. Compose maps `host.docker.internal` to the engine's host gateway. If the engine uses a custom host gateway, bind Ollama to that address instead. Restrict the listener to Docker's host interface and keep port 11434 inaccessible from external interfaces. [Compose host gateway](https://docs.docker.com/compose/how-tos/networking/#custom-dns-with-extra_hosts)
+- **macOS with Docker Desktop:** start `OLLAMA_HOST=127.0.0.1:11434 ollama serve` if Ollama is stopped. Docker Desktop routes `host.docker.internal` to the host, including a loopback Ollama listener. [Docker Desktop host networking](https://docs.docker.com/desktop/features/networking/networking-how-tos/)
+- **Linux with Docker Engine:** get the Docker bridge gateway with `docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}'`. Start Ollama with `OLLAMA_HOST=<bridge-gateway>:11434 ollama serve`. Compose maps `host.docker.internal` to the engine's host gateway. If the engine uses a custom host gateway, bind Ollama to that address instead. Restrict the listener to Docker's host interface and keep port 11434 inaccessible from external interfaces. [Compose host gateway](https://docs.docker.com/compose/how-tos/networking/)
 
 Pull the configured models from the host. On Linux, set `OLLAMA_HOST` for the CLI to the same bridge address used by the server.
 
@@ -26,7 +26,7 @@ for key in POSTGRES_PASSWORD SECRET_KEY JWT_SECRET_KEY; do
   printf '%s=%s\n' "$key" "$(openssl rand -hex 32)" >> "$demo_env"
 done
 printf 'DEMO_PORT=8080\nDEMO_ORIGIN=http://localhost:8080\n' >> "$demo_env"
-compose() { docker compose -p "$project" --env-file "$demo_env" "$@"; }
+compose() { env -u OLLAMA_HOST docker compose -p "$project" --env-file "$demo_env" "$@"; }
 
 compose config -q
 compose build --no-cache backend frontend
@@ -46,6 +46,23 @@ compose exec backend flask create-user --role editor editor@example.com 'Demo Ed
 ```
 
 Public registration is closed. Demo mode blocks admin routes, document deletion and reprocessing, collection deletion and sharing changes, account edits, and metrics. Users retain their own private collections and can upload, ask and download sources. The proxy enforces per-peer limits of 10 API requests per second, 10 authentication requests per minute and 15 upload/ask requests per minute, each with a small burst. HTTP 429 includes `Retry-After`. This is a local or tunneled demo. If operated through a TLS gateway, retain the local bind, restrict ingress and account for clients sharing one proxy address.
+
+## 90-second walkthrough
+
+Prepare the demo account and index the [synthetic expense policy](../eval/corpus/expense-claims.txt) before starting.
+
+| Time | Show |
+| --- | --- |
+| 0–15s | Open the private collection and show the policy marked **Ready**. |
+| 15–40s | Ask how many calendar days a domestic traveler has to file a claim after returning. The policy says **14 calendar days**. Open the citation to show the highlighted wording. |
+| 40–65s | Start a fresh chat and ask what to write on the substitute form for a lost $29 receipt. The policy calls for a declaration with the item, merchant, and date. |
+| 65–90s | Start a fresh chat and ask about an orbital telescope mirror warranty. Show the refusal and empty sources, then open the [benchmark](benchmark.md) for the measured results. |
+
+This excerpt from the saved IF-032 benchmark capture illustrates how the answer route exposes a downstream refusal. It contains only stage timings and the outcome.
+
+```json
+{"http_status": 200, "status": "model_refusal", "top_logit": 5.325, "generation_attempts": 1, "retrieval_ms": 216.4, "total_ms": 5299.5}
+```
 
 ## Clean restore and rollback
 
