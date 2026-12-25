@@ -31,7 +31,9 @@ def _document_payload(
 ) -> dict[str, object]:
     return {
         **document.to_dict(),
-        "can_reprocess": writable and actor.role in REPROCESS_ROLES,
+        "can_reprocess": (
+            current_app.config["ENVIRONMENT"] != "demo" and writable and actor.role in REPROCESS_ROLES
+        ),
     }
 
 

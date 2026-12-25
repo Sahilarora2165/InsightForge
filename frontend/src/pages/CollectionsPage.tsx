@@ -1,3 +1,4 @@
+import { demoMode } from '../config'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -169,7 +170,7 @@ export default function CollectionsPage() {
                     <button onClick={() => startEdit(collection)} className="btn-ghost p-1.5" title="Edit">
                       <Edit2 size={13} />
                     </button>
-                    {!collection.is_default && (
+                    {!demoMode && !collection.is_default && (
                       <button
                         onClick={() => { if (confirm(`Delete "${collection.name}"?`)) deleteMutation.mutate(collection.id) }}
                         disabled={deleteMutation.isPending}

@@ -2,9 +2,13 @@
 Application Configuration
 """
 from datetime import timedelta
+from typing import Literal, Self
+from urllib.parse import urlsplit
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
 
 
 class Settings(BaseSettings):
@@ -14,10 +18,12 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
         case_sensitive=True,
-        extra="ignore"  # Ignore extra fields in .env
+        extra="ignore",
+        hide_input_in_errors=True,
     )
 
     # Application
+    ENVIRONMENT: Literal["development", "testing", "demo", "production"] = "development"
     APP_NAME: str = "InternalKnowledgeHub"
     DEBUG: bool = False
     SECRET_KEY: str = "your-super-secret-key-change-in-production"
@@ -86,6 +92,56 @@ class Settings(BaseSettings):
 
     # Logging
     LOG_LEVEL: str = "INFO"
+
+    @model_validator(mode="after")
+    def validate_deployment(self) -> Self:
+        if self.ENVIRONMENT in ("development", "testing"):
+            return self
+
+        secrets = (self.SECRET_KEY, self.JWT_SECRET_KEY)
+        if (
+            self.DEBUG
+            or len(set(secrets)) != 2
+            or self.SECRET_KEY == type(self).model_fields["SECRET_KEY"].default
+            or self.JWT_SECRET_KEY == type(self).model_fields["JWT_SECRET_KEY"].default
+            or any(len(key.strip()) < 32 for key in secrets)
+        ):
+            raise ValueError("Deployment requires debug off and two distinct non-default secrets of at least 32 characters")
+
+        try:
+            database = make_url(self.DATABASE_URL)
+        except ArgumentError:
+            raise ValueError("Deployment requires a valid PostgreSQL URL") from None
+        if (
+            database.get_backend_name() != "postgresql"
+            or not database.host
+            or not database.database
+            or not database.username
+            or len(database.password or "") < 24
+        ):
+            raise ValueError("Deployment requires PostgreSQL with a non-default password of at least 24 characters")
+
+        for value in (self.REDIS_URL, self.CELERY_BROKER_URL, self.CELERY_RESULT_BACKEND):
+            url = urlsplit(value)
+            if url.scheme not in ("redis", "rediss") or url.hostname in (None, "localhost", "127.0.0.1", "::1"):
+                raise ValueError("Deployment requires explicit Redis and Celery service URLs")
+        if (
+            urlsplit(self.OLLAMA_HOST).scheme not in ("http", "https")
+            or urlsplit(self.OLLAMA_HOST).hostname in (None, "localhost", "127.0.0.1", "::1")
+            or self.CHROMA_HOST in ("", "localhost", "127.0.0.1", "::1")
+        ):
+            raise ValueError("Deployment requires explicit Chroma and Ollama service addresses")
+        if (
+            self.CORS_ORIGINS == type(self).model_fields["CORS_ORIGINS"].default
+            or any(
+                urlsplit(origin).scheme not in ("http", "https")
+                or not urlsplit(origin).hostname
+                or "*" in origin
+                for origin in self.cors_origins_list
+            )
+        ):
+            raise ValueError("Deployment requires explicit browser origins")
+        return self
 
     @property
     def ollama_url(self) -> str:

@@ -8,7 +8,8 @@ down_revision = "da04490af318"
 branch_labels = None
 depends_on = None
 
-documents = sa.table("documents", sa.column("status"), sa.column("index_attempt"))
+status_type = sa.Enum("PENDING", "PROCESSING", "PROCESSED", "FAILED", name="documentstatus")
+documents = sa.table("documents", sa.column("status", status_type), sa.column("index_attempt"))
 
 
 def upgrade() -> None:
@@ -18,8 +19,8 @@ def upgrade() -> None:
     for previous in ("PROCESSED", "PROCESSING"):
         op.execute(
             documents.update()
-            .where(documents.c.status == previous)
-            .values(status="FAILED", index_attempt=f"legacy-{previous.lower()}")
+            .where(documents.c.status == sa.cast(previous, status_type))
+            .values(status=sa.cast("FAILED", status_type), index_attempt=f"legacy-{previous.lower()}")
         )
 
 
@@ -28,10 +29,10 @@ def downgrade() -> None:
         op.execute(
             documents.update()
             .where(
-                documents.c.status == "FAILED",
+                documents.c.status == sa.cast("FAILED", status_type),
                 documents.c.index_attempt == f"legacy-{previous.lower()}",
             )
-            .values(status=previous)
+            .values(status=sa.cast(previous, status_type))
         )
     op.drop_column("documents", "index_attempt")
     op.drop_column("documents", "index_version")

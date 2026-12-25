@@ -32,12 +32,7 @@ npm test -- --run
 
 ## Worker image
 
-Run from the repository root with Docker running. The worker Dockerfile copies files from both `backend/` and `worker/`.
-
-```sh
-docker compose config -q
-docker build -f worker/Dockerfile .
-```
+The worker and API share the image built from the repository root using `backend/Dockerfile`. Follow the [demo guide](demo.md) for the Compose configuration, clean build and live checks.
 
 ## Document and collection permissions
 
@@ -110,7 +105,7 @@ From `backend/`, run `python -m pytest -q tests/test_document_readiness.py tests
 
 ## Queued uploads and reprocessing
 
-Run `docker compose up --build` with the database migrated to the current head. The API and worker share the broker, database, and `/app/data/uploads` volume. Compose runs `celery -A worker.tasks:celery_app`. For host development, use the same absolute `UPLOAD_PATH`, database URL and broker URL in both processes.
+Start the services with the [isolated Compose configuration](demo.md). The migration service upgrades PostgreSQL before the API and worker start. The API and worker share the broker, database, and `/app/data/uploads` volume. Compose runs `celery -A worker.tasks:celery_app`. For host development, use the same absolute `UPLOAD_PATH`, database URL and broker URL in both processes.
 
 `POST /api/documents` and `POST /api/documents/<id>/reprocess` return HTTP 202 with the document ID and its current status after dispatch. The API reports `pending` for queued work. A duplicate of a ready document returns HTTP 200. If the broker rejects a job before the worker claims it, the API returns HTTP 503 and retains the file in `failed` state. Upload the same file again or use an authorized reprocess request to retry. A worker retries recoverable failures at most three times with 1, 2 and 4 second delays. Scheduled retries remain queued. Invalid documents fail without retry. [Celery task retry documentation](https://docs.celeryq.dev/en/stable/userguide/tasks.html#retrying)
 

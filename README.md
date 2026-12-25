@@ -60,44 +60,7 @@ graph TB
 
 ## 🚀 Quick Start
 
-### Prerequisites
-
-- Docker & Docker Compose
-- Git
-- 8GB+ RAM recommended (4GB minimum)
-
-### Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/your-org/InternalKnowledgeHub.git
-cd InternalKnowledgeHub
-
-# Copy environment file
-cp .env.example .env
-
-# Start all services
-make up
-
-# Or without make:
-docker-compose up -d
-```
-
-### Access Points
-
-| Service | URL |
-|---------|-----|
-| Frontend | http://localhost:80 |
-| API | http://localhost:8000 |
-| API Docs | http://localhost:8000/docs |
-| Ollama | http://localhost:11434 |
-
-### Default Admin Credentials
-
-```
-Email: admin@internal.local
-Password: changeme123
-```
+Use the [isolated Compose demo guide](docs/demo.md) to configure host Ollama, build the images, provision an account and run the live smoke suite. The frontend and API are available through the same loopback URL, `http://localhost:8080` by default.
 
 ## 📁 Project Structure
 
@@ -127,8 +90,7 @@ InternalKnowledgeHub/
 │   ├── requirements.txt
 │   └── Dockerfile
 ├── worker/
-│   ├── tasks.py             # Celery tasks
-│   └── Dockerfile
+│   └── tasks.py             # Celery tasks, shared backend image
 ├── docker-compose.yml
 ├── .github/workflows/ci.yml
 ├── Makefile
@@ -196,16 +158,7 @@ IDs, operation names, durations, outcomes and reported token counts.
 
 ### Swapping LLM Models
 
-```bash
-# Pull a different model
-docker exec -it ollama ollama pull mistral:7b
-
-# Update .env
-OLLAMA_MODEL=mistral:7b
-
-# Restart backend
-docker-compose restart backend worker
-```
+Pull the new model on the Ollama host, set `OLLAMA_MODEL` in the demo environment file, and rerun `compose up -d --wait` using the function in the [demo guide](docs/demo.md). Rerun the smoke suite after changing the model. An embedding-model change requires rebuilding the document indexes.
 
 ### Low VRAM Mode
 

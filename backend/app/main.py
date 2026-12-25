@@ -5,7 +5,8 @@ import logging
 import os
 import time
 
-from flask import Flask, g, jsonify, request
+import click
+from flask import Flask, abort, g, jsonify, request
 from flask_compress import Compress
 from flask_cors import CORS
 
@@ -24,7 +25,7 @@ api_metrics = {
 }
 
 
-def create_app(config_name: str = None) -> Flask:
+def create_app(config_name: str | None = None) -> Flask:
     app = Flask(__name__)
 
     Compress(app)
@@ -50,15 +51,58 @@ def create_app(config_name: str = None) -> Flask:
         expose_headers=["X-Request-ID"],
     )
 
+    register_timing_middleware(app)
+    register_deployment_controls(app)
     register_blueprints(app)
     register_error_handlers(app)
     register_health_endpoints(app)
-    register_timing_middleware(app)
 
     os.makedirs(settings.UPLOAD_PATH, exist_ok=True)
     os.makedirs(settings.CHROMA_PATH, exist_ok=True)
 
     return app
+
+
+def register_deployment_controls(app: Flask) -> None:
+    @app.before_request
+    def enforce_deployment_permissions() -> None:
+        if request.endpoint == "auth.register" and app.config["ENVIRONMENT"] in ("demo", "production"):
+            abort(403)
+        if app.config["ENVIRONMENT"] == "demo" and (
+            request.blueprint == "admin"
+            or request.endpoint in {
+                "documents.reprocess_document", "documents.delete_document",
+                "collections.delete_collection", "collections.add_member",
+                "collections.remove_member", "auth.change_password",
+                "auth.update_current_user", "metrics",
+            }
+        ):
+            abort(403)
+
+    @app.cli.command("create-user")
+    @click.argument("email")
+    @click.argument("name")
+    @click.option("--role", type=click.Choice(["admin", "editor", "viewer"]), default="viewer")
+    @click.option("--password", prompt=True, hide_input=True, confirmation_prompt=True,
+                  envvar="INSIGHTFORGE_USER_PASSWORD")
+    def create_user(email: str, name: str, role: str, password: str) -> None:
+        """Provision an account and its private collection from the operator console."""
+        from pydantic import ValidationError
+
+        from app.models import UserRole
+        from app.schemas import UserRegisterRequest
+        from app.services.auth import AuthService
+
+        if len(password) < 16 or len(password.encode("utf-8")) > 72:
+            raise click.ClickException("Use a password of at least 16 characters and at most 72 bytes")
+        try:
+            data = UserRegisterRequest(email=email, name=name, password=password)
+            AuthService.register_user(data.email, data.password, data.name, UserRole(role))
+        except ValidationError:
+            raise click.ClickException("Invalid account details") from None
+        except ValueError as error:
+            raise click.ClickException(str(error)) from None
+        click.echo("Account provisioned")
 
 
 def register_timing_middleware(app: Flask) -> None:
@@ -175,7 +219,8 @@ def register_health_endpoints(app: Flask) -> None:
         checks = {
             'database': check_database(),
             'ollama': check_ollama(),
-            'redis': check_redis()
+            'redis': check_redis(),
+            'chroma': check_chroma(),
         }
         all_ready = all(checks.values())
         return jsonify({'ready': all_ready, 'checks': checks}), 200 if all_ready else 503
@@ -191,19 +236,33 @@ def check_database() -> bool:
 
 def check_ollama() -> bool:
     import requests
+
     try:
-        response = requests.get(f"{settings.OLLAMA_HOST}/api/tags", timeout=5)
-        return response.status_code == 200
+        response = requests.get(f"{settings.OLLAMA_HOST}/api/tags", timeout=2)
+        response.raise_for_status()
+        model_names = {model["name"] for model in response.json()["models"]}
+        required = {settings.OLLAMA_MODEL, settings.OLLAMA_EMBED_MODEL}
+        return all((name if ":" in name else f"{name}:latest") in model_names for name in required)
     except Exception:
+        return False
+
+
+def check_chroma() -> bool:
+    import requests
+
+    try:
+        url = f"http://{settings.CHROMA_HOST}:{settings.CHROMA_PORT}/api/v2/heartbeat"
+        return requests.get(url, timeout=2).status_code == 200
+    except requests.RequestException:
         return False
 
 
 def check_redis() -> bool:
     try:
         import redis
-        r = redis.from_url(settings.REDIS_URL)
-        r.ping()
-        return True
+
+        with redis.from_url(settings.REDIS_URL, socket_timeout=2, socket_connect_timeout=2) as client:
+            return bool(client.ping())
     except Exception:
         return False
 

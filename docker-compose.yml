@@ -1,156 +1,162 @@
+x-app: &app
+  image: ${COMPOSE_PROJECT_NAME:-insightforge}-app:${DEMO_IMAGE_TAG:-local}
+  environment:
+    ENVIRONMENT: demo
+    SECRET_KEY: ${SECRET_KEY:?Set a unique SECRET_KEY in the demo env file}
+    JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set a unique JWT_SECRET_KEY in the demo env file}
+    DATABASE_URL: postgresql://insightforge:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD to random hex}@db:5432/insightforge
+    REDIS_URL: redis://redis:6379/0
+    CELERY_BROKER_URL: redis://redis:6379/0
+    CELERY_RESULT_BACKEND: redis://redis:6379/0
+    OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+    OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:4b-instruct-2507-q4_K_M}
+    OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-nomic-embed-text:v1.5}
+    CHROMA_HOST: chroma
+    CHROMA_PORT: "8000"
+    CHROMA_PATH: /app/data/chroma
+    UPLOAD_PATH: /app/data/uploads
+    CORS_ORIGINS: ${DEMO_ORIGIN:?Set DEMO_ORIGIN to the frontend URL}
+    RAG_RERANKER_DEVICE: cpu
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  security_opt:
+    - no-new-privileges:true
+  init: true
+  pids_limit: 128
+  restart: unless-stopped
+
 services:
-  # PostgreSQL Database
   db:
-    image: postgres:15-alpine
-    container_name: knowledge_hub_db
+    image: postgres:15-alpine@sha256:09e4f20b14ddb3dfe3a0c825b206032aaf8f28300ba2070c0b60fc1c10c6abc7
     restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: knowledge_hub
+      POSTGRES_USER: insightforge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD to random hex}
+      POSTGRES_DB: insightforge
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
+    cpus: 1
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
 
-  # Redis (Celery Broker)
   redis:
-    image: redis:7-alpine
-    container_name: knowledge_hub_redis
+    image: redis:7-alpine@sha256:286bd4264adb303147270bb2d735352497e950f7b73b2ca42364d63d7daf61ee
     restart: unless-stopped
-    ports:
-      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
     volumes:
       - redis_data:/data
+    cpus: 0.5
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
 
-  # Ollama LLM - Use host machine's Ollama (not in Docker)
-  # Commented out - run ollama serve locally instead
-  # ollama:
-  #   image: ollama/ollama:latest
-  #   container_name: knowledge_hub_ollama
-  #   restart: unless-stopped
-  #   ports:
-  #     - "11434:11434"
-  #   volumes:
-  #     - ollama_data:/root/.ollama
-  #   environment:
-  #     - OLLAMA_KEEP_ALIVE=5m
-  #     - OLLAMA_NUM_PARALLEL=1
-  #     - OLLAMA_MAX_LOADED_MODELS=1
-  #   mem_limit: 6g
-  #   entrypoint: ["/bin/sh", "-c"]
-  #   command:
-  #     - |
-  #       OLLAMA_CONTEXT_LENGTH=512 ollama serve
-  #       sleep 10
-  #       ollama pull llama3.2:1b
-  #       ollama pull nomic-embed-text
-  #       wait
-
-  # ChromaDB Vector Database
   chroma:
-    image: chromadb/chroma:latest
-    container_name: knowledge_hub_chroma
+    image: chromadb/chroma@sha256:1e0b73a187a28757c572acba508c46f48c9e8b0acaf5c20e6d95cdedce1acdf6
     restart: unless-stopped
-    ports:
-      - "8001:8000"
     volumes:
-      - chroma_data:/chroma/chroma
-    environment:
-      - ANONYMIZED_TELEMETRY=False
+      - chroma_data:/data
+    cpus: 1
+    mem_limit: 512m
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/8000
+          printf 'GET /api/v2/heartbeat HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3
+          read -r protocol status reason <&3
+          test "$$status" = 200
+      interval: 5s
+      timeout: 3s
+      retries: 12
 
-  # Flask Backend API
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: knowledge_hub_backend
-    restart: unless-stopped
-    ports:
-      - "8000:8000"
-    environment:
-      - FLASK_APP=app.main:create_app
-      - FLASK_ENV=development
-      - DEBUG=true
-      - LOG_LEVEL=DEBUG
-      - SECRET_KEY=${SECRET_KEY:-your-super-secret-key-change-in-production}
-      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-your-jwt-secret-key-change-in-production}
-      - DATABASE_URL=postgresql://postgres:postgres@db:5432/knowledge_hub
-      - REDIS_URL=redis://redis:6379/0
-      - CELERY_BROKER_URL=${CELERY_BROKER_URL:-redis://redis:6379/0}
-      - CELERY_RESULT_BACKEND=${CELERY_RESULT_BACKEND:-redis://redis:6379/0}
-      - CELERY_BROKER_TIMEOUT=${CELERY_BROKER_TIMEOUT:-3}
-      - LANGFUSE_ENABLED=${LANGFUSE_ENABLED:-false}
-      - LANGFUSE_BASE_URL=${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
-      - LANGFUSE_PUBLIC_KEY=${LANGFUSE_PUBLIC_KEY:-}
-      - LANGFUSE_SECRET_KEY=${LANGFUSE_SECRET_KEY:-}
-      - OLLAMA_HOST=http://host.docker.internal:11434
-      - OLLAMA_MODEL=llama3.2:latest
-      - OLLAMA_EMBED_MODEL=nomic-embed-text
-      - CHROMA_HOST=chroma
-      - CHROMA_PORT=8000
-      - CHROMA_PATH=/app/data/chroma
-      - UPLOAD_PATH=/app/data/uploads
-      - CORS_ORIGINS=http://localhost:80,http://localhost:3000,http://localhost
-    volumes:
-      - backend_data:/app/data
+  migrate:
+    <<: *app
+    restart: "no"
+    command: ["alembic", "upgrade", "head"]
     depends_on:
-      - db
-      - redis
-      - chroma
+      db:
+        condition: service_healthy
+    cpus: 1
+    mem_limit: 768m
 
-  # Celery Worker
-  worker:
+  backend:
+    <<: *app
     build:
       context: .
-      dockerfile: ./worker/Dockerfile
-    container_name: knowledge_hub_worker
-    restart: unless-stopped
-    environment:
-      - CELERY_BROKER_URL=${CELERY_BROKER_URL:-redis://redis:6379/0}
-      - CELERY_RESULT_BACKEND=${CELERY_RESULT_BACKEND:-redis://redis:6379/0}
-      - CELERY_BROKER_TIMEOUT=${CELERY_BROKER_TIMEOUT:-3}
-      - LANGFUSE_ENABLED=${LANGFUSE_ENABLED:-false}
-      - LANGFUSE_BASE_URL=${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
-      - LANGFUSE_PUBLIC_KEY=${LANGFUSE_PUBLIC_KEY:-}
-      - LANGFUSE_SECRET_KEY=${LANGFUSE_SECRET_KEY:-}
-      - DATABASE_URL=postgresql://postgres:postgres@db:5432/knowledge_hub
-      # Use host.docker.internal to connect to Ollama on your Mac
-      - OLLAMA_HOST=http://host.docker.internal:11434
-      - OLLAMA_MODEL=llama3.2:latest
-      - OLLAMA_EMBED_MODEL=nomic-embed-text
-      - CHROMA_HOST=chroma
-      - CHROMA_PORT=8000
-      - CHROMA_PATH=/app/data/chroma
-      - UPLOAD_PATH=/app/data/uploads
+      dockerfile: backend/Dockerfile
     volumes:
-      - backend_data:/app/data
+      - uploads:/app/data/uploads
+    cpus: 2
+    mem_limit: 1536m
     depends_on:
-      - db
-      - redis
-      - backend
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      chroma:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready', timeout=8).close()"]
+      interval: 10s
+      timeout: 10s
+      start_period: 30s
+      retries: 12
 
-  # React Frontend
+  worker:
+    <<: *app
+    command: ["celery", "-A", "worker.tasks:celery_app", "worker", "--loglevel=info", "--concurrency=1", "--hostname=ingest@%h"]
+    volumes:
+      - uploads:/app/data/uploads
+    cpus: 1
+    mem_limit: 1024m
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      chroma:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - |
+          tasks=$$(celery -A worker.tasks:celery_app inspect registered --destination "ingest@$$HOSTNAME" --timeout=3) &&
+          printf '%s\n' "$$tasks" | grep -Fq worker.tasks.process_document &&
+          printf '%s\n' "$$tasks" | grep -Fq worker.tasks.reprocess_document
+      interval: 15s
+      timeout: 8s
+      start_period: 20s
+      retries: 8
+
   frontend:
     build:
       context: ./frontend
-      dockerfile: Dockerfile
-      args:
-        - VITE_API_URL=http://localhost:8000
-    container_name: knowledge_hub_frontend
+    image: ${COMPOSE_PROJECT_NAME:-insightforge}-frontend:${DEMO_IMAGE_TAG:-local}
     restart: unless-stopped
     ports:
-      - "80:80"
+      - "127.0.0.1:${DEMO_PORT:-8080}:80"
+    cpus: 0.5
+    mem_limit: 128m
     depends_on:
-      - backend
+      backend:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
 
 volumes:
   postgres_data:
   redis_data:
-  ollama_data:
   chroma_data:
-  backend_data:
-
-networks:
-  default:
-    name: knowledge_hub_network
+  uploads:

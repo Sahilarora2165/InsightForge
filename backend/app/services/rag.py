@@ -11,7 +11,7 @@ from contextlib import closing, nullcontext
 from dataclasses import asdict, dataclass, replace
 from functools import cache, cached_property
 from threading import Lock
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 import chromadb
 import requests
@@ -20,10 +20,8 @@ from chromadb.api.types import LiteralValue, Metadatas, Where
 from chromadb.config import Settings as ChromaSettings
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from rank_bm25 import BM25Okapi
-from sentence_transformers import CrossEncoder
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from torch.nn import Identity
 from werkzeug.exceptions import Conflict
 
 from app.core.config import settings
@@ -56,6 +54,9 @@ from app.services.claim_grounding import (
     unsupported_actor,
 )
 from app.services.permissions import document_scope
+
+if TYPE_CHECKING:
+    from sentence_transformers import CrossEncoder
 
 logger = logging.getLogger(__name__)
 
@@ -325,7 +326,7 @@ class VerifiedAnswer:
 
 
 class RAGService:
-    _cross_encoder: CrossEncoder | None = None
+    _cross_encoder: "CrossEncoder | None" = None
     _cross_encoder_loaded = False
     _cross_encoder_lock = Lock()
 
@@ -349,12 +350,15 @@ class RAGService:
         )
 
     @property
-    def cross_encoder(self) -> CrossEncoder | None:
+    def cross_encoder(self) -> "CrossEncoder | None":
         """Lazy load cross-encoder only when needed."""
         if not self._cross_encoder_loaded:
             with self._cross_encoder_lock:
                 if not self._cross_encoder_loaded:
                     try:
+                        from sentence_transformers import CrossEncoder
+                        from torch.nn import Identity
+
                         logger.info(
                             "Loading cross-encoder %s", settings.RAG_RERANKER_MODEL
                         )
