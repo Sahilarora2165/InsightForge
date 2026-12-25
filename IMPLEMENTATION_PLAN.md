@@ -64,7 +64,7 @@ Proof — unit-test scoring on known examples. Review development outputs with e
 
 The accepted RAG checkpoint is `8255fab`. Its live development evaluation reached 139/146 correct outcomes, with one new false refusal on a public-PDF question. See [the RAG quality handoff](docs/RAG_QUALITY_PROGRESS.md#accepted-rag-checkpoint) for the comparison and open limitations.
 
-## [ ] 13 Add versioned Redis caching
+## [x] 13 Add versioned Redis caching
 
 Replace the process-local answer dictionary with opt-in exact-match JSON caching. Recheck access first. Key by user, authorized scope and version, question, model, prompt and retrieval settings. Bypass contextual follow-ups. Invalidate on document or membership changes including All Documents. Limit TTL and payload size. Restore BM25 caching only if measured useful, using safe data formats.
 Proof — two processes share a hit. Verify misses after edits, deletion, revocation, changed settings and new context. Redis outage or corrupt data falls back to normal retrieval. Compare warm and cold latency separately.
