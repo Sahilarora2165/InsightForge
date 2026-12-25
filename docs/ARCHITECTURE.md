@@ -109,7 +109,7 @@ This document describes the architecture of InternalKnowledgeHub, a production-g
 | Validation | Pydantic v2 | Request/Response validation |
 | Auth | Flask-JWT-Extended | JWT authentication |
 | Task Queue | Celery | Async task processing |
-| Caching | Redis | Session & semantic cache |
+| Caching | Redis | Session & opt-in versioned exact-answer cache |
 
 ### AI/ML Pipeline
 

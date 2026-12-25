@@ -31,6 +31,9 @@ class Settings(BaseSettings):
 
     # Redis
     REDIS_URL: str = "redis://localhost:6379/0"
+    ANSWER_CACHE_ENABLED: bool = False
+    ANSWER_CACHE_TTL_SECONDS: int = Field(default=300, ge=1, le=3600)
+    ANSWER_CACHE_MAX_BYTES: int = Field(default=65536, ge=1024, le=262144)
     CELERY_BROKER_URL: str = "redis://localhost:6379/0"
     CELERY_RESULT_BACKEND: str = "redis://localhost:6379/0"
     CELERY_BROKER_TIMEOUT: float = 3.0

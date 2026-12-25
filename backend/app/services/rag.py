@@ -34,6 +34,7 @@ from app.services.answer_recovery import (
     requirements,
     responsive_rule,
 )
+from app.services.cache import AnswerCache, scope_version
 from app.services.chat_history import PromptHistory
 from app.services.claim_grounding import (
     contains_detail,
@@ -368,7 +369,7 @@ class RAGService:
 
     @staticmethod
     def get_cache_stats() -> dict[str, int]:
-        # Keep the admin dashboard response shape while retrieval caches are disabled.
+        # Keep the legacy admin response shape; distributed metrics are Task 14.
         return {
             "hits": 0,
             "misses": 0,
@@ -1206,6 +1207,82 @@ class RAGService:
             system = RETRY_SYSTEM
         raise ValueError("Incomplete structured generation")
 
+    def _answer_cache_key(
+        self, question: str, session: ChatSession, document_ids: Sequence[str],
+        top_k: int, alpha: float,
+    ) -> str | None:
+        version = scope_version(session.user_id, session.collection_id, document_ids)
+        if version is None:
+            return None
+        return AnswerCache.key(
+            session.user_id, session.collection_id, version, question,
+            {
+                "model": self.model,
+                "ollama": self.ollama_host,
+                "embedding": index_fingerprint(self.embed_model),
+                "top_k": top_k,
+                "alpha": alpha,
+                "rrf_k": RRF_K,
+                "reranker": settings.RAG_RERANKER_MODEL,
+                "reranker_revision": settings.RAG_RERANKER_REVISION,
+                "reranker_device": settings.RAG_RERANKER_DEVICE,
+                "reranker_min_logit": settings.RAG_RERANKER_MIN_LOGIT,
+                "prompt": RETRY_SYSTEM,
+                "extract": EXTRACT,
+                "options": GENERATION_OPTIONS,
+                "retry_tokens": RETRY_TOKENS,
+                "schema": ModelAnswer.model_json_schema(),
+            },
+        )
+
+    @staticmethod
+    def _cached_answer(
+        value: dict[str, Any] | None, session: ChatSession,
+    ) -> tuple[VerifiedAnswer, list[str]] | None:
+        if value is None:
+            return None
+        try:
+            answer = value["answer"]
+            context_ids = value["context_chunks"]
+            raw_citations = value["citations"]
+            if (
+                not isinstance(answer, str) or not answer
+                or not isinstance(context_ids, list) or not context_ids
+                or not all(isinstance(item, str) and item for item in context_ids)
+                or not isinstance(raw_citations, list) or not raw_citations
+            ):
+                return None
+            citations = [Citation(**item) for item in raw_citations]
+            if not all(
+                ref.chunk_id in context_ids and ref.quote and ref.quote in ref.passage
+                for ref in citations
+            ):
+                return None
+            scope = [document_scope(session.user_id), Document.ready_for_search()]
+            if session.collection_id is not None:
+                scope.append(Document.collection_id == session.collection_id)
+            rows = {
+                row.id: row for row in db.session.execute(
+                    select(
+                        Chunk.id, Chunk.document_id, Chunk.page_number,
+                        Chunk.paragraph_number, Chunk.text, Document.original_filename,
+                    ).join(Document).where(Chunk.id.in_(context_ids), *scope)
+                )
+            }
+            if set(rows) != set(context_ids):
+                return None
+            for ref in citations:
+                row = rows[ref.chunk_id]
+                if (row.document_id, row.page_number, row.paragraph_number,
+                    row.text, row.original_filename) != (
+                    ref.document_id, ref.page_number, ref.paragraph_number,
+                    ref.passage, ref.document_name
+                ):
+                    return None
+            return VerifiedAnswer(answer, citations), context_ids
+        except (KeyError, TypeError, ValueError):
+            return None
+
     def ask(
         self,
         question: str,
@@ -1217,19 +1294,51 @@ class RAGService:
         history: PromptHistory | None,
     ) -> dict[str, Any]:
         start_time = time.monotonic()
-        prepared = self.prepare_answer(
-            question, document_ids=document_ids, top_k=top_k, alpha=alpha
-        )
-        verified = self.generate_answer(
-            question, prepared, history=history, session=session
-        )
+        key = None
+        hit = None
+        cache = None
+        # A session continuation may depend on prior turns, even if all its
+        # history has since become invisible. Only new sessions are eligible.
+        if settings.ANSWER_CACHE_ENABLED and history is None:
+            key = self._answer_cache_key(question, session, document_ids, top_k, alpha)
+            if key is not None:
+                try:
+                    cache = AnswerCache()
+                    hit = self._cached_answer(cache.get(key), session)
+                except (ValueError, TypeError):
+                    # Invalid Redis configuration is also a cache miss.
+                    cache = None
+                finally:
+                    if cache is not None:
+                        cache.close()
+                # Re-read the full scope after Redis and citation validation.
+                if hit and self._answer_cache_key(
+                    question, session, document_ids, top_k, alpha
+                ) != key:
+                    hit = None
+                    key = None
+
+        if hit:
+            verified, context_chunks = hit
+        else:
+            prepared = self.prepare_answer(
+                question, document_ids=document_ids, top_k=top_k, alpha=alpha
+            )
+            verified = self.generate_answer(
+                question, prepared, history=history, session=session
+            )
+            prior_sources = history.chunk_ids if history else []
+            context_chunks = list(dict.fromkeys([*prepared.chunk_ids, *prior_sources]))
         citations = verified.citation_data()
         qa_id = None
         latency_ms = int((time.monotonic() - start_time) * 1000)
 
+        publish = (
+            not hit and key is not None and cache is not None and citations
+            and self._answer_cache_key(question, session, document_ids, top_k, alpha) == key
+        )
         db.session.add(session)
         if citations:
-            prior_sources = history.chunk_ids if history else []
             qa_history = QAHistory(
                 user_id=session.user_id,
                 session_id=session.id,
@@ -1237,9 +1346,7 @@ class RAGService:
                 question=question,
                 answer=verified.answer,
                 citations=citations,
-                context_chunks=list(
-                    dict.fromkeys([*prepared.chunk_ids, *prior_sources])
-                ),
+                context_chunks=context_chunks,
                 model_name=self.model,
                 latency_ms=latency_ms,
             )
@@ -1248,6 +1355,18 @@ class RAGService:
             qa_id = qa_history.id
         db.session.commit()
 
+        # Publish only committed, cited answers under the original snapshot.
+        # A concurrent mutation makes the old key unreachable, not reusable.
+        if publish and key and cache:
+            try:
+                cache.put(key, {
+                    "answer": verified.answer,
+                    "citations": citations,
+                    "context_chunks": context_chunks,
+                })
+            finally:
+                cache.close()
+
         return {
             "answer": verified.answer,
             "citations": citations,
@@ -1255,6 +1374,6 @@ class RAGService:
             "qa_id": qa_id,
             "latency_ms": latency_ms,
             "model_name": self.model,
-            "cached": False,
+            "cached": hit is not None,
             "collection_id": session.collection_id,
         }
