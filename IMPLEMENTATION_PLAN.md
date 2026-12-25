@@ -84,7 +84,7 @@ Proof — test split UTF-8 frames, quotes, timeout, abort, retry and refusal. Co
 Use isolated Compose volumes and synthetic data. Verify migrations, health and readiness, worker registration, Chroma persistence and Ollama reachability. Document host Ollama setup for Mac and Linux. Pin tested image versions. Disable public registration and privileged demo actions, set resource limits and rate limits, require real configuration outside development.
 Proof — clean build and restart, then automated login, upload, poll, ask, citation, refusal and permission checks. Test a dependency outage and recovery. Document restore and rollback without touching personal data.
 
-## [ ] 17 Publish reproducible benchmark results
+## [x] 17 Publish reproducible benchmark results
 
 Freeze configuration and run the four retrieval modes and selected answer pipeline on the held-out split once. Report sample sizes, raw counts, review method, retrieval vs total p95, model and hardware. Separate cache hits. Generate a compact static comparison table or chart from real results in docs/ and link the report in README. Explain one failure and the latency trade-off.
 Proof — regenerate the table from saved sanitized results, validate every number and review citations manually. Label small samples and any training overlap. Never change thresholds after seeing test results without a new holdout.
