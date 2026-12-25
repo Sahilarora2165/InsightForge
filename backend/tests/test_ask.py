@@ -203,7 +203,10 @@ def test_ask_returns_two_exact_passages_and_omits_unused_source(
 def test_model_refusal_has_no_citations(
     client: FlaskClient, auth_headers: dict[str, str], ollama_generate: Mock
 ) -> None:
-    ollama_generate.return_value.json.return_value = generated()
+    ollama_generate.return_value.json.side_effect = [
+        generated(),
+        {"response": '{"choices":[0]}'},
+    ]
     response = client.post(
         "/api/ask", headers=auth_headers, json={"question": QUESTION}
     )
@@ -211,7 +214,8 @@ def test_model_refusal_has_no_citations(
     assert response.json["answer"] == rag.MODEL_REFUSAL
     assert response.json["citations"] == []
     assert response.json["qa_id"] is None
-    ollama_generate.assert_called_once()
+    assert ollama_generate.call_count == 2
+    assert ollama_generate.call_args.kwargs["json"]["system"] == rag.EXTRACT
 
 
 def test_ask_adds_markers_from_verified_structured_citations(

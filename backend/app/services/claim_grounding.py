@@ -15,7 +15,7 @@ _STOP = frozenset(
 _GENERIC_TOPICS = frozenset(
     "allowance cap count date deadline duration limit maximum minimum number period rate time".split()
 )
-_CODE = re.compile(r"\b[A-Z][A-Z0-9]{1,11}(?:-[A-Z0-9]{1,10})+\b")
+_CODE = re.compile(r"\b(?:[A-Z](?=-\d)|[A-Z][A-Z0-9]{1,11})(?:-[A-Z0-9]{1,10})+\b")
 _DOCUMENT_REF = re.compile(
     r"\b(pub(?:lication|\.)|bulletin|manual|report no\.)\s+(\d+[a-z]?(?:-\w+)?)\b", re.I
 )
@@ -285,11 +285,30 @@ def supporting_passages(
                     for sentence in _SENTENCE.split(passage)
                 ):
                     return []
+    codes = {value for value, unit in facts if unit == "code"}
     for index in sufficient:
         if references and not references <= _document_refs(passages[index]):
             continue
         if all(terms <= anchors[index] for terms in anchors.values()):
             return [index]
+        if codes and len(passages) > 1:
+            # A form variant can repeat the rule verbatim. Keep the exact
+            # identifier only when the passage also covers each assertion.
+            sentences = [_terms(line) for line in _SENTENCE.split(passages[index])]
+            framing = topic.copy()
+            if "no" in anchors[index]:
+                framing.update({"not", "cannot"})
+            if all(
+                terms - framing <= anchors[index] for terms in anchors.values()
+            ) and all(
+                any(
+                    len(terms & sentence) >= min(2, len(terms))
+                    for sentence in sentences
+                )
+                for clause in _SENTENCE.split(claim)
+                if (terms := _terms(clause))
+            ):
+                return [index]
     return list(anchors) if len(anchors) == len(passages) else []
 
 

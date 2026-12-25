@@ -40,6 +40,26 @@ def keywords(text: str) -> set[str]:
     return relevance_terms(re.sub(r"(ch|sh|x)es\b", r"\1", text, flags=re.I))
 
 
+def responsive_rule(request: str, rule: str) -> bool:
+    """A shared entity or form number alone cannot resolve a requested attribute."""
+    if re.fullmatch(r"(?:see|refer to|consult)\s+[^.!?]+[.]?", rule, re.I):
+        return False
+    # Bind the attribute to its modifier, not the population or document
+    # following it. A fee for one service cannot answer for another.
+    match = re.search(
+        r"\b([a-z]+(?:[- ]fees?)?|[a-z]+(?:-[a-z]+)+)\s+(?:limits?|caps?|standards?|thresholds?)\b",
+        request,
+        re.I,
+    )
+    if not match:
+        return True
+    modifier = keywords(match[1])
+    terms = keywords(rule)
+    if "charge" in terms:
+        terms.add("fee")
+    return modifier <= terms
+
+
 def correction_prompt(
     question: str, quotes: Mapping[str, str], parts: list[str]
 ) -> tuple[str, list[tuple[str, str]]] | None:

@@ -32,6 +32,7 @@ from app.services.answer_recovery import (
     keywords,
     paired_cells,
     requirements,
+    responsive_rule,
 )
 from app.services.chat_history import PromptHistory
 from app.services.claim_grounding import (
@@ -1105,6 +1106,9 @@ class RAGService:
                         plan = json.loads(prompt)["requirements"]
                         if len(picks) != len(plan) or any(
                             pick not in part["options"]
+                            or not responsive_rule(
+                                part["request"], correction[pick - 1][1]
+                            )
                             for pick, part in zip(picks, plan, strict=True)
                         ):
                             return fallback

@@ -123,3 +123,87 @@ def test_qualifying_rule_preserves_restriction():
         )
         == "The supervisor must meet guests at reception before entry."
     )
+
+
+def test_related_rule_cannot_override_refusal(monkeypatch):
+    service = rag.RAGService()
+    post = Mock()
+    monkeypatch.setattr(rag.requests, "post", post)
+    for question, rule in [
+        (
+            "What is the nightly parking-fee limit for Summit guests?",
+            "Summit guests have a nightly lodging limit of $140.",
+        ),
+        (
+            "What biometric standard applies to electronic Form A-7?",
+            "See electronic submission of Form A-7, above.",
+        ),
+        (
+            "What biometric standard applies to electronic Form A-7?",
+            "Electronic Form A-7 must be submitted online.",
+        ),
+    ]:
+        hit = rag.SearchResult("1", "d", "Guide", rule, None, 1, 1)
+        post.return_value.json.side_effect = [
+            {"response": '{"status":"insufficient_evidence","claims":[]}'},
+            {"response": '{"choices":[1]}'},
+        ]
+        result = service.generate_answer(
+            question, rag.PreparedAnswer(*service.build_context([hit]))
+        )
+        assert not result.citations
+
+
+def test_code_support_excludes_related_text_and_neighboring_forms():
+    question = "What ticket class requests an address correction?"
+    claim = "Ticket class ADR-FIX requests an address correction."
+    assert rag.supporting_passages(
+        question,
+        claim,
+        [
+            "Address corrections use ticket class ADR-FIX.",
+            "The office requests address records for correction.",
+        ],
+    ) == [0]
+    q = "Can electronic substitute A-7 use menus and what is the default for switches?"
+    text = "Electronic substitute A-7 forbids menus. Switches default to off."
+    assert rag.supporting_passages(
+        q,
+        text,
+        [
+            "Electronic A-7 forbids menus. Switches default to off.",
+            "Electronic substitute A-7P forbids menus. Switches default to off.",
+            "Electronic substitute A-7 accepts timely applications.",
+        ],
+    ) == [0]
+    assert not rag.supporting_passages(
+        q,
+        text,
+        [
+            "Electronic substitute A-7P forbids menus. Switches default to off.",
+        ],
+    )
+    assert rag.supporting_passages(
+        q,
+        text,
+        [
+            "Electronic A-7 forbids menus.",
+            "Switches default to off.",
+        ],
+    ) == [0, 1]
+
+
+def test_recovery_checks_requested_subject_independently_of_shared_scope():
+    q = "What parking fee limit applies to convention visitors?"
+    assert rag.responsive_rule(
+        q, "Convention visitors pay a maximum parking charge of $20."
+    )
+    assert not rag.responsive_rule(q, "Convention visitors pay an entrance fee of $20.")
+    assert not rag.responsive_rule(
+        "Where can visitors collect convention badges?",
+        "Refer to visitor badge collection, below.",
+    )
+    assert rag.responsive_rule(
+        "Which security standard applies to visitor badges?",
+        "Visitor badges use security standard AB-123.",
+    )
