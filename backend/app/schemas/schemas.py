@@ -4,6 +4,7 @@ Pydantic Schemas for Request/Response Validation
 from datetime import datetime
 from enum import StrEnum
 from typing import Any
+from uuid import UUID
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
@@ -189,6 +190,7 @@ class Citation(BaseModel):
 
 class AskRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=2000)
+    request_id: UUID | None = None
     top_k: int = Field(default=5, ge=1, le=20)
     alpha: float = Field(default=0.7, ge=0.0, le=1.0)
     session_id: str | None = None

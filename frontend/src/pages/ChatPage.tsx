@@ -19,13 +19,15 @@ export default function ChatPage() {
   const { currentSessionId, currentCollectionId } = useUIStore()
   const userId = useAuthStore(state => state.user?.id)
   const [question, setQuestion] = useState('')
-  const [refusal, setRefusal] = useState<ChatMessage | null>(null)
+  const [completed, setCompleted] = useState<ChatMessage | null>(null)
+  const [pending, setPending] = useState<{ question: string; draft: string } | null>(null)
+  const [failedRequest, setFailedRequest] = useState<AskRequest | null>(null)
+  const activeAsk = useRef<AbortController | null>(null)
   const [citationSelection, setCitationSelection] = useState<{ messageId: string; index: number } | null>(null)
   const [collectionDropdownOpen, setCollectionDropdownOpen] = useState(false)
   const [regeneratingId, setRegeneratingId] = useState<string | null>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
-  const viewRevision = useRef(0)
   const historyKey = ['chatHistory', userId]
   const sessionsKey = ['chatSessions', userId]
 
@@ -70,11 +72,23 @@ export default function ChatPage() {
     void queryClient.invalidateQueries({ queryKey: ['qa-history', userId] })
   }
 
+  const stopAsk = () => {
+    activeAsk.current?.abort()
+    activeAsk.current = null
+    setPending(null)
+  }
+
+  useEffect(() => () => {
+    activeAsk.current?.abort()
+    activeAsk.current = null
+  }, [userId])
+
   const openChat = (sessionId: string | null, collectionId: string | null) => {
-    viewRevision.current += 1
+    stopAsk()
+    setFailedRequest(null)
     useUIStore.setState({ currentSessionId: sessionId, currentCollectionId: collectionId })
     setQuestion('')
-    setRefusal(null)
+    setCompleted(null)
     setCitationSelection(null)
     setCollectionDropdownOpen(false)
     inputRef.current?.focus()
@@ -83,43 +97,74 @@ export default function ChatPage() {
     }
   }
 
-  const askMutation = useMutation({
-    mutationFn: ({ request }: { request: AskRequest; view: number }) => askApi.ask(request),
-    onSuccess: (response, { request, view }) => {
-      if (view === viewRevision.current && useAuthStore.getState().user?.id === userId) {
-        useUIStore.setState({
-          currentSessionId: response.session_id,
-          currentCollectionId: response.collection_id,
-        })
-        setRefusal(response.qa_id ? null : {
-          id: `refusal-${response.session_id}`,
-          question: request.question,
-          answer: response.answer,
-          citations: [],
-          feedback: null,
-          created_at: new Date().toISOString(),
+  const submitAsk = async (request: AskRequest) => {
+    if (activeAsk.current) return
+    const controller = new AbortController()
+    activeAsk.current = controller
+    setPending({ question: request.question, draft: '' })
+    setFailedRequest(null)
+    setCompleted(null)
+    const isCurrent = () => activeAsk.current === controller && !controller.signal.aborted
+      && useAuthStore.getState().user?.id === userId
+    try {
+      const response = await askApi.stream(request, controller.signal, chunk => {
+        if (isCurrent()) {
+          setPending(current => current && {
+            ...current, draft: current.draft ? `${current.draft} ${chunk}` : chunk,
+          })
+        }
+      }, () => {
+        if (isCurrent()) setPending({ question: request.question, draft: '' })
+      })
+      if (!isCurrent()) return
+      useUIStore.setState({
+        currentSessionId: response.session_id,
+        currentCollectionId: response.collection_id,
+      })
+      const message: ChatMessage = {
+        id: response.qa_id ?? `refusal-${response.session_id}`,
+        question: request.question,
+        answer: response.answer,
+        citations: response.citations,
+        feedback: null,
+        created_at: new Date().toISOString(),
+      }
+      setCompleted(message)
+      refreshConversation()
+      if (response.qa_id) {
+        // Use the authorized history after it has had a chance to load.
+        void queryClient.fetchQuery({
+          queryKey: [...historyKey, response.session_id],
+          queryFn: () => askApi.getHistory(response.session_id),
+          retry: false,
+        }).catch(() => undefined).finally(() => {
+          setCompleted(current => current === message ? null : current)
         })
       }
-      refreshConversation()
-    },
-    onError: () => {
-      refreshConversation()
-      toast.error('Failed to get answer')
-    },
-  })
-  const pending = askMutation.isPending && askMutation.variables?.view === viewRevision.current
-    ? askMutation.variables.request.question : undefined
+    } catch {
+      if (isCurrent()) {
+        setFailedRequest(request)
+        refreshConversation()
+        toast.error('Failed to get answer')
+      }
+    } finally {
+      if (activeAsk.current === controller) {
+        activeAsk.current = null
+        setPending(null)
+      }
+    }
+  }
+
   const messages: ChatMessage[] = [...(activeHistory || [])]
-  if (refusal) messages.push(refusal)
+  if (completed && !messages.some(message => message.id === completed.id)) messages.push(completed)
   if (pending) messages.push({
-    id: 'pending',
-    question: pending, answer: '', citations: [], feedback: null,
-    created_at: '', isLoading: true,
+    id: 'pending', question: pending.question, answer: pending.draft,
+    citations: [], feedback: null, created_at: '', isLoading: true,
   })
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [activeHistory, refusal, pending])
+  }, [activeHistory, completed, pending])
 
   const feedbackMutation = useMutation({
     mutationFn: ({ qaId, thumb }: { qaId: string; thumb: 'up' | 'down' }) =>
@@ -131,16 +176,13 @@ export default function ChatPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!question.trim() || askMutation.isPending) return
-    setRefusal(null)
-    askMutation.mutate({
-      request: {
-        question,
-        session_id: currentSessionId || undefined,
-        collection_id: currentCollectionId,
-        top_k: 5, alpha: 0.7,
-      },
-      view: viewRevision.current,
+    if (!question.trim() || activeAsk.current) return
+    void submitAsk({
+      question,
+      request_id: crypto.randomUUID(),
+      session_id: currentSessionId || undefined,
+      collection_id: currentCollectionId,
+      top_k: 5, alpha: 0.7,
     })
     setQuestion('')
   }
@@ -351,7 +393,10 @@ export default function ChatPage() {
                     {message.isLoading ? (
                       <div className="flex items-center gap-2" style={{ color: '#555' }}>
                         <Loader2 size={13} className="animate-spin" />
-                        <span className="text-xs">Searching...</span>
+                        <div>
+                          <span className="text-xs">{message.answer ? 'Draft' : 'Searching...'}</span>
+                          {message.answer && <p className="whitespace-pre-wrap">{message.answer}</p>}
+                        </div>
                       </div>
                     ) : (
                       <>
@@ -450,13 +495,16 @@ export default function ChatPage() {
                 t.style.height = Math.min(t.scrollHeight, 120) + 'px'
               }}
             />
-            <button type="submit" disabled={!question.trim() || askMutation.isPending}
-              className="btn btn-primary flex-shrink-0 p-2.5 rounded-lg">
-              {askMutation.isPending
-                ? <Loader2 size={14} className="animate-spin" />
-                : <Send size={14} />
-              }
-            </button>
+            {failedRequest && !pending && <button type="button" className="btn-ghost"
+              onClick={() => void submitAsk(failedRequest)}>Retry answer</button>}
+            {pending ? (
+              <button type="button" className="btn-ghost" onClick={stopAsk}>Stop</button>
+            ) : (
+              <button type="submit" disabled={!question.trim()} aria-label="Send question"
+                className="btn btn-primary flex-shrink-0 p-2.5 rounded-lg">
+                <Send size={14} />
+              </button>
+            )}
           </form>
           <p className="text-center mt-2 text-xs" style={{ color: '#333' }}>
             Enter to send · Shift+Enter for new line

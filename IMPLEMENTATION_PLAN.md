@@ -74,7 +74,7 @@ Proof — two processes share a hit. Verify misses after edits, deletion, revoca
 Add request IDs and structured timing around embedding, sparse and dense search, reranking, LLM, cache and ingestion. Include model-reported token counts when available. Add optional Langfuse via the compatible official SDK, disabled by default. Capture metadata only and bound export time. Update .env.example.
 Proof — inspect one successful trace, refusal, timeout and cache hit. Verify IDs and timings, no raw content or tokens used for authentication, and continued operation with tracing disabled or unreachable.
 
-## [ ] 15 Deliver reliable streaming
+## [x] 15 Deliver reliable streaming
 
 Use the existing /api/ask/stream route and authenticated fetch in ChatPage. Reuse JSON preparation, refusal and citation validation. Frame events with a JSON serializer. Distinguish provisional text from validated final output. Discard invalid drafts, support cancellation and persist a completed answer exactly once. Keep JSON fallback.
 Proof — test split UTF-8 frames, quotes, timeout, abort, retry and refusal. Compare final sources and access controls with JSON. Verify first visible output and completion through the actual proxy in a browser.

@@ -27,6 +27,21 @@ def generated(*claims: tuple[str, list[str]]) -> dict[str, str]:
     }
 
 
+def streamed_generation(response: Mock):
+    """Return the configured model output as two Ollama NDJSON packets."""
+    payload = response.json.return_value
+    yield json.dumps({"response": payload["response"], "done": False}).encode()
+    yield json.dumps({**payload, "response": "", "done": True}).encode()
+
+
+def stream_data(response) -> list[dict]:
+    return [
+        json.loads(line.removeprefix("data: "))
+        for line in response.get_data(as_text=True).splitlines()
+        if line.startswith("data: ")
+    ]
+
+
 @pytest.mark.parametrize(
     ("text", "ids"),
     [
@@ -54,11 +69,10 @@ def test_invalid_citation_abstains_in_json_and_sse(
     assert ollama_generate.call_count == 1
 
     stream = client.post("/api/ask/stream", headers=auth_headers, json=body)
-    assert json.loads(stream.get_data(as_text=True).removeprefix("data: ")) == {
-        "chunk": rag.MODEL_REFUSAL,
-        "is_complete": True,
-        "citations": [],
-    }
+    assert "event: final" in stream.get_data(as_text=True)
+    final = stream_data(stream)[-1]
+    assert final["answer"] == rag.MODEL_REFUSAL
+    assert final["citations"] == [] and final["qa_id"] is None
     assert ollama_generate.call_count == 2
 
 
@@ -71,6 +85,11 @@ def ollama_generate(
     db_session: Session,
 ) -> Mock:
     test_document.index_version = "test-version"
+    second = Chunk(
+        document_id=test_document.id, text="Other vacation guidance.",
+        page_number=test_chunk.page_number, chunk_index=1, token_count=4,
+    )
+    db_session.add(second)
     db_session.commit()
     result = rag.SearchResult(
         index_version=test_document.index_version,
@@ -83,7 +102,7 @@ def ollama_generate(
         score=0.8,
     )
     other_result = replace(
-        result, chunk_id="second-result", text="Other vacation guidance."
+        result, chunk_id=second.id, text=second.text
     )
     monkeypatch.setattr(
         rag.RAGService, "dense_search", Mock(return_value=[result, other_result])
@@ -97,6 +116,7 @@ def ollama_generate(
     response.json.return_value = generated(
         ("Employees can carry over five days.", ["E1"])
     )
+    response.iter_lines.side_effect = lambda **_: streamed_generation(response)
     post = Mock(return_value=response)
     monkeypatch.setattr(rag.requests, "post", post)
     return post
@@ -360,7 +380,9 @@ def test_refusal_and_model_error_parity(
         )
         assert regular.json["answer"] == message
         assert regular.json["citations"] == []
-        assert chunks == [{"chunk": message, "is_complete": True, "citations": []}]
+        assert len(chunks) == 1
+        assert chunks[0]["answer"] == message
+        assert chunks[0]["citations"] == [] and chunks[0]["qa_id"] is None
         ollama_generate.assert_not_called()
 
 

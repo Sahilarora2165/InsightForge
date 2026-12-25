@@ -7,7 +7,7 @@ from unittest.mock import Mock
 import pytest
 import requests
 
-from tests.test_ask import ANSWER, QUESTION, generated
+from tests.test_ask import ANSWER, QUESTION, generated, stream_data
 from tests.test_ask import ollama_generate as ollama_generate
 
 
@@ -82,8 +82,8 @@ def test_stream_error_reuses_request_id(client, auth_headers, ollama_generate, c
     response = client.post(
         "/api/ask/stream", headers=auth_headers, json={"question": QUESTION}
     )
-    error_event = json.loads(response.get_data(as_text=True).removeprefix("data: "))
+    error_event = stream_data(response)[-1]
 
     assert error_event["request_id"] == response.headers["X-Request-ID"]
-    assert error_event["is_complete"] is True
+    assert "event: error" in response.get_data(as_text=True)
     assert "private upstream failure" not in caplog.text

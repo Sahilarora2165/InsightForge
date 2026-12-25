@@ -98,6 +98,7 @@ export interface Citation {
 // Ask Types
 export interface AskRequest {
   question: string
+  request_id?: string
   top_k?: number
   alpha?: number
   session_id?: string

@@ -6,7 +6,8 @@ import logging
 import math
 import re
 import time
-from collections.abc import Sequence
+from collections.abc import Generator, Sequence
+from contextlib import closing, nullcontext
 from dataclasses import asdict, dataclass, replace
 from functools import cache, cached_property
 from threading import Lock
@@ -21,7 +22,9 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from rank_bm25 import BM25Okapi
 from sentence_transformers import CrossEncoder
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from torch.nn import Identity
+from werkzeug.exceptions import Conflict
 
 from app.core.config import settings
 from app.core.database import db
@@ -36,7 +39,7 @@ from app.services.answer_recovery import (
     responsive_rule,
 )
 from app.services.cache import AnswerCache, scope_version
-from app.services.chat_history import PromptHistory
+from app.services.chat_history import PromptHistory, require_chat_session
 from app.services.claim_grounding import (
     contains_detail,
     explicit_table_value,
@@ -1045,6 +1048,39 @@ class RAGService:
                     entry, citation=replace(entry.citation, source_id=n)
                 )
 
+    @staticmethod
+    def _read_generation(response: requests.Response) -> Generator[str | None, None, dict[str, Any]]:
+        """Decode Ollama NDJSON and emit complete claim strings before the final packet."""
+        raw = ""
+        emitted = 0
+        next_keepalive = time.monotonic()
+        for line in response.iter_lines(chunk_size=1):
+            if not line:
+                continue
+            packet = json.loads(line)
+            fragment = packet.get("response", "")
+            if not isinstance(fragment, str):
+                raise ValueError("Invalid generation envelope")
+            raw += fragment
+            # Tokenize JSON strings so a quoted "text" inside a value cannot open a claim.
+            strings = list(re.finditer(r'"(?:[^"\\]|\\.)*"', raw))
+            claims = [
+                value.group()
+                for key, value in zip(strings[:-1], strings[1:], strict=True)
+                if key.group() == '"text"'
+                and raw[key.end():value.start()].strip() == ":"
+            ]
+            for claim in claims[emitted:]:
+                yield json.loads(claim)
+            emitted = len(claims)
+            if packet.get("done") is True:
+                return {**packet, "response": raw}
+            now = time.monotonic()
+            if now >= next_keepalive:
+                yield None
+                next_keepalive = now + 0.25
+        raise ValueError("Incomplete generation stream")
+
     def generate_answer(
         self,
         question: str,
@@ -1053,6 +1089,23 @@ class RAGService:
         history: PromptHistory | None = None,
         session: ChatSession | None = None,
     ) -> VerifiedAnswer:
+        generation = self._generate_answer(question, prepared, history=history, session=session)
+        try:
+            next(generation)
+        except StopIteration as finished:
+            result: VerifiedAnswer = finished.value
+            return result
+        raise RuntimeError("Unexpected draft in JSON generation")
+
+    def _generate_answer(
+        self,
+        question: str,
+        prepared: PreparedAnswer,
+        *,
+        history: PromptHistory | None = None,
+        session: ChatSession | None = None,
+        stream: bool = False,
+    ) -> Generator[str | None, None, VerifiedAnswer]:
         """Retry incomplete output once. Never regenerate a rejected reference."""
         if prepared.refusal is not None:
             return VerifiedAnswer(prepared.refusal, [])
@@ -1071,6 +1124,7 @@ class RAGService:
             if session is not None:
                 self._check_scope(prepared, session, history)
             with timed("llm") as timing:
+                streaming = stream and not attempt
                 response = requests.post(
                     f"{self.ollama_host}/api/generate",
                     json={
@@ -1080,7 +1134,7 @@ class RAGService:
                         "format": (
                             Selection if correction else ModelAnswer
                         ).model_json_schema(),
-                        "stream": False,
+                        "stream": streaming,
                         "think": False,
                         "keep_alive": settings.OLLAMA_KEEP_ALIVE,
                         "options": {
@@ -1089,9 +1143,25 @@ class RAGService:
                         },
                     },
                     timeout=120,
+                    stream=streaming,
                 )
-                response.raise_for_status()
-                payload = response.json()
+                if streaming:
+                    with closing(response):
+                        response.raise_for_status()
+                        reader = self._read_generation(response)
+                        sources = [source.citation for source in prepared.sources.values()]
+                        while True:
+                            try:
+                                draft = next(reader)
+                            except StopIteration as finished:
+                                payload = finished.value
+                                break
+                            if draft is not None and session is not None:
+                                self._check_scope(prepared, session, history, sources)
+                            yield draft
+                else:
+                    response.raise_for_status()
+                    payload = response.json()
                 count = payload.get("prompt_eval_count")
                 timing.record_usage(count, payload.get("eval_count"))
                 if count is not None and (
@@ -1290,6 +1360,36 @@ class RAGService:
         except (KeyError, TypeError, ValueError):
             return None
 
+    def _replay_answer(
+        self, qa_id: str, question: str, session: ChatSession, *, continuing: bool,
+    ) -> dict[str, Any] | None:
+        turn = db.session.get(QAHistory, qa_id)
+        if turn is None:
+            return None
+        if (
+            turn.user_id != session.user_id
+            or turn.question != question
+            or turn.collection_id != session.collection_id
+            or (continuing and turn.session_id != session.id)
+        ):
+            raise Conflict("Request ID already used for a different question or conversation")
+        require_chat_session(session.user_id, turn.session_id)
+        if not self._cached_answer({
+            "answer": turn.answer,
+            "citations": turn.citations,
+            "context_chunks": turn.context_chunks,
+        }, session):
+            raise Conflict("The saved answer is no longer available")
+        return {
+            "answer": turn.answer,
+            "citations": turn.citations,
+            "session_id": turn.session_id,
+            "qa_id": turn.id,
+            "latency_ms": turn.latency_ms,
+            "model_name": turn.model_name,
+            "collection_id": turn.collection_id,
+        }
+
     def ask(
         self,
         question: str,
@@ -1299,7 +1399,32 @@ class RAGService:
         top_k: int,
         alpha: float,
         history: PromptHistory | None,
+        qa_id: str | None = None,
     ) -> dict[str, Any]:
+        with closing(self.answer_events(
+            question, session, document_ids=document_ids, top_k=top_k,
+            alpha=alpha, history=history, qa_id=qa_id,
+        )) as events:
+            return next(event for event in events if isinstance(event, dict))
+
+    def answer_events(
+        self,
+        question: str,
+        session: ChatSession,
+        *,
+        document_ids: Sequence[str],
+        top_k: int,
+        alpha: float,
+        history: PromptHistory | None,
+        qa_id: str | None = None,
+        stream: bool = False,
+    ) -> Generator[str | dict[str, Any] | None, None, None]:
+        if qa_id:
+            replay = self._replay_answer(qa_id, question, session, continuing=history is not None)
+            if replay is not None:
+                yield replay
+                return
+
         start_time = time.monotonic()
         key = None
         hit = None
@@ -1332,16 +1457,26 @@ class RAGService:
         if hit:
             verified, context_chunks = hit
         else:
-            prepared = self.prepare_answer(
-                question, document_ids=document_ids, top_k=top_k, alpha=alpha
-            )
-            verified = self.generate_answer(
-                question, prepared, history=history, session=session
-            )
+            with (timed("ask_stream_prepare") if stream else nullcontext()):
+                prepared = self.prepare_answer(
+                    question, document_ids=document_ids, top_k=top_k, alpha=alpha
+                )
+            if stream:
+                verified = yield from self._generate_answer(
+                    question, prepared, history=history, session=session, stream=True
+                )
+            else:
+                verified = self.generate_answer(
+                    question, prepared, history=history, session=session
+                )
             prior_sources = history.chunk_ids if history else []
             context_chunks = list(dict.fromkeys([*prepared.chunk_ids, *prior_sources]))
+            if stream:
+                yield None
+                if verified.citations:
+                    self._check_scope(prepared, session, history, verified.citations)
         citations = verified.citation_data()
-        qa_id = None
+        saved_id = None
         latency_ms = int((time.monotonic() - start_time) * 1000)
 
         publish = (
@@ -1361,10 +1496,23 @@ class RAGService:
                 model_name=self.model,
                 latency_ms=latency_ms,
             )
+            if qa_id:
+                qa_history.id = qa_id
             db.session.add(qa_history)
-            db.session.flush()
-            qa_id = qa_history.id
-        db.session.commit()
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            if qa_id:
+                replay = self._replay_answer(
+                    qa_id, question, session, continuing=history is not None,
+                )
+                if replay is not None:
+                    yield replay
+                    return
+            raise
+        if citations:
+            saved_id = qa_history.id
 
         # Publish only committed, cited answers under the original snapshot.
         # A concurrent mutation makes the old key unreachable, not reusable.
@@ -1379,13 +1527,13 @@ class RAGService:
                 finally:
                     cache.close()
 
-        return {
+        yield {
             "answer": verified.answer,
             "citations": citations,
             "session_id": session.id,
-            "qa_id": qa_id,
+            "qa_id": saved_id,
             "latency_ms": latency_ms,
             "model_name": self.model,
-            "cached": hit is not None,
+            **({"cached": hit is not None} if qa_id is None else {}),
             "collection_id": session.collection_id,
         }

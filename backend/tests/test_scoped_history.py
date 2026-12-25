@@ -16,6 +16,7 @@ from app.models import (
     QAHistory,
 )
 from app.services import rag
+from tests.test_ask import streamed_generation
 
 
 @pytest.fixture
@@ -97,6 +98,7 @@ def scoped_chats(db_session, test_user, test_admin, monkeypatch):
                 }
             )
         }
+        response.iter_lines.side_effect = lambda **_: streamed_generation(response)
         return response
 
     post = Mock(side_effect=answer_model)
@@ -351,7 +353,7 @@ def test_scope_and_span_are_rechecked_after_generation(
         headers=auth_headers,
         json={"question": "alpha initial", "collection_id": collection_id},
     )
-    assert post.call_count == 1
     text = response.get_data(as_text=True)
+    assert post.call_count == 1
     assert "Fixture answer" not in text
     assert "Source 1" not in text

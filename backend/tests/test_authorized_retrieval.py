@@ -17,18 +17,12 @@ from app.models import (
     QAHistory,
 )
 from app.services import rag
+from tests.test_ask import stream_data as events
+from tests.test_ask import streamed_generation
 
 QUESTION = "handbook"
 SHARED_TEXT = "handbook contains shared guidance"
 PRIVATE_TEXT = "handbook contains private marker"
-
-
-def events(response):
-    return [
-        json.loads(frame.removeprefix("data: "))
-        for frame in response.get_data(as_text=True).split("\n\n")
-        if frame.startswith("data: ")
-    ]
 
 
 @pytest.fixture
@@ -132,6 +126,7 @@ def indexed_scopes(monkeypatch, tmp_path, db_session, test_user, test_admin):
                 }
             )
         }
+        response.iter_lines.side_effect = lambda **_: streamed_generation(response)
         return response
 
     post = Mock(side_effect=answer_post)
@@ -261,8 +256,8 @@ def test_ask_routes_share_authorized_candidates_and_prompt(
     assert answer["cached"] is False
     assert [item["document_id"] for item in answer["citations"]] == [shared_doc.id]
     streamed = events(stream)
-    assert "".join(event["chunk"] for event in streamed) == answer["answer"]
-    assert streamed[-1]["is_complete"] is True
+    assert "event: final" in stream.get_data(as_text=True)
+    assert streamed[-1]["answer"] == answer["answer"]
     assert streamed[-1]["citations"] == answer["citations"]
     assert PRIVATE_TEXT not in stream.get_data(as_text=True)
     assert post.call_count == 2
@@ -389,7 +384,7 @@ def test_evidence_is_rechecked_before_delivery(
     )
     if path.endswith("stream"):
         frames = events(result)
-        assert len(frames) == 1 and frames[0]["error"] and frames[0]["is_complete"]
+        assert len(frames) == 1 and frames[0]["error"] and "event: error" in result.get_data(as_text=True)
     else:
         assert result.status_code == 500 and result.json["request_id"]
     assert "Shared fixture answer" not in result.get_data(as_text=True)
