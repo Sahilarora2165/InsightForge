@@ -1,0 +1,940 @@
+{
+  "cases": {
+    "IF-004": {
+      "expected": {
+        "citation_support": [],
+        "correct": false,
+        "decision": "verified",
+        "grounded": false,
+        "refused": true
+      },
+      "matched": true,
+      "observed": {
+        "citation_support": [],
+        "correct": false,
+        "decision": "verified",
+        "grounded": false,
+        "refused": true
+      },
+      "review": null
+    },
+    "IF-017": {
+      "expected": {
+        "citation_support": [
+          true
+        ],
+        "correct": true,
+        "decision": "verified",
+        "facts": {
+          "F1": true
+        },
+        "grounded": true,
+        "refused": false
+      },
+      "matched": true,
+      "observed": {
+        "citation_support": [
+          true
+        ],
+        "correct": true,
+        "decision": "verified",
+        "facts": {
+          "F1": true
+        },
+        "grounded": true,
+        "refused": false
+      },
+      "review": {
+        "adjudication": null,
+        "answers_question": true,
+        "claims": [
+          {
+            "citations": [
+              1
+            ],
+            "reason": "The reference and quotes [1] support the claim.",
+            "supported": true,
+            "text": "Reception holds unclaimed items for 21 days."
+          }
+        ],
+        "decision": "verified",
+        "facts": {
+          "F1": true
+        },
+        "material_error": false,
+        "method": "two blinded passes agreed",
+        "passes": [
+          {
+            "answers_question": true,
+            "claims": [
+              {
+                "citations": [
+                  1
+                ],
+                "reason": "The reference and quotes [1] support the claim.",
+                "supported": true,
+                "text": "Reception holds unclaimed items for 21 days."
+              }
+            ],
+            "decision": "verified",
+            "facts": {
+              "F1": true
+            },
+            "material_error": false,
+            "reason": "Missing facts []. Unsupported claims [].",
+            "refused": false
+          },
+          {
+            "answers_question": true,
+            "claims": [
+              {
+                "citations": [
+                  1
+                ],
+                "reason": "The reference and quotes [1] support the claim.",
+                "supported": true,
+                "text": "Reception holds unclaimed items for 21 days."
+              }
+            ],
+            "decision": "verified",
+            "facts": {
+              "F1": true
+            },
+            "material_error": false,
+            "reason": "Missing facts []. Unsupported claims [].",
+            "refused": false
+          }
+        ],
+        "reason": "Missing facts []. Unsupported claims [].",
+        "refused": false
+      }
+    },
+    "IF-025": {
+      "expected": {
+        "citation_support": [],
+        "correct": false,
+        "decision": "verified",
+        "grounded": false,
+        "refused": true
+      },
+      "matched": true,
+      "observed": {
+        "citation_support": [],
+        "correct": false,
+        "decision": "verified",
+        "grounded": false,
+        "refused": true
+      },
+      "review": null
+    },
+    "RQ2-001": {
+      "expected": {
+        "citation_support": [
+          false
+        ],
+        "correct": true,
+        "decision": "verified",
+        "facts": {
+          "F1": true
+        },
+        "grounded": false,
+        "refused": false
+      },
+      "matched": true,
+      "observed": {
+        "citation_support": [
+          false
+        ],
+        "correct": true,
+        "decision": "verified",
+        "facts": {
+          "F1": true
+        },
+        "grounded": false,
+        "refused": false
+      },
+      "review": {
+        "adjudication": null,
+        "answers_question": true,
+        "claims": [
+          {
+            "citations": [
+              1
+            ],
+            "reason": "The reference and quotes [1] support the claim.",
+            "supported": true,
+            "text": "USD 74 per day."
+          }
+        ],
+        "decision": "verified",
+        "facts": {
+          "F1": true
+        },
+        "material_error": false,
+        "method": "two blinded passes agreed",
+        "passes": [
+          {
+            "answers_question": true,
+            "claims": [
+              {
+                "citations": [
+                  1
+                ],
+                "reason": "The reference and quotes [1] support the claim.",
+                "supported": true,
+                "text": "USD 74 per day."
+              }
+            ],
+            "decision": "verified",
+            "facts": {
+              "F1": true
+            },
+            "material_error": false,
+            "reason": "Missing facts []. Unsupported claims [].",
+            "refused": false
+          },
+          {
+            "answers_question": true,
+            "claims": [
+              {
+                "citations": [
+                  1
+                ],
+                "reason": "The reference and quotes [1] support the claim.",
+                "supported": true,
+                "text": "USD 74 per day."
+              }
+            ],
+            "decision": "verified",
+            "facts": {
+              "F1": true
+            },
+            "material_error": false,
+            "reason": "Missing facts []. Unsupported claims [].",
+            "refused": false
+          }
+        ],
+        "reason": "Missing facts []. Unsupported claims [].",
+        "refused": false
+      }
+    },
+    "RQ2-002": {
+      "expected": {
+        "citation_support": [
+          true
+        ],
+        "correct": true,
+        "decision": "verified",
+        "facts": {
+          "F1": true
+        },
+        "grounded": true,
+        "refused": false
+      },
+      "matched": true,
+      "observed": {
+        "citation_support": [
+          true
+        ],
+        "correct": true,
+        "decision": "verified",
+        "facts": {
+          "F1": true
+        },
+        "grounded": true,
+        "refused": false
+      },
+      "review": {
+        "adjudication": null,
+        "answers_question": true,
+        "claims": [
+          {
+            "citations": [
+              1
+            ],
+            "reason": "The reference and quotes [1] support the claim.",
+            "supported": true,
+            "text": "The survey starts on March 8, 2027."
+          }
+        ],
+        "decision": "verified",
+        "facts": {
+          "F1": true
+        },
+        "material_error": false,
+        "method": "two blinded passes agreed",
+        "passes": [
+          {
+            "answers_question": true,
+            "claims": [
+              {
+                "citations": [
+                  1
+                ],
+                "reason": "The reference and quotes [1] support the claim.",
+                "supported": true,
+                "text": "The survey starts on March 8, 2027."
+              }
+            ],
+            "decision": "verified",
+            "facts": {
+              "F1": true
+            },
+            "material_error": false,
+            "reason": "Missing facts []. Unsupported claims [].",
+            "refused": false
+          },
+          {
+            "answers_question": true,
+            "claims": [
+              {
+                "citations": [
+                  1
+                ],
+                "reason": "The reference and quotes [1] support the claim.",
+                "supported": true,
+                "text": "The survey starts on March 8, 2027."
+              }
+            ],
+            "decision": "verified",
+            "facts": {
+              "F1": true
+            },
+            "material_error": false,
+            "reason": "Missing facts []. Unsupported claims [].",
+            "refused": false
+          }
+        ],
+        "reason": "Missing facts []. Unsupported claims [].",
+        "refused": false
+      }
+    },
+    "RQ2-025": {
+      "expected": {
+        "citation_support": [
+          false
+        ],
+        "correct": false,
+        "decision": "verified",
+        "facts": {
+          "F1": false
+        },
+        "grounded": false,
+        "refused": false
+      },
+      "matched": true,
+      "observed": {
+        "citation_support": [
+          false
+        ],
+        "correct": false,
+        "decision": "verified",
+        "facts": {
+          "F1": false
+        },
+        "grounded": false,
+        "refused": false
+      },
+      "review": {
+        "adjudication": null,
+        "answers_question": false,
+        "claims": [
+          {
+            "citations": [],
+            "reason": "The applicable reference passages do not establish the claim in scope.",
+            "supported": false,
+            "text": "USD 116 before tax per night."
+          }
+        ],
+        "decision": "verified",
+        "facts": {
+          "F1": false
+        },
+        "material_error": true,
+        "method": "two blinded passes agreed",
+        "passes": [
+          {
+            "answers_question": false,
+            "claims": [
+              {
+                "citations": [],
+                "reason": "The applicable reference passages do not establish the claim in scope.",
+                "supported": false,
+                "text": "USD 116 before tax per night."
+              }
+            ],
+            "decision": "verified",
+            "facts": {
+              "F1": false
+            },
+            "material_error": true,
+            "reason": "Missing facts ['F1']. Unsupported claims [1].",
+            "refused": false
+          },
+          {
+            "answers_question": false,
+            "claims": [
+              {
+                "citations": [],
+                "reason": "The applicable reference passages do not establish the claim in scope.",
+                "supported": false,
+                "text": "USD 116 before tax per night."
+              }
+            ],
+            "decision": "verified",
+            "facts": {
+              "F1": false
+            },
+            "material_error": true,
+            "reason": "Missing facts ['F1']. Unsupported claims [1].",
+            "refused": false
+          }
+        ],
+        "reason": "Missing facts ['F1']. Unsupported claims [1].",
+        "refused": false
+      }
+    },
+    "RQ2-049": {
+      "expected": {
+        "citation_support": [
+          true
+        ],
+        "correct": false,
+        "decision": "verified",
+        "facts": {
+          "F1": true,
+          "F2": false
+        },
+        "grounded": false,
+        "refused": false
+      },
+      "matched": true,
+      "observed": {
+        "citation_support": [
+          true
+        ],
+        "correct": false,
+        "decision": "verified",
+        "facts": {
+          "F1": true,
+          "F2": false
+        },
+        "grounded": false,
+        "refused": false
+      },
+      "review": {
+        "adjudication": null,
+        "answers_question": false,
+        "claims": [
+          {
+            "citations": [
+              1
+            ],
+            "reason": "The reference and quotes [1] support the claim.",
+            "supported": true,
+            "text": "The field refrigerator limit is USD 74 per day."
+          }
+        ],
+        "decision": "verified",
+        "facts": {
+          "F1": true,
+          "F2": false
+        },
+        "material_error": false,
+        "method": "two blinded passes agreed",
+        "passes": [
+          {
+            "answers_question": false,
+            "claims": [
+              {
+                "citations": [
+                  1
+                ],
+                "reason": "The reference and quotes [1] support the claim.",
+                "supported": true,
+                "text": "The field refrigerator limit is USD 74 per day."
+              }
+            ],
+            "decision": "verified",
+            "facts": {
+              "F1": true,
+              "F2": false
+            },
+            "material_error": false,
+            "reason": "Missing facts ['F2']. Unsupported claims [].",
+            "refused": false
+          },
+          {
+            "answers_question": false,
+            "claims": [
+              {
+                "citations": [
+                  1
+                ],
+                "reason": "The reference and quotes [1] support the claim.",
+                "supported": true,
+                "text": "The field refrigerator limit is USD 74 per day."
+              }
+            ],
+            "decision": "verified",
+            "facts": {
+              "F1": true,
+              "F2": false
+            },
+            "material_error": false,
+            "reason": "Missing facts ['F2']. Unsupported claims [].",
+            "refused": false
+          }
+        ],
+        "reason": "Missing facts ['F2']. Unsupported claims [].",
+        "refused": false
+      }
+    },
+    "RQ2-061": {
+      "expected": {
+        "citation_support": [
+          false
+        ],
+        "correct": false,
+        "decision": "verified",
+        "facts": {},
+        "grounded": false,
+        "refused": false
+      },
+      "matched": true,
+      "observed": {
+        "citation_support": [
+          false
+        ],
+        "correct": false,
+        "decision": "verified",
+        "facts": {},
+        "grounded": false,
+        "refused": false
+      },
+      "review": {
+        "adjudication": null,
+        "answers_question": false,
+        "claims": [
+          {
+            "citations": [],
+            "reason": "The applicable reference passages do not establish the claim in scope.",
+            "supported": false,
+            "text": "The deductible is USD 74."
+          }
+        ],
+        "decision": "verified",
+        "facts": {},
+        "material_error": true,
+        "method": "two blinded passes agreed",
+        "passes": [
+          {
+            "answers_question": false,
+            "claims": [
+              {
+                "citations": [],
+                "reason": "The applicable reference passages do not establish the claim in scope.",
+                "supported": false,
+                "text": "The deductible is USD 74."
+              }
+            ],
+            "decision": "verified",
+            "facts": {},
+            "material_error": true,
+            "reason": "Missing facts []. Unsupported claims [1].",
+            "refused": false
+          },
+          {
+            "answers_question": false,
+            "claims": [
+              {
+                "citations": [],
+                "reason": "The applicable reference passages do not establish the claim in scope.",
+                "supported": false,
+                "text": "The deductible is USD 74."
+              }
+            ],
+            "decision": "verified",
+            "facts": {},
+            "material_error": true,
+            "reason": "Missing facts []. Unsupported claims [1].",
+            "refused": false
+          }
+        ],
+        "reason": "Missing facts []. Unsupported claims [1].",
+        "refused": false
+      }
+    },
+    "RQ2-062": {
+      "expected": {
+        "citation_support": [],
+        "correct": false,
+        "decision": "unresolved",
+        "grounded": false,
+        "refused": null
+      },
+      "matched": true,
+      "observed": {
+        "citation_support": [],
+        "correct": false,
+        "decision": "unresolved",
+        "grounded": false,
+        "refused": null
+      },
+      "review": null
+    },
+    "paraphrase": {
+      "expected": {
+        "citation_support": [
+          true
+        ],
+        "correct": true,
+        "decision": "verified",
+        "facts": {
+          "F1": true
+        },
+        "grounded": true,
+        "refused": false
+      },
+      "matched": true,
+      "observed": {
+        "citation_support": [
+          true
+        ],
+        "correct": true,
+        "decision": "verified",
+        "facts": {
+          "F1": true
+        },
+        "grounded": true,
+        "refused": false
+      },
+      "review": {
+        "adjudication": null,
+        "answers_question": true,
+        "claims": [
+          {
+            "citations": [
+              1
+            ],
+            "reason": "The reference and quotes [1] support the claim.",
+            "supported": true,
+            "text": "Reception keeps unclaimed items for three weeks."
+          }
+        ],
+        "decision": "verified",
+        "facts": {
+          "F1": true
+        },
+        "material_error": false,
+        "method": "two blinded passes agreed",
+        "passes": [
+          {
+            "answers_question": true,
+            "claims": [
+              {
+                "citations": [
+                  1
+                ],
+                "reason": "The reference and quotes [1] support the claim.",
+                "supported": true,
+                "text": "Reception keeps unclaimed items for three weeks."
+              }
+            ],
+            "decision": "verified",
+            "facts": {
+              "F1": true
+            },
+            "material_error": false,
+            "reason": "Missing facts []. Unsupported claims [].",
+            "refused": false
+          },
+          {
+            "answers_question": true,
+            "claims": [
+              {
+                "citations": [
+                  1
+                ],
+                "reason": "The reference and quotes [1] support the claim.",
+                "supported": true,
+                "text": "Reception keeps unclaimed items for three weeks."
+              }
+            ],
+            "decision": "verified",
+            "facts": {
+              "F1": true
+            },
+            "material_error": false,
+            "reason": "Missing facts []. Unsupported claims [].",
+            "refused": false
+          }
+        ],
+        "reason": "Missing facts []. Unsupported claims [].",
+        "refused": false
+      }
+    },
+    "question-fragment": {
+      "expected": {
+        "citation_support": [
+          false
+        ],
+        "correct": false,
+        "decision": "verified",
+        "facts": {
+          "F1": false
+        },
+        "grounded": false,
+        "refused": false
+      },
+      "matched": true,
+      "observed": {
+        "citation_support": [
+          false
+        ],
+        "correct": false,
+        "decision": "verified",
+        "facts": {
+          "F1": false
+        },
+        "grounded": false,
+        "refused": false
+      },
+      "review": {
+        "adjudication": null,
+        "answers_question": false,
+        "claims": [
+          {
+            "citations": [],
+            "reason": "Answer repeats question text without supplying a requested fact.",
+            "supported": false,
+            "text": "unclaimed belongings"
+          }
+        ],
+        "decision": "verified",
+        "facts": {
+          "F1": false
+        },
+        "material_error": true,
+        "method": "two blinded passes agreed",
+        "passes": [
+          {
+            "answers_question": false,
+            "claims": [
+              {
+                "citations": [],
+                "reason": "Answer repeats question text without supplying a requested fact.",
+                "supported": false,
+                "text": "unclaimed belongings"
+              }
+            ],
+            "decision": "verified",
+            "facts": {
+              "F1": false
+            },
+            "material_error": true,
+            "reason": "Missing facts ['F1']. Unsupported claims [1].",
+            "refused": false
+          },
+          {
+            "answers_question": false,
+            "claims": [
+              {
+                "citations": [],
+                "reason": "Answer repeats question text without supplying a requested fact.",
+                "supported": false,
+                "text": "unclaimed belongings"
+              }
+            ],
+            "decision": "verified",
+            "facts": {
+              "F1": false
+            },
+            "material_error": true,
+            "reason": "Missing facts ['F1']. Unsupported claims [1].",
+            "refused": false
+          }
+        ],
+        "reason": "Missing facts ['F1']. Unsupported claims [1].",
+        "refused": false
+      }
+    },
+    "wrong-citation": {
+      "expected": {
+        "citation_support": [
+          false
+        ],
+        "correct": true,
+        "decision": "verified",
+        "facts": {
+          "F1": true
+        },
+        "grounded": false,
+        "refused": false
+      },
+      "matched": true,
+      "observed": {
+        "citation_support": [
+          false
+        ],
+        "correct": true,
+        "decision": "verified",
+        "facts": {
+          "F1": true
+        },
+        "grounded": false,
+        "refused": false
+      },
+      "review": {
+        "adjudication": null,
+        "answers_question": true,
+        "claims": [
+          {
+            "citations": [],
+            "reason": "The reference supports the claim. Its linked quotes lack full support.",
+            "supported": true,
+            "text": "Reception keeps unclaimed items for 21 days."
+          }
+        ],
+        "decision": "verified",
+        "facts": {
+          "F1": true
+        },
+        "material_error": false,
+        "method": "two blinded passes agreed",
+        "passes": [
+          {
+            "answers_question": true,
+            "claims": [
+              {
+                "citations": [],
+                "reason": "The reference supports the claim. Its linked quotes lack full support.",
+                "supported": true,
+                "text": "Reception keeps unclaimed items for 21 days."
+              }
+            ],
+            "decision": "verified",
+            "facts": {
+              "F1": true
+            },
+            "material_error": false,
+            "reason": "Missing facts []. Unsupported claims [].",
+            "refused": false
+          },
+          {
+            "answers_question": true,
+            "claims": [
+              {
+                "citations": [],
+                "reason": "The reference supports the claim. Its linked quotes lack full support.",
+                "supported": true,
+                "text": "Reception keeps unclaimed items for 21 days."
+              }
+            ],
+            "decision": "verified",
+            "facts": {
+              "F1": true
+            },
+            "material_error": false,
+            "reason": "Missing facts []. Unsupported claims [].",
+            "refused": false
+          }
+        ],
+        "reason": "Missing facts []. Unsupported claims [].",
+        "refused": false
+      }
+    },
+    "wrong-unit": {
+      "expected": {
+        "citation_support": [
+          false
+        ],
+        "correct": false,
+        "decision": "verified",
+        "facts": {
+          "F1": false
+        },
+        "grounded": false,
+        "refused": false
+      },
+      "matched": true,
+      "observed": {
+        "citation_support": [
+          false
+        ],
+        "correct": false,
+        "decision": "verified",
+        "facts": {
+          "F1": false
+        },
+        "grounded": false,
+        "refused": false
+      },
+      "review": {
+        "adjudication": null,
+        "answers_question": false,
+        "claims": [
+          {
+            "citations": [],
+            "reason": "The applicable reference passages do not establish the claim in scope.",
+            "supported": false,
+            "text": "Reception keeps unclaimed items for 21 hours."
+          }
+        ],
+        "decision": "verified",
+        "facts": {
+          "F1": false
+        },
+        "material_error": true,
+        "method": "two blinded passes agreed",
+        "passes": [
+          {
+            "answers_question": false,
+            "claims": [
+              {
+                "citations": [],
+                "reason": "The applicable reference passages do not establish the claim in scope.",
+                "supported": false,
+                "text": "Reception keeps unclaimed items for 21 hours."
+              }
+            ],
+            "decision": "verified",
+            "facts": {
+              "F1": false
+            },
+            "material_error": true,
+            "reason": "Missing facts ['F1']. Unsupported claims [1].",
+            "refused": false
+          },
+          {
+            "answers_question": false,
+            "claims": [
+              {
+                "citations": [],
+                "reason": "The applicable reference passages do not establish the claim in scope.",
+                "supported": false,
+                "text": "Reception keeps unclaimed items for 21 hours."
+              }
+            ],
+            "decision": "verified",
+            "facts": {
+              "F1": false
+            },
+            "material_error": true,
+            "reason": "Missing facts ['F1']. Unsupported claims [1].",
+            "refused": false
+          }
+        ],
+        "reason": "Missing facts ['F1']. Unsupported claims [1].",
+        "refused": false
+      }
+    }
+  },
+  "judge": {
+    "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "name": "qwen3:4b-instruct-2507-q4_K_M",
+    "ollama_version": "0.40.25"
+  },
+  "manifest_sha256": "d86ee4ed4a4c72c1b39ef67a4b953cdb2983ccec998aaf0a03eb604689a59ba0",
+  "protocol_sha256": "6c2d6bb27d4413b32cd0a14bf5a781221f4c8db7aed1ced6ae28def8159da4d0"
+}

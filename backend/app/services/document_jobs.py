@@ -5,7 +5,7 @@ from uuid import uuid4
 
 from kombu.exceptions import OperationalError
 from redis.exceptions import RedisError
-from sqlalchemy import or_, update
+from sqlalchemy import case, cast, or_, update
 
 from app.core.database import db
 from app.core.task_queue import PROCESS_DOCUMENT, REPROCESS_DOCUMENT, celery_app
@@ -27,7 +27,13 @@ def fail_pending_dispatch(document_id: str, job_id: str) -> bool:
             Document.index_attempt == job_id,
         )
         .values(
-            status=DocumentStatus.FAILED,
+            status=cast(
+                case(
+                    (Document.ready_for_search(), DocumentStatus.PROCESSED.name),
+                    else_=DocumentStatus.FAILED.name,
+                ),
+                Document.status.type,
+            ),
             index_attempt=None,
             error_message=DISPATCH_FAILURE,
         )
@@ -59,9 +65,6 @@ def queue_document(
             status=DocumentStatus.PENDING,
             index_attempt=job_id,
             error_message=None,
-            processed_at=None,
-            page_count=None,
-            chunk_count=0,
         ).returning(Document.id)
     )
     db.session.commit()

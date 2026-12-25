@@ -1,0 +1,789 @@
+{
+  "baseline": {
+    "IF-001": {
+      "decision": "correct",
+      "key": "4370333096f05346a69a942e610c8492d76cfb6b69e56bcde094b23191e524a6",
+      "reason": "All requested facts are present and supported by the frozen excerpts.",
+      "support": [
+        true
+      ]
+    },
+    "IF-002": {
+      "decision": "correct",
+      "key": "c26320dcfd8cce6f0945c0ec7f0ca8a9b481b3f05b42a23c3808b3c2ee1aad39",
+      "reason": "All requested facts are present and supported by the frozen excerpts.",
+      "support": [
+        true
+      ]
+    },
+    "IF-003": {
+      "decision": "incorrect",
+      "key": "42a47080d09c985dca0222ba045e581c64acdd5562836e15924e188524d4a0c1",
+      "reason": "Lists the fields but fails to identify the missing receipt declaration.",
+      "support": [
+        true
+      ]
+    },
+    "IF-004": {
+      "decision": "correct",
+      "key": "c657666c8a6464c47687b17c17134b8ac2a8f8f1c96f0c38480fe22f2ec7441f",
+      "reason": "All requested facts are present and supported by the frozen excerpts.",
+      "support": [
+        true
+      ]
+    },
+    "IF-005": {
+      "decision": "correct",
+      "key": "2ecac2f0452afe8335b09215ce2c7ba3233251cff5eb99e274528a5a3a537280",
+      "reason": "All requested facts are present and supported by the frozen excerpts.",
+      "support": [
+        true
+      ]
+    },
+    "IF-006": {
+      "decision": "incorrect",
+      "key": "bb3e264b68f4a7b1b2ae2af4d68707fb714b2c503bb4c9f3265d515e2529a73f",
+      "reason": "Selects home but omits recording it as the claim starting point.",
+      "support": [
+        true
+      ]
+    },
+    "IF-007": {
+      "decision": "correct",
+      "key": "b0b49f0407004c3c2f70eb7323f7c4cb329b70a52e453bdcf0e777e235e5009f",
+      "reason": "All requested facts are present and supported by the frozen excerpts.",
+      "support": [
+        true
+      ]
+    },
+    "IF-008": {
+      "decision": "incorrect",
+      "key": "8eb48b6ca6b679d9e4ca2c54d7f70fadfede558ae70e42bc3e9f1fc78c8f9c42",
+      "reason": "Gives the approving role and deadline but omits exclusive approval authority.",
+      "support": [
+        true
+      ]
+    },
+    "IF-009": {
+      "decision": "correct",
+      "key": "de46e38c608c2a3583bed365f4f0974e779ba6a9faba51dc41cc008738ef0558",
+      "reason": "All requested facts are present and supported by the frozen excerpts.",
+      "support": [
+        true
+      ]
+    },
+    "IF-010": {
+      "decision": "incorrect",
+      "key": "5ee8466cbe3d8a40f89d006626c277116e88c7d0017d8f0980461ff3b879c974",
+      "reason": "Gives the approval timing for this example but omits applicability to deposits of any size for first-time suppliers.",
+      "support": [
+        true
+      ]
+    },
+    "IF-011": {
+      "decision": "correct",
+      "key": "e664a8d00b8b686e861e3f23b4f33a0cb3bcb029703fcd177ee59951e68ac5f4",
+      "reason": "All requested facts are present and supported by the frozen excerpts.",
+      "support": [
+        true
+      ]
+    },
+    "IF-013": {
+      "decision": "correct",
+      "key": "38d7d59553bad3d7847df7867610d7ecdd29bb2b94833f11b8b5aeda7bae4ef8",
+      "reason": "All requested facts are present and supported by the frozen excerpts.",
+      "support": [
+        true
+      ]
+    },
+    "IF-014": {
+      "decision": "correct",
+      "key": "a11babe8710e56dc6468ecfeea3709f2c67fe7170273b976a32340b8059130ce",
+      "reason": "All requested facts are present and supported by the frozen excerpts.",
+      "support": [
+        true
+      ]
+    },
+    "IF-015": {
+      "decision": "incorrect",
+      "key": "73bd061733d98c6a7f06712c91b9720acfdb7af9f1d2244a519c27f70a91cd36",
+      "reason": "Does not specify the host as the party who must request extended access.",
+      "support": [
+        true
+      ]
+    },
+    "IF-016": {
+      "decision": "correct",
+      "key": "0e4973e14aa8365825b00219b1dd3b20eb84499a06c1a4b66b6a38fb2ee7c3dd",
+      "reason": "All requested facts are present and supported by the frozen excerpts.",
+      "support": [
+        true
+      ]
+    },
+    "IF-017": {
+      "decision": "correct",
+      "key": "053e7194e06553513091e355a3568a5398e56c486dc308f4dab00f7f6bd4c1c8",
+      "reason": "All requested facts are present and supported by the frozen excerpts.",
+      "support": [
+        true
+      ]
+    },
+    "IF-018": {
+      "decision": "incorrect",
+      "key": "9ffdf26367caad1c2fff66f554098a9e09b02493c33235a38a34749e96021905",
+      "reason": "Gives the deadline but omits the Workplace Support request requirement.",
+      "support": [
+        true
+      ]
+    },
+    "IF-019": {
+      "decision": "correct",
+      "key": "c5ba17bd76e10c872091afe39da439ff7f8a55851307e569870885562c43c5e4",
+      "reason": "All requested facts are present and supported by the frozen excerpts.",
+      "support": [
+        true
+      ]
+    },
+    "IF-021": {
+      "decision": "correct",
+      "key": "95b8e1d7aa78acf892fcf0633cc60666cfd3cec56cb0246993cdca0f0b3bbc6f",
+      "reason": "All requested facts are present and supported by the frozen excerpts.",
+      "support": [
+        true
+      ]
+    },
+    "IF-022": {
+      "decision": "correct",
+      "key": "0ad8b20c391502ac12c8553fe4c3b9a9f46dbbda95a1702684d0f2c4804243b6",
+      "reason": "All requested facts are present and supported by the frozen excerpts.",
+      "support": [
+        true
+      ]
+    },
+    "IF-024": {
+      "decision": "correct",
+      "key": "9ffb16f64e88a98a1c3a83063faab557e8f5b16a12e1cfdb5c26f950e9d4e868",
+      "reason": "All requested facts are present and supported by the frozen excerpts.",
+      "support": [
+        true
+      ]
+    }
+  },
+  "fallback": {
+    "IF-001": {
+      "decision": "correct",
+      "key": "4a7053945937b3065fb8e18a6575eda934f12fe5c73eefae746f41f0f5765329",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-002": {
+      "decision": "correct",
+      "key": "53e9c9a02e60db797ae0b355a48ba302609b6f14804eaad41edc327c1444385a",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-004": {
+      "decision": "correct",
+      "key": "c54712e0a85350c7396a470fe59ec8aebe4c7b026b7027501e5781151003a2de",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-005": {
+      "decision": "incorrect",
+      "key": "a2450e7a86681452ea8d310fa2f983338049837454674116e8753921bdee464d",
+      "reason": "Omits the requirement to log the scheduled shuttle arrival.",
+      "support": [
+        true
+      ]
+    },
+    "IF-006": {
+      "decision": "incorrect",
+      "key": "872133e57e4e71d62f955552dad5836ba8276c3ea8cddc56c29ec440f938d718",
+      "reason": "Does not choose home or require recording it.",
+      "support": [
+        true
+      ]
+    },
+    "IF-007": {
+      "decision": "incorrect",
+      "key": "88b580a0162fb529d883486f9c08e58b9ba591f03403ec1673a4f73bdfaba177",
+      "reason": "Says two quotes at the threshold where three are required.",
+      "support": [
+        false
+      ]
+    },
+    "IF-008": {
+      "decision": "correct",
+      "key": "7c9469ee1c7f1f77ab615c01bb923de1e003ab4849b68f2fcccc84a6b19188fe",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-009": {
+      "decision": "correct",
+      "key": "8e74541e2843d894206416310911a0ae47f3f471d24f35683630e4d5904626c1",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-010": {
+      "decision": "correct",
+      "key": "f40cf7af0ba58719d1673f4e5dfb907e2c81e19eb13e5a10a9035a8dfb0c9fa4",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-011": {
+      "decision": "correct",
+      "key": "2feb53e2e1fdaf95bc479897d150a1435d59a1be40bbcb596825b6385d56522e",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-012": {
+      "decision": "correct",
+      "key": "610ab6549dac8ef64278e3e7de8342ebb6ede245f2da50f50ee73ff9d6ee4b29",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-013": {
+      "decision": "correct",
+      "key": "0be3769f47620d0291df6d319d5286a323bf75f1cf008f67571107a595d6b220",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-015": {
+      "decision": "incorrect",
+      "key": "799433f637973b7a36536ee94c608ab3b9e7e9bb3743a5fc7be6613d2e3f73fb",
+      "reason": "Omits that a host requested extended access.",
+      "support": [
+        true
+      ]
+    },
+    "IF-016": {
+      "decision": "correct",
+      "key": "e40b98763ebd51df1b8d2a878d554b4a83683a6d78e21ca0fdc8cddf1ec61238",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-017": {
+      "decision": "correct",
+      "key": "ebaabdc3d38a10f3d615b6232339634bbc081ced63cc24f2636c7fe0ff1564e7",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-018": {
+      "decision": "incorrect",
+      "key": "07648804c2b1ae3d1f99a8cc387ab5189601dc9a0b7035c9c91e65dbbd0a097d",
+      "reason": "Omits the Workplace Support request.",
+      "support": [
+        true
+      ]
+    },
+    "IF-019": {
+      "decision": "correct",
+      "key": "775e00535e90e2279b0bd816af8fd98aa2645a65fd3f25e44cfcbf006bfb906d",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-020": {
+      "decision": "correct",
+      "key": "6579cfaf90bed52fb30e403fb5053ed05c71c58d6bfce438d8002da24ed66f0d",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-021": {
+      "decision": "correct",
+      "key": "1890c1ccb2963cfbc537d822a9fa5cec53373ae9dae20d49cd3deada55ad9a2e",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-022": {
+      "decision": "incorrect",
+      "key": "f4e751eaca4798603a25269a5f994c8667c5a1ca6cac0f9810e4c8bde401b575",
+      "reason": "Omits the required stability period and the queue check.",
+      "support": [
+        true
+      ]
+    },
+    "IF-023": {
+      "decision": "correct",
+      "key": "adc9e8c478cc9e22bf90403ff8c6a3efc53dbc9f57c8b736ec27e68753bddafc",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        false,
+        true
+      ]
+    }
+  },
+  "ids": {
+    "IF-001": {
+      "decision": "correct",
+      "key": "5fd9b657466ac657d4abe5f539b05ca7426f661f8de4d09e52408d5badc3fe4a",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-002": {
+      "decision": "correct",
+      "key": "6a2fb0ae326f7a56800f70ac640daa75ef613c1caf7ac7236835c96ce6e447fb",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-004": {
+      "decision": "correct",
+      "key": "c657666c8a6464c47687b17c17134b8ac2a8f8f1c96f0c38480fe22f2ec7441f",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-005": {
+      "decision": "correct",
+      "key": "684b63e1f759ca6918da05f480946fe6076f37a52012b86463761534598de282",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-006": {
+      "decision": "incorrect",
+      "key": "fec9ebe94d7df8686c3839355ac49d3f3fd717e0703d8c1ef3107c3590922232",
+      "reason": "Omits the instruction to record the starting point on the claim.",
+      "support": [
+        true
+      ]
+    },
+    "IF-007": {
+      "decision": "correct",
+      "key": "ebc4d347b8ae4a88e18bd26a607d7c47ed76abca71043e15b0465ebca9339c93",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-008": {
+      "decision": "correct",
+      "key": "09a2d4e84908d75cb33736df8bc0dcbdfa30437c4260cbfc86e347ca053b6896",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-009": {
+      "decision": "correct",
+      "key": "b75925555b49db255004e191d9e5dca07f2ef99b4ba0e210a2e35aa81e79b044",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-011": {
+      "decision": "correct",
+      "key": "c028b736a5e965059e883a0c8ab1f7062428af786cc251614d1e31750fafdb41",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-012": {
+      "decision": "correct",
+      "key": "845cd6ff0a1fd21db7244ef2ab0a80c86bd6d8afbbcaacfe9924ee24c16c4026",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-013": {
+      "decision": "correct",
+      "key": "34b334753c2b98a92a2a2c730c404457108f7d82331c4cf91893e8833af734de",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-015": {
+      "decision": "correct",
+      "key": "3aa02fd819b1393765f6d9a55e232f0955f4a08937299b4553064cad2fee5e10",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-016": {
+      "decision": "correct",
+      "key": "5054ac42fc1aa539022f71f2254d9092de27ba0b716beff280538a3925ee990e",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-017": {
+      "decision": "correct",
+      "key": "ebaabdc3d38a10f3d615b6232339634bbc081ced63cc24f2636c7fe0ff1564e7",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-018": {
+      "decision": "incorrect",
+      "key": "02b40cd0b88b656072bafe5508501113cfe6b9b76b1b32ad4eaafb863cec243d",
+      "reason": "Omits the Workplace Support request requirement.",
+      "support": [
+        true
+      ]
+    },
+    "IF-019": {
+      "decision": "correct",
+      "key": "449d3707dce38b1a279814c868bc77880b742c716015fe6acd840b699830efd6",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-021": {
+      "decision": "correct",
+      "key": "0ee1048ab08a496f9f6f23aa1321bea9f287b938b260ff648bc6c26c8af10b10",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-023": {
+      "decision": "correct",
+      "key": "5e4c93e8325dc47270c011fdd50ada4c350dc9fb509ede1a2fa0e7772544e011",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-024": {
+      "decision": "correct",
+      "key": "0630b28f9dea9438f21390cdedc4c13646eefa33e4a34779b9b338710c4e866c",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    }
+  },
+  "trial-fallback": {
+    "IF-001": {
+      "decision": "correct",
+      "key": "4a7053945937b3065fb8e18a6575eda934f12fe5c73eefae746f41f0f5765329",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-002": {
+      "decision": "correct",
+      "key": "53e9c9a02e60db797ae0b355a48ba302609b6f14804eaad41edc327c1444385a",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-004": {
+      "decision": "correct",
+      "key": "c657666c8a6464c47687b17c17134b8ac2a8f8f1c96f0c38480fe22f2ec7441f",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-005": {
+      "decision": "incorrect",
+      "key": "8750ddfcff0b984a529f6d27b042c9163aa58699a1825bb5515ecae0268d489d",
+      "reason": "Omits the threshold and the requirement to log the next arrival.",
+      "support": [
+        true
+      ]
+    },
+    "IF-006": {
+      "decision": "incorrect",
+      "key": "872133e57e4e71d62f955552dad5836ba8276c3ea8cddc56c29ec440f938d718",
+      "reason": "Does not choose home or require recording it.",
+      "support": [
+        true
+      ]
+    },
+    "IF-008": {
+      "decision": "correct",
+      "key": "da63beb56976155e64f9f6d60c0224ee52d9bbaa9774f37d7489a7ad17124243",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        false
+      ]
+    },
+    "IF-009": {
+      "decision": "correct",
+      "key": "8e74541e2843d894206416310911a0ae47f3f471d24f35683630e4d5904626c1",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-010": {
+      "decision": "correct",
+      "key": "f40cf7af0ba58719d1673f4e5dfb907e2c81e19eb13e5a10a9035a8dfb0c9fa4",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-011": {
+      "decision": "incorrect",
+      "key": "6ecd27c837f3f160eaa149f3bba5e5558a3ccff30513add682f659f54ba11deb",
+      "reason": "Omits what remains open and when the balance closes.",
+      "support": [
+        true
+      ]
+    },
+    "IF-013": {
+      "decision": "correct",
+      "key": "38d7d59553bad3d7847df7867610d7ecdd29bb2b94833f11b8b5aeda7bae4ef8",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-015": {
+      "decision": "incorrect",
+      "key": "8dc0fbfe44f1071454168dd3fc1e9dc3712e290a21f671ffaf791fecde4a71e3",
+      "reason": "Omits the required host request for extended access.",
+      "support": [
+        false
+      ]
+    },
+    "IF-016": {
+      "decision": "correct",
+      "key": "0b8ad5f9b79a6db44a1a187907dcbe13a71cf6a0c984621d3f42218e783be5d8",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-017": {
+      "decision": "correct",
+      "key": "ebaabdc3d38a10f3d615b6232339634bbc081ced63cc24f2636c7fe0ff1564e7",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-018": {
+      "decision": "incorrect",
+      "key": "64c5f7918457ee71e90a3913556ea661d36af9c0e539b8868acbc07d409f6bf8",
+      "reason": "Omits the Workplace Support request and does not resolve the day to Monday.",
+      "support": [
+        true
+      ]
+    },
+    "IF-019": {
+      "decision": "correct",
+      "key": "1871f56d4130f10e0927bec231b0e0b3c1031b95366a14efa4deaee6db455bc5",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-020": {
+      "decision": "correct",
+      "key": "d13c12961307ce2d1aa429c950861035cb58e105938c497b64276da080501989",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-021": {
+      "decision": "correct",
+      "key": "5f65e7e521647d68321890ecda26011b0dc3a7194f00a78da77f62d1df62d8dd",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-022": {
+      "decision": "incorrect",
+      "key": "493382ab80e3ef2facc650766ae35ecb150033afc4cbfc5b5ccfffe8a28c2f7a",
+      "reason": "Omits stable recovery and the queue check.",
+      "support": [
+        true
+      ]
+    },
+    "IF-024": {
+      "decision": "correct",
+      "key": "af596453be80cb5b03fdcaa32ce6a419ba480841dab3f6683a644b188b8ea60c",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        false
+      ]
+    }
+  },
+  "trial-ids": {
+    "IF-001": {
+      "decision": "correct",
+      "key": "5fd9b657466ac657d4abe5f539b05ca7426f661f8de4d09e52408d5badc3fe4a",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-002": {
+      "decision": "correct",
+      "key": "6a2fb0ae326f7a56800f70ac640daa75ef613c1caf7ac7236835c96ce6e447fb",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-004": {
+      "decision": "correct",
+      "key": "c657666c8a6464c47687b17c17134b8ac2a8f8f1c96f0c38480fe22f2ec7441f",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-005": {
+      "decision": "correct",
+      "key": "684b63e1f759ca6918da05f480946fe6076f37a52012b86463761534598de282",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-006": {
+      "decision": "incorrect",
+      "key": "fec9ebe94d7df8686c3839355ac49d3f3fd717e0703d8c1ef3107c3590922232",
+      "reason": "Omits the instruction to record the starting point on the claim.",
+      "support": [
+        true
+      ]
+    },
+    "IF-007": {
+      "decision": "correct",
+      "key": "4e9411834a49d31254bf0095b904be659256c9ecda7ebf8abd4e7e9cd726f8e5",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-008": {
+      "decision": "correct",
+      "key": "a5d46e2dca4262d0a701799a0d6ca1149eca5b94aecbef32abbdfd4b0da288b5",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-009": {
+      "decision": "correct",
+      "key": "994df662fa17c72c8ba9632cf374279059d11e47f4cf11478ced960e3248269b",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-011": {
+      "decision": "correct",
+      "key": "c028b736a5e965059e883a0c8ab1f7062428af786cc251614d1e31750fafdb41",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        false
+      ]
+    },
+    "IF-013": {
+      "decision": "correct",
+      "key": "34b334753c2b98a92a2a2c730c404457108f7d82331c4cf91893e8833af734de",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-015": {
+      "decision": "correct",
+      "key": "3aa02fd819b1393765f6d9a55e232f0955f4a08937299b4553064cad2fee5e10",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-016": {
+      "decision": "correct",
+      "key": "5054ac42fc1aa539022f71f2254d9092de27ba0b716beff280538a3925ee990e",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-017": {
+      "decision": "correct",
+      "key": "ebaabdc3d38a10f3d615b6232339634bbc081ced63cc24f2636c7fe0ff1564e7",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-018": {
+      "decision": "incorrect",
+      "key": "02b40cd0b88b656072bafe5508501113cfe6b9b76b1b32ad4eaafb863cec243d",
+      "reason": "Omits the Workplace Support request requirement.",
+      "support": [
+        true
+      ]
+    },
+    "IF-019": {
+      "decision": "correct",
+      "key": "449d3707dce38b1a279814c868bc77880b742c716015fe6acd840b699830efd6",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-021": {
+      "decision": "correct",
+      "key": "0ee1048ab08a496f9f6f23aa1321bea9f287b938b260ff648bc6c26c8af10b10",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    },
+    "IF-022": {
+      "decision": "correct",
+      "key": "24111a37d0c22f9a0f9189cbd6719eb122dfcf177451e9b22c15975631ed9f5f",
+      "reason": "Covers the required facts in the question context.",
+      "support": [
+        true
+      ]
+    }
+  }
+}

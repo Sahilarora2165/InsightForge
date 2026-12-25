@@ -42,6 +42,7 @@ def scoped_chats(db_session, test_user, test_admin, monkeypatch):
             uploaded_by=owner_id,
             collection_id=scope.id,
             status=DocumentStatus.PROCESSED,
+            index_version="v1",
         )
         db_session.add(document)
         db_session.flush()
@@ -69,6 +70,7 @@ def scoped_chats(db_session, test_user, test_admin, monkeypatch):
         return [
             rag.SearchResult(
                 chunk_id=chunk.id,
+                index_version=document.index_version,
                 document_id=document.id,
                 document_name=document.original_filename,
                 text=chunk.text,
@@ -86,13 +88,12 @@ def scoped_chats(db_session, test_user, test_admin, monkeypatch):
     monkeypatch.setattr(rag.RAGService, "_cross_encoder", model)
 
     def answer_model(url, **kwargs):
-        passage = kwargs["json"]["prompt"].splitlines()[2]
         response = Mock()
         response.json.return_value = {
             "response": json.dumps(
                 {
-                    "answer": "Fixture answer [Source 1]",
-                    "citations": [{"source_id": 1, "quote": passage}],
+                    "status": "answered",
+                    "claims": [{"text": "Fixture answer", "evidence_ids": ["E1"]}],
                 }
             )
         }
@@ -322,3 +323,35 @@ def test_admin_feedback_cannot_show_another_users_answers(
     assert [entry["qa_id"] for entry in feedback.json["feedback"]] == [
         owner_answer["qa_id"]
     ]
+
+
+@pytest.mark.parametrize("change", ["revoked", "reindexed", "edited"])
+@pytest.mark.parametrize("path", ["/api/ask", "/api/ask/stream"])
+def test_scope_and_span_are_rechecked_after_generation(
+    client, auth_headers, scoped_chats, db_session, change, path
+):
+    shared, _, membership, sources, post, _ = scoped_chats
+    document, chunk = sources["alpha"]
+    answer_model = post.side_effect
+    collection_id = shared.id
+
+    def mutate(*args, **kwargs):
+        if change == "revoked":
+            db_session.delete(membership)
+        elif change == "reindexed":
+            document.index_version = "v2"
+        else:
+            chunk.text = "Updated evidence"
+        db_session.commit()
+        return answer_model(*args, **kwargs)
+
+    post.side_effect = mutate
+    response = client.post(
+        path,
+        headers=auth_headers,
+        json={"question": "alpha initial", "collection_id": collection_id},
+    )
+    assert post.call_count == 1
+    text = response.get_data(as_text=True)
+    assert "Fixture answer" not in text
+    assert "Source 1" not in text

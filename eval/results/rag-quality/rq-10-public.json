@@ -1,0 +1,705 @@
+[
+  {
+    "id": "PDF-01",
+    "kind": "public",
+    "question": "What was the standard business mileage rate per mile in Publication 463 for 2023?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "65.5 cents",
+        "evidence": [
+          {
+            "file_sha256": "8e19b78803a509d19ef51614cece102497e1fa5fb6132f6282f0b79a3905cabe",
+            "page": 2,
+            "passage": "$0.655"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-02",
+    "kind": "public",
+    "question": "For 2024, how much per mile does Publication 463 allow for business car use at the standard rate?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "67 cents",
+        "evidence": [
+          {
+            "file_sha256": "5c8bbbc377116174a94885935249ff090bb976cb9804b0e300e75256c6afe562",
+            "page": 2,
+            "passage": "$0.67"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-03",
+    "kind": "public",
+    "question": "Compare the 2023 and 2024 standard mileage rates for business cars.",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "65.5 and 67 cents respectively",
+        "evidence": [
+          {
+            "file_sha256": "8e19b78803a509d19ef51614cece102497e1fa5fb6132f6282f0b79a3905cabe",
+            "page": 2,
+            "passage": "$0.655"
+          },
+          {
+            "file_sha256": "5c8bbbc377116174a94885935249ff090bb976cb9804b0e300e75256c6afe562",
+            "page": 2,
+            "passage": "$0.67"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-04",
+    "kind": "public",
+    "question": "What was the maximum section 179 deduction for sport utility vehicles placed in service in tax years beginning in 2023?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "$28,900",
+        "evidence": [
+          {
+            "file_sha256": "8e19b78803a509d19ef51614cece102497e1fa5fb6132f6282f0b79a3905cabe",
+            "page": 2,
+            "passage": "$28,900"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-05",
+    "kind": "public",
+    "question": "What SUV section 179 expense limit is in the 2024 travel and car guide?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "$30,500",
+        "evidence": [
+          {
+            "file_sha256": "5c8bbbc377116174a94885935249ff090bb976cb9804b0e300e75256c6afe562",
+            "page": 2,
+            "passage": "$30,500"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-06",
+    "kind": "public",
+    "question": "For 2024, give the maximum section 179 deduction and the cost threshold above which that limit falls.",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "$1,220,000 and $3,050,000",
+        "evidence": [
+          {
+            "file_sha256": "5c8bbbc377116174a94885935249ff090bb976cb9804b0e300e75256c6afe562",
+            "page": 2,
+            "passage": "$1,220,000"
+          },
+          {
+            "file_sha256": "5c8bbbc377116174a94885935249ff090bb976cb9804b0e300e75256c6afe562",
+            "page": 2,
+            "passage": "$3,050,000"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-07",
+    "kind": "public",
+    "question": "Compare the initial maximum section 179 deduction for all eligible property in 2023 and 2024.",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "$1,160,000 and $1,220,000",
+        "evidence": [
+          {
+            "file_sha256": "8e19b78803a509d19ef51614cece102497e1fa5fb6132f6282f0b79a3905cabe",
+            "page": 2,
+            "passage": "$1,160,000"
+          },
+          {
+            "file_sha256": "5c8bbbc377116174a94885935249ff090bb976cb9804b0e300e75256c6afe562",
+            "page": 2,
+            "passage": "$1,220,000"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-08",
+    "kind": "public",
+    "question": "How much can I deduct in business gifts to one recipient per tax year?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "$25 per person for direct and indirect gifts combined",
+        "evidence": [
+          {
+            "file_sha256": "5c8bbbc377116174a94885935249ff090bb976cb9804b0e300e75256c6afe562",
+            "page": 18,
+            "passage": "directly or indirectly"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-09",
+    "kind": "public",
+    "question": "When does a low-cost imprinted item escape the business gift limit?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "$4 or less, permanent clear name imprint, identical items widely distributed",
+        "evidence": [
+          {
+            "file_sha256": "5c8bbbc377116174a94885935249ff090bb976cb9804b0e300e75256c6afe562",
+            "page": 18,
+            "passage": "$4 or less"
+          },
+          {
+            "file_sha256": "5c8bbbc377116174a94885935249ff090bb976cb9804b0e300e75256c6afe562",
+            "page": 18,
+            "passage": "identical items"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-10",
+    "kind": "public",
+    "question": "How are spouses counted if both give business gifts?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "one taxpayer",
+        "evidence": [
+          {
+            "file_sha256": "5c8bbbc377116174a94885935249ff090bb976cb9804b0e300e75256c6afe562",
+            "page": 18,
+            "passage": "treated as one taxpayer"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-11",
+    "kind": "public",
+    "question": "Does the under-$75 exception for documentary evidence include lodging?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "no, excludes lodging",
+        "evidence": [
+          {
+            "file_sha256": "5c8bbbc377116174a94885935249ff090bb976cb9804b0e300e75256c6afe562",
+            "page": 36,
+            "passage": "other than lodging, is less than $75"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-12",
+    "kind": "public",
+    "question": "What does adequate documentary evidence ordinarily have to show about an expense?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "amount, date, place, essential character",
+        "evidence": [
+          {
+            "file_sha256": "5c8bbbc377116174a94885935249ff090bb976cb9804b0e300e75256c6afe562",
+            "page": 36,
+            "passage": "essential character"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-13",
+    "kind": "public",
+    "question": "For conventions on cruise ships what is the annual deduction ceiling and where must the vessel be registered?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "$2,000 and US registry",
+        "evidence": [
+          {
+            "file_sha256": "5c8bbbc377116174a94885935249ff090bb976cb9804b0e300e75256c6afe562",
+            "page": 13,
+            "passage": "$2,000 per year"
+          },
+          {
+            "file_sha256": "5c8bbbc377116174a94885935249ff090bb976cb9804b0e300e75256c6afe562",
+            "page": 14,
+            "passage": "vessel registered"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-14",
+    "kind": "public",
+    "question": "Where can a cruise ship call to qualify for the convention deduction?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "all ports in US or US territories",
+        "evidence": [
+          {
+            "file_sha256": "5c8bbbc377116174a94885935249ff090bb976cb9804b0e300e75256c6afe562",
+            "page": 14,
+            "passage": "ports of call"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-15",
+    "kind": "public",
+    "question": "What is the regular due date for a 2024 individual Form 1040-SR return?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "April 15 2025",
+        "evidence": [
+          {
+            "file_sha256": "33a0cb93a183258bdf6ad6289c6ad599b276146da9e7ee7366c73b73ed7b2807",
+            "page": 8,
+            "passage": "April 15, 2025"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-16",
+    "kind": "public",
+    "question": "Under Publication 17, what is the normal 2024 Form 1040 filing date and the automatic extended filing date for that return?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "April 15 and October 15 2025",
+        "evidence": [
+          {
+            "file_sha256": "33a0cb93a183258bdf6ad6289c6ad599b276146da9e7ee7366c73b73ed7b2807",
+            "page": 8,
+            "passage": "April 15, 2025"
+          },
+          {
+            "file_sha256": "33a0cb93a183258bdf6ad6289c6ad599b276146da9e7ee7366c73b73ed7b2807",
+            "page": 13,
+            "passage": "October 15, 2025"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-17",
+    "kind": "public",
+    "question": "After e-filing Form 4868 should I send a paper copy too?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "no",
+        "evidence": [
+          {
+            "file_sha256": "33a0cb93a183258bdf6ad6289c6ad599b276146da9e7ee7366c73b73ed7b2807",
+            "page": 13,
+            "passage": "don't send a paper Form 4868"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-18",
+    "kind": "public",
+    "question": "What is the maximum 2024 additional child tax credit per qualifying child?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "$1,700",
+        "evidence": [
+          {
+            "file_sha256": "33a0cb93a183258bdf6ad6289c6ad599b276146da9e7ee7366c73b73ed7b2807",
+            "page": 3,
+            "passage": "$1,700"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-19",
+    "kind": "public",
+    "question": "Where are digital assets received as ordinary income reported if not already reported elsewhere on a 2024 return?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "Schedule 1 of Form 1040 line 8v",
+        "evidence": [
+          {
+            "file_sha256": "33a0cb93a183258bdf6ad6289c6ad599b276146da9e7ee7366c73b73ed7b2807",
+            "page": 3,
+            "passage": "line 8v"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-20",
+    "kind": "public",
+    "question": "What is Form 8888 now used for according to Publication 17?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "split direct deposit across accounts or split between deposit and paper check",
+        "evidence": [
+          {
+            "file_sha256": "33a0cb93a183258bdf6ad6289c6ad599b276146da9e7ee7366c73b73ed7b2807",
+            "page": 3,
+            "passage": "Form 8888"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-21",
+    "kind": "public",
+    "question": "In the 2024 filing requirements table for most taxpayers, what is the gross income threshold for a single person age 65 or older?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "$16,550",
+        "evidence": [
+          {
+            "file_sha256": "33a0cb93a183258bdf6ad6289c6ad599b276146da9e7ee7366c73b73ed7b2807",
+            "page": 9,
+            "passage": "$16,550"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-22",
+    "kind": "public",
+    "question": "Compare the 2024 filing thresholds for married filing jointly if both spouses are under 65 versus both at least 65.",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "$29,200 versus $32,300",
+        "evidence": [
+          {
+            "file_sha256": "33a0cb93a183258bdf6ad6289c6ad599b276146da9e7ee7366c73b73ed7b2807",
+            "page": 9,
+            "passage": "$29,200"
+          },
+          {
+            "file_sha256": "33a0cb93a183258bdf6ad6289c6ad599b276146da9e7ee7366c73b73ed7b2807",
+            "page": 9,
+            "passage": "$32,300"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-23",
+    "kind": "public",
+    "question": "According to Publication 15-T Table 1, what weekly amount is added for a nonresident alien first paid before 2020 who never submitted a 2020 or later W-4?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "$198.10",
+        "evidence": [
+          {
+            "file_sha256": "9fc388b9625cb9c68ac21b098a0d9ef63861b9b2e41087bf0568aacdc995c642",
+            "page": 6,
+            "passage": "$198.10"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-24",
+    "kind": "public",
+    "question": "What is the weekly wage addition in Table 2 of the 2024 nonresident alien withholding adjustment instructions?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "$280.80",
+        "evidence": [
+          {
+            "file_sha256": "9fc388b9625cb9c68ac21b098a0d9ef63861b9b2e41087bf0568aacdc995c642",
+            "page": 6,
+            "passage": "$280.80"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-25",
+    "kind": "public",
+    "question": "Compare the biweekly nonresident alien wage additions in Tables 1 and 2 of the 2024 withholding guide.",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "396.20 vs 561.50",
+        "evidence": [
+          {
+            "file_sha256": "9fc388b9625cb9c68ac21b098a0d9ef63861b9b2e41087bf0568aacdc995c642",
+            "page": 6,
+            "passage": "396.20"
+          },
+          {
+            "file_sha256": "9fc388b9625cb9c68ac21b098a0d9ef63861b9b2e41087bf0568aacdc995c642",
+            "page": 6,
+            "passage": "561.50"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-26",
+    "kind": "public",
+    "question": "Should the nonresident alien withholding adjustment be included on the employee's Form W-2?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "no, no box",
+        "evidence": [
+          {
+            "file_sha256": "9fc388b9625cb9c68ac21b098a0d9ef63861b9b2e41087bf0568aacdc995c642",
+            "page": 6,
+            "passage": "included in any box"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-27",
+    "kind": "public",
+    "question": "For manual payroll with a 2020 or later W-4, what if wages exceed the last wage bracket?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "use percentage method tables in section 4",
+        "evidence": [
+          {
+            "file_sha256": "9fc388b9625cb9c68ac21b098a0d9ef63861b9b2e41087bf0568aacdc995c642",
+            "page": 12,
+            "passage": "Percentage Method tables in section 4"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-28",
+    "kind": "public",
+    "question": "Can an electronic substitute W-4 place required step information in pop-ups and what is the default for text-limiting toggles?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "no, toggles off by default",
+        "evidence": [
+          {
+            "file_sha256": "9fc388b9625cb9c68ac21b098a0d9ef63861b9b2e41087bf0568aacdc995c642",
+            "page": 4,
+            "passage": "No pop-ups"
+          },
+          {
+            "file_sha256": "9fc388b9625cb9c68ac21b098a0d9ef63861b9b2e41087bf0568aacdc995c642",
+            "page": 4,
+            "passage": "toggles must be off"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-29",
+    "kind": "public",
+    "question": "What is the 2024 single standard deduction and the 2024 business mileage rate?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "$14,600 and 67 cents per mile",
+        "evidence": [
+          {
+            "file_sha256": "33a0cb93a183258bdf6ad6289c6ad599b276146da9e7ee7366c73b73ed7b2807",
+            "page": 3,
+            "passage": "$14,600"
+          },
+          {
+            "file_sha256": "5c8bbbc377116174a94885935249ff090bb976cb9804b0e300e75256c6afe562",
+            "page": 2,
+            "passage": "$0.67"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-30",
+    "kind": "public",
+    "question": "Which form splits a direct deposit refund, and which form do employees use to indicate nonresident alien status for withholding?",
+    "should_abstain": false,
+    "rule": "",
+    "facts": [
+      {
+        "id": "F1",
+        "expected": "8888 and W-4",
+        "evidence": [
+          {
+            "file_sha256": "33a0cb93a183258bdf6ad6289c6ad599b276146da9e7ee7366c73b73ed7b2807",
+            "page": 3,
+            "passage": "Form 8888"
+          },
+          {
+            "file_sha256": "9fc388b9625cb9c68ac21b098a0d9ef63861b9b2e41087bf0568aacdc995c642",
+            "page": 4,
+            "passage": "field for nonresident aliens"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PDF-31",
+    "kind": "public",
+    "question": "What business mileage rate does Publication 463 set specifically for electric scooters?",
+    "should_abstain": true,
+    "rule": "Specified information absent from the four editions",
+    "facts": []
+  },
+  {
+    "id": "PDF-32",
+    "kind": "public",
+    "question": "What fingerprint standard is mandated for signing an electronic Form W-4?",
+    "should_abstain": true,
+    "rule": "Specified information absent from the four editions",
+    "facts": []
+  },
+  {
+    "id": "PDF-33",
+    "kind": "public",
+    "question": "What is the 2031 standard deduction for a head of household?",
+    "should_abstain": true,
+    "rule": "Specified information absent from the four editions",
+    "facts": []
+  },
+  {
+    "id": "PDF-34",
+    "kind": "public",
+    "question": "Which drone pilot certification is required to claim business travel expenses?",
+    "should_abstain": true,
+    "rule": "Specified information absent from the four editions",
+    "facts": []
+  },
+  {
+    "id": "PDF-35",
+    "kind": "public",
+    "question": "What is the additional child tax credit amount for tax year 2032?",
+    "should_abstain": true,
+    "rule": "Specified information absent from the four editions",
+    "facts": []
+  },
+  {
+    "id": "PDF-36",
+    "kind": "public",
+    "question": "What payroll adjustment is specified for a nonresident alien paid every nine days in a special nine-day table?",
+    "should_abstain": true,
+    "rule": "Specified information absent from the four editions",
+    "facts": []
+  }
+]

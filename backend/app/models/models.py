@@ -194,7 +194,17 @@ class Document(db.Model):
 
     @classmethod
     def ready_for_search(cls) -> ColumnElement[bool]:
-        return and_(cls.status == DocumentStatus.PROCESSED, cls.index_version.is_not(None))
+        # During replacement the job status changes, but the committed
+        # generation remains readable until its SQL pointer changes.
+        return and_(
+            cls.index_version.is_not(None),
+            (cls.status == DocumentStatus.PROCESSED)
+            | (
+                cls.status.in_((DocumentStatus.PENDING, DocumentStatus.PROCESSING))
+                & cls.index_attempt.is_not(None)
+                & cls.processed_at.is_not(None)
+            ),
+        )
 
     # Relationships
     uploaded_by_user = relationship("User", back_populates="documents")

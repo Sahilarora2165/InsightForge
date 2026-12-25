@@ -6,7 +6,7 @@ from collections.abc import Iterator
 from typing import Any
 from uuid import uuid4
 
-from flask import Blueprint, Response, abort, jsonify, request
+from flask import Blueprint, Response, abort, jsonify, request, stream_with_context
 from pydantic import ValidationError
 from sqlalchemy import select
 
@@ -127,9 +127,12 @@ def _stream_answer(
     question: str,
     prepared: PreparedAnswer,
     history: PromptHistory | None,
+    session: ChatSession,
 ) -> Iterator[str]:
     try:
-        verified = rag.generate_answer(question, prepared, history=history)
+        verified = rag.generate_answer(
+            question, prepared, history=history, session=session
+        )
         citations = verified.citation_data()
         chunk = verified.answer
         # Withhold model output until its references have been checked.
@@ -140,6 +143,7 @@ def _stream_answer(
             {"chunk": chunk, "is_complete": True, "citations": citations}
         )
     except Exception:
+        db.session.rollback()
         yield _stream_failure()
 
 
@@ -160,7 +164,9 @@ def ask_question_stream(actor: User) -> Response:
             if data.session_id is not None and prepared.refusal is None
             else None
         )
-        events = _stream_answer(rag, data.question, prepared, history)
+        events = stream_with_context(
+            _stream_answer(rag, data.question, prepared, history, session)
+        )
     except Exception:
         db.session.rollback()
         events = iter((_stream_failure(),))

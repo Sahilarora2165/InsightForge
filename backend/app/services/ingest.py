@@ -7,6 +7,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
@@ -14,12 +15,12 @@ from typing import Any
 
 import fitz  # PyMuPDF
 import httpx
-import markdown
 import requests
 import tiktoken
 from billiard.exceptions import SoftTimeLimitExceeded
 from chromadb.errors import ChromaError
 from docx import Document as DocxDocument
+from docx.table import Table
 from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.exc import TimeoutError as DatabaseTimeout
@@ -28,13 +29,13 @@ from werkzeug.datastructures import FileStorage
 from app.core.config import settings
 from app.core.database import db
 from app.models import Chunk, Document, DocumentStatus, User
-from app.services.rag import RAGService
+from app.services.rag import RAGService, index_fingerprint
 
 logger = logging.getLogger(__name__)
 
 
 class DocumentProcessingError(Exception):
-    """An indexing attempt failed and the document is not ready."""
+    """An indexing attempt failed to publish its new generation."""
 
 
 class TransientDocumentProcessingError(DocumentProcessingError):
@@ -183,9 +184,6 @@ class IngestService:
                 index_attempt=attempt,
                 status=DocumentStatus.PROCESSING,
                 error_message=None,
-                processed_at=None,
-                page_count=None,
-                chunk_count=0,
             )
             .returning(Document)
             .execution_options(populate_existing=True)
@@ -219,7 +217,14 @@ class IngestService:
                     paragraph_number=passage["paragraph"],
                     chunk_index=index,
                     token_count=passage["token_count"],
-                    chunk_metadata={"document_name": filename, "file_type": file_type},
+                    chunk_metadata={
+                        "document_name": filename,
+                        "file_type": file_type,
+                        **{
+                            key: passage[key]
+                            for key in ("start", "end", "section", "table_header")
+                        },
+                    },
                 )
                 for index, passage in enumerate(passages)
             ]
@@ -242,16 +247,20 @@ class IngestService:
             document.page_count = page_count
             document.processed_at = datetime.now(UTC).replace(tzinfo=None)
             document.status = DocumentStatus.PROCESSED
-            db.session.flush()
+            db.session.commit()
             try:
-                rag.prune_document_embeddings(document_id, keep_version=version)
+                # Reacquire the publication lock so a later winner cannot be pruned.
+                current = self._lock_document(document_id)
+                if current is not None and current.index_version == version:
+                    rag.prune_document_embeddings(document_id, keep_version=version)
+                db.session.commit()
             except Exception as error:
+                db.session.rollback()
                 logger.warning(
                     "Could not prune vectors for document %s (%s)",
                     document_id,
                     type(error).__name__,
                 )
-            db.session.commit()
             return document
         except Exception as error:
             db.session.rollback()
@@ -260,7 +269,7 @@ class IngestService:
                 db.session.rollback()
                 return db.session.get(Document, document_id, populate_existing=True)
 
-            if staged_version is not None:
+            if staged_version is not None and staged_version != document.index_version:
                 try:
                     rag.discard_index_version(staged_version)
                 except Exception as cleanup_error:
@@ -279,7 +288,11 @@ class IngestService:
             retry_pending = job_id is not None and transient and can_retry
             document.index_attempt = job_id if retry_pending else None
             document.status = (
-                DocumentStatus.PENDING if retry_pending else DocumentStatus.FAILED
+                DocumentStatus.PENDING
+                if retry_pending
+                else DocumentStatus.PROCESSED
+                if document.index_version and document.processed_at
+                else DocumentStatus.FAILED
             )
             document.error_message = None if retry_pending else message
             db.session.commit()
@@ -301,7 +314,10 @@ class IngestService:
         document_id: str, embedding_model: str, passages: list[dict[str, Any]]
     ) -> str:
         payload = json.dumps([document_id, embedding_model, passages], sort_keys=True)
-        return hashlib.sha256(payload.encode()).hexdigest()
+        return (
+            index_fingerprint(embedding_model)
+            + hashlib.sha256(payload.encode()).hexdigest()[:40]
+        )
 
     @staticmethod
     def _lock_document(
@@ -332,195 +348,197 @@ class IngestService:
             case _:
                 raise DocumentProcessingError("Unsupported file type.")
 
+    @staticmethod
+    def _usable(text: str) -> bool:
+        return (
+            any(c.isalnum() for c in text)
+            and "\x00" not in text
+            and "\ufffd" not in text
+        )
+
     def _extract_pdf(self, file_path: str) -> tuple[list[dict], int]:
-        """Extract text from PDF file."""
-        doc = fitz.open(file_path)
-        content = []
-        page_count = len(doc)
-
-        for page_num in range(page_count):
-            page = doc.load_page(page_num)
-            text = page.get_text("text")
-            paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
-
-            for para_num, paragraph in enumerate(paragraphs):
-                if paragraph:
-                    content.append(
-                        {
-                            "text": paragraph,
-                            "page": page_num + 1,
-                            "paragraph": para_num + 1,
-                        }
+        pages = []
+        with fitz.open(file_path) as doc:
+            for page in doc:
+                text = page.get_text("text")
+                if self._usable(text):
+                    pages.append(
+                        {"text": text, "page": page.number + 1, "paragraph": 1}
                     )
-
-        doc.close()
-        return content, page_count
+                elif text.strip() or page.get_images():
+                    raise DocumentProcessingError(
+                        "Unreadable PDF page. OCR may be required."
+                    )
+            if not pages:
+                raise DocumentProcessingError(
+                    "No extractable PDF text. OCR may be required."
+                )
+            return pages, len(doc)
 
     def _extract_docx(self, file_path: str) -> tuple[list[dict], int]:
-        """Extract text from DOCX file."""
-        doc = DocxDocument(file_path)
-        content = []
+        # DOCX has no stable pagination. Define the source in document order,
+        # with LF between blocks/rows and tabs between cells.
+        blocks: list[tuple[str, str | None, str | None]] = []
+        section = None
+        for item in DocxDocument(file_path).iter_inner_content():
+            if isinstance(item, Table):
+                rows = ["\t".join(cell.text for cell in row.cells) for row in item.rows]
+                if rows:
+                    blocks.append(("\n".join(rows), section, rows[0]))
+            else:
+                if item.style and item.style.name.startswith(("Title", "Heading")):
+                    section = item.text
+                blocks.append((item.text, section, None))
+        return self._sections(blocks), 1
 
-        for para_num, paragraph in enumerate(doc.paragraphs):
-            text = paragraph.text.strip()
-            if text:
-                content.append({"text": text, "page": None, "paragraph": para_num + 1})
+    @staticmethod
+    def _sections(blocks: list[tuple[str, str | None, str | None]]) -> list[dict]:
+        groups: list[dict] = []
+        offset = 0
+        fragments: list[str] = []
+        for number, (text, section, header) in enumerate(blocks, 1):
+            if number < len(blocks):
+                text += "\n"
+            if (
+                groups
+                and header == groups[-1]["table_header"]
+                and section == groups[-1]["section"]
+            ):
+                fragments.append(text)
+            else:
+                if groups:
+                    groups[-1]["text"] = "".join(fragments)
+                fragments = [text]
+                groups.append(
+                    {
+                        "text": text,
+                        "start": offset,
+                        "section": section,
+                        "table_header": header,
+                        "page": None,
+                        "paragraph": number,
+                    }
+                )
+            offset += len(text)
+        if groups:
+            groups[-1]["text"] = "".join(fragments)
+        return groups
 
-        total_text = " ".join([c["text"] for c in content])
-        page_count = max(1, len(total_text) // 3000)
-
-        return content, page_count
+    def _with_table_context(self, blocks: list[dict]) -> list[dict]:
+        """Keep a short table with its immediately preceding section when it fits."""
+        result: list[dict] = []
+        for block in blocks:
+            if (
+                result
+                and block.get("table_header")
+                and not result[-1].get("table_header")
+                and block.get("section") == result[-1].get("section")
+                and block.get("page") == result[-1].get("page")
+                and result[-1]["start"] + len(result[-1]["text"]) == block["start"]
+            ):
+                text = result[-1]["text"] + block["text"]
+                if len(self.tokenizer.encode_ordinary(text)) <= self.chunk_size:
+                    result[-1] = {
+                        **result[-1],
+                        "text": text,
+                        "table_header": block["table_header"],
+                    }
+                    continue
+            result.append(block)
+        return result
 
     def _extract_markdown(self, file_path: str) -> tuple[list[dict], int]:
-        """Extract text from Markdown file."""
-        with open(file_path, encoding="utf-8") as f:
-            md_content = f.read()
-
-        html = markdown.markdown(md_content)
-
-        import re
-
-        text = re.sub(r"<[^>]+>", "", html)
-        paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
-
-        content = []
-        for para_num, paragraph in enumerate(paragraphs):
-            if paragraph:
-                content.append(
-                    {"text": paragraph, "page": None, "paragraph": para_num + 1}
-                )
-
-        return content, 1
+        # Keep markup, CRLF, punctuation and literal HTML in the source.
+        lines = Path(file_path).read_bytes().decode("utf-8").split("\n")
+        blocks: list[tuple[str, str | None, str | None]] = []
+        section = header = None
+        for i, line in enumerate(lines):
+            if re.match(r"^ {0,3}#{1,6}\s", line):
+                section = line.strip()
+            if "|" not in line:
+                header = None
+            elif (
+                i + 1 < len(lines)
+                and re.fullmatch(r"[| :\t\r-]+", lines[i + 1])
+                and "---" in lines[i + 1]
+            ):
+                header = line.strip()
+            blocks.append((line, section, header))
+        return self._sections(blocks), 1
 
     def _extract_text_file(self, file_path: str) -> tuple[list[dict], int]:
-        """Extract text from plain text file."""
-        with open(file_path, encoding="utf-8") as f:
-            text = f.read()
-
-        paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
-
-        content = []
-        for para_num, paragraph in enumerate(paragraphs):
-            if paragraph:
-                content.append(
-                    {"text": paragraph, "page": None, "paragraph": para_num + 1}
-                )
-
-        return content, 1
+        text = Path(file_path).read_bytes().decode("utf-8")
+        return [{"text": text, "page": None, "paragraph": 1}], 1
 
     def _chunk_text(self, content: list[dict], document_name: str) -> list[dict]:
-        """
-        Chunk text using recursive character splitting.
-        Maintains page/paragraph references.
-        """
+        """Half-open Unicode ranges in one extracted PDF page or logical document."""
+        if not 0 <= self.chunk_overlap < self.chunk_size:
+            raise DocumentProcessingError("Invalid chunk overlap.")
         chunks = []
-        current_chunk = []
-        current_tokens = 0
-        current_page = None
-        current_paragraph = None
-
-        for item in content:
+        encode = self.tokenizer.encode_ordinary
+        for item in self._with_table_context(content):
             text = item["text"]
-            tokens = len(self.tokenizer.encode(text))
-
-            if tokens > self.chunk_size:
-                if current_chunk:
+            if not text.strip():
+                continue
+            if not self._usable(text):
+                raise DocumentProcessingError("Unreadable document text.")
+            start = 0
+            previous = 0
+            paragraph = item["paragraph"]
+            while start < len(text):
+                # Limit work on very large unbroken spans. Decode only complete
+                # Unicode characters and re-encode the final slice for its count.
+                window = text[start : start + 16 * self.chunk_size]
+                ids = encode(window)
+                end = start + len(
+                    self.tokenizer.decode(ids[: self.chunk_size], errors="ignore")
+                )
+                if end < len(text):
+                    floor = max(previous + 1, start + (end - start) * 3 // 4)
+                    for separator in ("\n", " "):
+                        boundary = text.rfind(separator, floor, end)
+                        if boundary >= 0:
+                            end = boundary + 1
+                            break
+                while end > previous and len(encode(text[start:end])) > self.chunk_size:
+                    end -= 1
+                if end <= previous:
+                    if start < previous:
+                        paragraph += text.count("\n", start, previous)
+                        start = previous
+                        continue
+                    raise DocumentProcessingError(
+                        "Chunk budget cannot fit one character."
+                    )
+                passage = text[start:end]
+                tokens = encode(passage)
+                base = item.get("start", 0)
+                if passage.strip():
                     chunks.append(
                         {
-                            "text": " ".join(current_chunk),
-                            "token_count": current_tokens,
-                            "page": current_page,
-                            "paragraph": current_paragraph,
+                            "text": passage,
+                            "page": item["page"],
+                            "paragraph": paragraph,
+                            "start": base + start,
+                            "end": base + end,
+                            "token_count": len(tokens),
+                            "section": item.get("section"),
+                            "table_header": item.get("table_header"),
                         }
                     )
-                    current_chunk = []
-                    current_tokens = 0
-
-                split_chunks = self._split_large_text(
-                    text, item["page"], item["paragraph"]
+                if end == len(text):
+                    break
+                overlap = (
+                    self.tokenizer.decode(
+                        tokens[-self.chunk_overlap :], errors="ignore"
+                    )
+                    if self.chunk_overlap
+                    else ""
                 )
-                chunks.extend(split_chunks)
-                continue
-
-            if current_tokens + tokens > self.chunk_size and current_chunk:
-                chunks.append(
-                    {
-                        "text": " ".join(current_chunk),
-                        "token_count": current_tokens,
-                        "page": current_page,
-                        "paragraph": current_paragraph,
-                    }
-                )
-
-                overlap_text = current_chunk[-1] if current_chunk else ""
-                overlap_tokens = len(self.tokenizer.encode(overlap_text))
-
-                if overlap_tokens <= self.chunk_overlap:
-                    current_chunk = [overlap_text] if overlap_text else []
-                    current_tokens = overlap_tokens
-                else:
-                    current_chunk = []
-                    current_tokens = 0
-
-            current_chunk.append(text)
-            current_tokens += tokens
-            current_page = item["page"]
-            current_paragraph = item["paragraph"]
-
-        if current_chunk:
-            chunks.append(
-                {
-                    "text": " ".join(current_chunk),
-                    "token_count": current_tokens,
-                    "page": current_page,
-                    "paragraph": current_paragraph,
-                }
-            )
-
-        return chunks
-
-    def _split_large_text(
-        self, text: str, page: int | None, paragraph: int | None
-    ) -> list[dict]:
-        """Split text that is larger than chunk size."""
-        chunks = []
-        sentences = text.replace("!", ".").replace("?", ".").split(".")
-
-        current_chunk = []
-        current_tokens = 0
-
-        for sentence in sentences:
-            sentence = sentence.strip()
-            if not sentence:
-                continue
-
-            tokens = len(self.tokenizer.encode(sentence))
-
-            if current_tokens + tokens > self.chunk_size and current_chunk:
-                chunks.append(
-                    {
-                        "text": ". ".join(current_chunk) + ".",
-                        "token_count": current_tokens,
-                        "page": page,
-                        "paragraph": paragraph,
-                    }
-                )
-                current_chunk = []
-                current_tokens = 0
-
-            current_chunk.append(sentence)
-            current_tokens += tokens
-
-        if current_chunk:
-            chunks.append(
-                {
-                    "text": ". ".join(current_chunk) + ".",
-                    "token_count": current_tokens,
-                    "page": page,
-                    "paragraph": paragraph,
-                }
-            )
-
+                next_start = max(start + 1, end - len(overlap))
+                paragraph += text.count("\n", start, next_start)
+                start = next_start
+                previous = end
         return chunks
 
     def _compute_file_hash(self, file_path: str | Path) -> str:

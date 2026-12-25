@@ -1,0 +1,41 @@
+{
+  "split": "development",
+  "review_sha256": "5fc2e599db32990535107be6f31ba5ae11b41f4d7ccd9f9bb2cea09c014b4dcb",
+  "cases_reviewed": 30,
+  "reviewer": "Codex (AI evidence review)",
+  "judgments": {
+    "factual_correctness": {
+      "numerator": 1,
+      "denominator": 24,
+      "rate": 0.041666666666666664
+    },
+    "claim_support": {
+      "numerator": 1,
+      "denominator": 7,
+      "rate": 0.14285714285714285
+    },
+    "citation_support": {
+      "numerator": 1,
+      "denominator": 5,
+      "rate": 0.2
+    },
+    "correct_refusals": {
+      "numerator": 5,
+      "denominator": 6,
+      "rate": 0.8333333333333334
+    },
+    "false_refusals": {
+      "numerator": 20,
+      "denominator": 24,
+      "rate": 0.8333333333333334
+    }
+  },
+  "automatic_checks": {
+    "citation_span_match": {
+      "numerator": 5,
+      "denominator": 5,
+      "rate": 1.0
+    }
+  },
+  "label_disagreements": []
+}

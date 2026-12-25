@@ -1,7 +1,6 @@
 """Authorization regressions against real Chroma and SQL-backed BM25."""
 
 import json
-import re
 from unittest.mock import Mock
 
 import chromadb
@@ -70,7 +69,7 @@ def indexed_scopes(monkeypatch, tmp_path, db_session, test_user, test_admin):
             file_size=1,
             status=DocumentStatus.PROCESSED,
             checksum=name,
-            index_version=f"test-{name}",
+            index_version=rag.index_fingerprint(service.embed_model) + name,
             collection_id=collection_id,
             uploaded_by=owner_id,
         )
@@ -111,21 +110,25 @@ def indexed_scopes(monkeypatch, tmp_path, db_session, test_user, test_admin):
 
     def answer_post(url, **kwargs):
         assert url.endswith("/api/generate")
-        excerpts = re.findall(
-            r"\[Source (\d+)\] [^\n]+\n([^\n]+)", kwargs["json"]["prompt"]
-        )
-        citations = [
-            {"source_id": int(number), "quote": passage}
-            for number, passage in excerpts
-            if passage in {SHARED_TEXT, "handbook legacy guidance"}
+        excerpts = json.loads(kwargs["json"]["prompt"])["evidence"]
+        ids = [
+            key
+            for key, item in excerpts.items()
+            if item["text"] in {SHARED_TEXT, "handbook legacy guidance"}
         ]
-        markers = " ".join(f"[Source {item['source_id']}]" for item in citations)
         response = Mock()
         response.json.return_value = {
             "response": json.dumps(
                 {
-                    "answer": f"Shared fixture answer. {markers}",
-                    "citations": citations,
+                    "status": "answered",
+                    "claims": [
+                        {
+                            "text": "Shared fixture answer."
+                            if len(ids) == 1
+                            else "Shared handbook guidance.",
+                            "evidence_ids": ids,
+                        }
+                    ],
                 }
             )
         }
@@ -167,6 +170,43 @@ def test_retrieval_filters_candidates_before_ranking(indexed_scopes, monkeypatch
     assert sorted(corpus.call_args.args[0]) == sorted(
         chunk.text.lower().split() for chunk in shared_chunks
     )
+
+
+def test_dense_hydration_preserves_chroma_order_and_score(indexed_scopes, monkeypatch):
+    _, _, _, _, shared, shared_chunks, _, private_chunks, service, *_ = indexed_scopes
+    first, second, third = shared_chunks
+    # SQL hydration must discard obsolete IDs and any row outside the authorized
+    # set, while retaining the distances of the rows that survive.
+    vector_rows = {
+        "ids": [[third.id, "deleted-chunk", private_chunks[0].id, first.id, second.id]],
+        "distances": [[0.05, 0.1, 0.2, 0.35, 0.75]],
+    }
+    monkeypatch.setattr(
+        type(service.collection), "query", Mock(return_value=vector_rows)
+    )
+
+    results = service.dense_search(QUESTION, document_ids=(shared.id,))
+
+    assert [result.chunk_id for result in results] == [third.id, first.id, second.id]
+    assert [result.text for result in results] == [third.text, first.text, second.text]
+    assert [result.page_number for result in results] == [3, 1, 2]
+    assert [result.score for result in results] == pytest.approx([0.95, 0.65, 0.25])
+
+
+def test_repeated_question_does_not_reuse_previous_retrieval_scope(indexed_scopes):
+    _, _, _, _, shared, _, private, _, service, *_ = indexed_scopes
+
+    def ranked(document):
+        candidates = service.hybrid_search(QUESTION, document_ids=(document.id,))
+        assert candidates and {item.document_id for item in candidates} == {document.id}
+        return service.rerank(QUESTION, candidates)
+
+    first = ranked(shared)
+    other = ranked(private)
+    repeated = ranked(shared)
+    assert first == repeated
+    assert first[0].text == SHARED_TEXT
+    assert other[0].text == PRIVATE_TEXT
 
 
 @pytest.mark.parametrize("select_collection", [True, False])
@@ -322,3 +362,36 @@ def test_admin_cannot_ask_in_another_users_personal_collection(
     assert response.status_code == 404
     connect.assert_not_called()
     post.assert_not_called()
+
+
+@pytest.mark.parametrize("path", ["/api/ask", "/api/ask/stream"])
+@pytest.mark.parametrize("change", ["revoke", "replace"])
+def test_evidence_is_rechecked_before_delivery(
+    client, auth_headers, indexed_scopes, db_session, path, change
+):
+    shared, _, _, member, document, _, _, _, _, post, *_ = indexed_scopes
+    generate = post.side_effect
+
+    def change_access(*args, **kwargs):
+        response = generate(*args, **kwargs)
+        if change == "revoke":
+            db_session.delete(member)
+        else:
+            document.index_version = "new-version"
+        db_session.commit()
+        return response
+
+    post.side_effect = change_access
+    result = client.post(
+        path,
+        headers=auth_headers,
+        json={"question": QUESTION, "collection_id": shared.id},
+    )
+    if path.endswith("stream"):
+        frames = events(result)
+        assert len(frames) == 1 and frames[0]["error"] and frames[0]["is_complete"]
+    else:
+        assert result.status_code == 500 and result.json["request_id"]
+    assert "Shared fixture answer" not in result.get_data(as_text=True)
+    assert db_session.query(QAHistory).count() == 0
+    post.assert_called_once()

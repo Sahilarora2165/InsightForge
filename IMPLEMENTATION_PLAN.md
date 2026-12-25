@@ -57,10 +57,12 @@ Proof — test boundary values, empty results, missing reranker, unsupported que
 In build_context, generate_answer and ask map source IDs to exact indexed spans. Validate cited IDs and quoted text against supplied evidence before finalizing. Return only cited sources. Retry once or abstain on invalid references. Preserve legacy fields. Render page or paragraph and highlight the matching passage in ChatPage. Remove raw score percentages.
 Proof — test a quote beyond character 200, invented source, inaccurate quote, two sources, no page and refusal. Open the correct passage from a real answer. Manually check each claim against its evidence on a development subset.
 
-## [ ] 12 Measure answer quality
+## [x] 12 Measure answer quality
 
 Extend eval/ with an end-to-end runner and a review sheet. Score factual correctness against expected answers, supported factual claims / all factual claims, supporting citations / reviewed citations, correct refusals / absent questions and false refusals / answerable questions. Record denominators and mark empty denominators N/A. Separate human judgments from automatic span checks.
 Proof — unit-test scoring on known examples. Review development outputs with evidence, record label disagreements and save an aggregate report. Keep final cases untouched until card 17.
+
+The accepted RAG checkpoint is `8255fab`. Its live development evaluation reached 139/146 correct outcomes, with one new false refusal on a public-PDF question. See [the RAG quality handoff](docs/RAG_QUALITY_PROGRESS.md#accepted-rag-checkpoint) for the comparison and open limitations.
 
 ## [ ] 13 Add versioned Redis caching
 

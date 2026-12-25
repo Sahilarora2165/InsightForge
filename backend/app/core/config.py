@@ -38,9 +38,9 @@ class Settings(BaseSettings):
     # Ollama - support both naming conventions
     OLLAMA_HOST: str = "http://localhost:11434"
     OLLAMA_BASE_URL: str | None = None  # Alternative name
-    OLLAMA_MODEL: str = "llama3"
+    OLLAMA_MODEL: str = "qwen3:4b-instruct-2507-q4_K_M"
     LLM_MODEL: str | None = None  # Alternative name
-    OLLAMA_EMBED_MODEL: str = "nomic-embed-text"
+    OLLAMA_EMBED_MODEL: str = "nomic-embed-text:v1.5"
     EMBEDDING_MODEL: str | None = None  # Alternative name
     OLLAMA_NUM_GPU: int = 99
     OLLAMA_KEEP_ALIVE: str = "5m"
@@ -63,8 +63,8 @@ class Settings(BaseSettings):
     JWT_REFRESH_TOKEN_EXPIRES: int = 604800  # 7 days in seconds
 
     # RAG Settings
-    RAG_CHUNK_SIZE: int = 512
-    RAG_CHUNK_OVERLAP: int = 128
+    RAG_CHUNK_SIZE: int = 250
+    RAG_CHUNK_OVERLAP: int = 48
     RAG_TOP_K: int = 5
     RAG_HYBRID_ALPHA: float = 0.7
     RAG_RERANKER_MODEL: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"

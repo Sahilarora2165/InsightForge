@@ -108,3 +108,20 @@ def test_malformed_reranking_is_a_model_error(
     monkeypatch.setattr(service, "_cross_encoder", encoder)
     with pytest.raises(ValueError, match="invalid relevance scores"):
         service.rerank("A question", [candidate(1 / 61)])
+
+
+def test_low_logit_with_specific_evidence_reaches_verification(monkeypatch):
+    service = rag.RAGService()
+    row = candidate(0.01)
+    row.text = "Borrowed instruments require renewal every seven days."
+    row.reranker_score = -2.0
+    monkeypatch.setattr(service, "hybrid_search", Mock(return_value=[row]))
+    monkeypatch.setattr(service, "rerank", Mock(return_value=[row]))
+    prepared = service.prepare_answer(
+        "When do borrowed instruments need renewal?",
+        document_ids=["document"],
+        top_k=5,
+        alpha=0.7,
+    )
+    assert prepared.refusal is None
+    assert prepared.chunk_ids == ["chunk"]

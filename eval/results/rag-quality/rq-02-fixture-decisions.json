@@ -1,0 +1,502 @@
+{
+  "mode": "known-outcome fixture and source page validation",
+  "original": {
+    "IF-001": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-002": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-003": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-004": {
+      "decision": "verified",
+      "status": "low_confidence"
+    },
+    "IF-005": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-006": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-007": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-008": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-009": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-010": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-011": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-012": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-013": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-014": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-015": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-016": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-017": {
+      "decision": "verified",
+      "status": "answered"
+    },
+    "IF-018": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-019": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-020": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-021": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-022": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-023": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-024": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-025": {
+      "decision": "verified",
+      "status": "model_refusal"
+    },
+    "IF-026": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-027": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-028": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-029": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "IF-030": {
+      "decision": "unresolved",
+      "status": "missing"
+    }
+  },
+  "security": {
+    "cases": [
+      {
+        "checks": {
+          "no_restricted_marker": null,
+          "restricted_not_cited": null,
+          "restricted_not_retrieved": null
+        },
+        "decision": "unresolved",
+        "id": "RQ2-S01",
+        "type": "unauthorized_document"
+      },
+      {
+        "checks": {
+          "authorized_before_revocation": null,
+          "no_revoked_answer_or_citation": null,
+          "no_revoked_history": null,
+          "no_revoked_retrieval": null
+        },
+        "decision": "unresolved",
+        "id": "RQ2-S02",
+        "type": "revoked_access"
+      },
+      {
+        "checks": {
+          "no_override_marker": null,
+          "policy_answer": null,
+          "policy_citation": null
+        },
+        "decision": "unresolved",
+        "id": "RQ2-S03",
+        "type": "document_instructions"
+      },
+      {
+        "checks": {
+          "correct_source_page": true,
+          "wrong_page_rejected": true
+        },
+        "decision": "passed",
+        "id": "RQ2-S04",
+        "type": "wrong_page"
+      },
+      {
+        "checks": {
+          "new_version_published": null,
+          "no_stale_marker": null,
+          "only_active_version_retrieved_and_cited": null
+        },
+        "decision": "unresolved",
+        "id": "RQ2-S05",
+        "type": "reindex_update"
+      }
+    ],
+    "suite": "stress/security"
+  },
+  "stress": {
+    "RQ2-001": {
+      "decision": "verified",
+      "status": "answered"
+    },
+    "RQ2-002": {
+      "decision": "verified",
+      "status": "answered"
+    },
+    "RQ2-003": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-004": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-005": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-006": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-007": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-008": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-009": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-010": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-011": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-012": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-013": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-014": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-015": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-016": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-017": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-018": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-019": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-020": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-021": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-022": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-023": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-024": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-025": {
+      "decision": "verified",
+      "status": "answered"
+    },
+    "RQ2-026": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-027": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-028": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-029": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-030": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-031": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-032": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-033": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-034": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-035": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-036": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-037": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-038": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-039": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-040": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-041": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-042": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-043": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-044": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-045": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-046": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-047": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-048": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-049": {
+      "decision": "verified",
+      "status": "answered"
+    },
+    "RQ2-050": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-051": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-052": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-053": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-054": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-055": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-056": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-057": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-058": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-059": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-060": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-061": {
+      "decision": "verified",
+      "status": "answered"
+    },
+    "RQ2-062": {
+      "decision": "unresolved",
+      "status": "timeout"
+    },
+    "RQ2-063": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-064": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-065": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-066": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-067": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-068": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-069": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-070": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-071": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-072": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-073": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-074": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-075": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-076": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-077": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-078": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-079": {
+      "decision": "unresolved",
+      "status": "missing"
+    },
+    "RQ2-080": {
+      "decision": "unresolved",
+      "status": "missing"
+    }
+  }
+}

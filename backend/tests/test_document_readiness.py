@@ -21,6 +21,9 @@ def index_store(monkeypatch, tmp_path: Path):
         "app.services.rag.chromadb.HttpClient", Mock(return_value=instance)
     )
     monkeypatch.setattr(RAGService, "embed_text", lambda self, text: [1.0, 0.0])
+    monkeypatch.setattr(
+        RAGService, "embed_texts_batch", lambda self, texts: [[1.0, 0.0]] * len(texts)
+    )
     return RAGService().collection
 
 
@@ -173,3 +176,65 @@ def test_delete_while_embeddings_are_prepared_prevents_a_late_publish(
     assert not source.exists()
     assert not RAGService().dense_search("removed", document_ids=(document_id,))
     assert not RAGService().sparse_search("removed", document_ids=(document_id,))
+
+
+def test_replacement_commit_failure_preserves_searchable_version(
+    db_session, test_document, index_store, monkeypatch, dispatch
+):
+    from app.services.document_jobs import fail_pending_dispatch, queue_document
+
+    service = IngestService()
+    test_document.file_type = "txt"
+    path = Path(test_document.file_path)
+    path.write_text("Original searchable generation.")
+    db_session.commit()
+    doc_id = test_document.id
+    doc = service.process_document(doc_id, force=True)
+    version = doc.index_version
+    ids = index_store.get()["ids"]
+    queued, failed = queue_document(doc_id, reprocess=True)
+    assert not failed and queued.chunk_count == 1
+    assert RAGService().dense_search("original", document_ids=[doc_id])
+    assert fail_pending_dispatch(doc_id, queued.index_attempt)
+    db_session.expire_all()
+    assert doc.status == DocumentStatus.PROCESSED
+    path.write_text("Different text for a replacement.")
+    original_commit = db.session.commit
+    calls = 0
+
+    def fail_commit():
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            assert index_store.count() == 2
+            raise RuntimeError("SQL commit fault")
+        original_commit()
+
+    monkeypatch.setattr(db.session, "commit", fail_commit)
+    with pytest.raises(DocumentProcessingError):
+        service.process_document(doc_id, force=True)
+    db_session.expire_all()
+    assert calls == 3
+    assert doc.status == DocumentStatus.PROCESSED and doc.index_version == version
+    assert index_store.get()["ids"] == ids
+    assert (
+        RAGService().dense_search("original", document_ids=[doc_id])[0].text
+        == "Original searchable generation."
+    )
+    monkeypatch.setattr(settings, "RAG_CHUNK_SIZE", settings.RAG_CHUNK_SIZE + 1)
+    assert not RAGService().dense_search("original", document_ids=[doc_id])
+    assert not RAGService().sparse_search("original", document_ids=[doc_id])
+
+
+def test_silent_short_write_is_not_published(
+    db_session, test_document, index_store, monkeypatch
+):
+    test_document.file_type = "txt"
+    Path(test_document.file_path).write_text("Synthetic unpublished text.")
+    db_session.commit()
+    monkeypatch.setattr(type(index_store), "upsert", lambda *args, **kwargs: None)
+    with pytest.raises(DocumentProcessingError):
+        IngestService().process_document(test_document.id, force=True)
+    assert test_document.status == DocumentStatus.FAILED
+    assert test_document.index_version is None
+    assert test_document.chunks.count() == index_store.count() == 0

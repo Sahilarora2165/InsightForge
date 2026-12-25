@@ -47,7 +47,9 @@ def require(condition: bool, message: str) -> None:
         raise ValueError(message)
 
 
-def validate_corpus(root: Path = ROOT) -> tuple[dict[str, Path], list[Case]]:
+def validate_corpus(
+    root: Path = ROOT, *, development_only: bool = False
+) -> tuple[dict[str, Path], list[Case]]:
     files: dict[str, Path] = {}
     source_text: dict[str, str] = {}
     for path in sorted((root / "corpus").glob("*.txt")):
@@ -68,6 +70,8 @@ def validate_corpus(root: Path = ROOT) -> tuple[dict[str, Path], list[Case]]:
         try:
             record = json.loads(line)
             require(isinstance(record, dict), "Each case must be a JSON object")
+            if development_only and record.get("split") != "development":
+                continue
             raw_evidence = record.pop("evidence")
             require(isinstance(raw_evidence, list), "Evidence must be an array")
             evidence = tuple(Evidence(**item) for item in raw_evidence)
@@ -132,15 +136,22 @@ def validate_corpus(root: Path = ROOT) -> tuple[dict[str, Path], list[Case]]:
         cases.append(case)
 
     counts = Counter((case.split, case.should_abstain) for case in cases)
-    require(counts == SPLITS, f"Unexpected split counts: {dict(counts)}")
-    for split in {split for split, _ in SPLITS}:
+    expected = {
+        key: count
+        for key, count in SPLITS.items()
+        if not development_only or key[0] == "development"
+    }
+    require(counts == expected, f"Unexpected split counts: {dict(counts)}")
+    for split in {split for split, _ in expected}:
         require(
             {case.kind for case in cases if case.split == split} == KINDS,
             f"{split} must contain every question category",
         )
-    require(
-        sources_by_split.keys() == files.keys(), "Every document must support a label"
-    )
+    if not development_only:
+        require(
+            sources_by_split.keys() == files.keys(),
+            "Every document must support a label",
+        )
     return files, cases
 
 

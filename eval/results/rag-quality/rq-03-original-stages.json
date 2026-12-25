@@ -1,0 +1,4354 @@
+{
+  "capture_sha256": "42cb21750e11dce1cd83836e186b535211e938eea4fb69db5dc2801429635a83",
+  "captured": 30,
+  "cases": [
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "office-access.txt",
+        "expense-claims.txt",
+        "purchasing.txt",
+        "travel-booking.txt",
+        "workplace-services.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": null,
+      "gold_context": null,
+      "gold_final": null,
+      "http_status": 200,
+      "id": "IF-027",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "correct_gate_refusal",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 16,
+      "secondary": [],
+      "should_abstain": true,
+      "source_map_matches": null,
+      "top_logit": -7.327456474304199
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "supplier-and-delivery.txt",
+        "purchasing.txt",
+        "warehouse-receiving.txt",
+        "workplace-services.txt",
+        "incident-updates.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "IF-011",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 16,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": -0.25923001766204834
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "purchasing.txt",
+        "supplier-and-delivery.txt",
+        "expense-claims.txt",
+        "workplace-services.txt",
+        "warehouse-receiving.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "IF-009",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 16,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": 0.5766386985778809
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "expense-claims.txt",
+        "field-safety.txt",
+        "workplace-services.txt",
+        "partner-access.txt",
+        "dispatch.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "IF-005",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 16,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": 2.250471830368042
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "workplace-services.txt",
+        "travel-booking.txt",
+        "incident-ownership.txt",
+        "incident-updates.txt",
+        "partner-orientation.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": null,
+      "gold_context": null,
+      "gold_final": null,
+      "http_status": 200,
+      "id": "IF-029",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "correct_gate_refusal",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 16,
+      "secondary": [],
+      "should_abstain": true,
+      "source_map_matches": null,
+      "top_logit": -10.873270034790039
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": 3450,
+      "decision": "unresolved",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "incident-updates.txt",
+        "incident-ownership.txt",
+        "workplace-services.txt",
+        "expense-claims.txt",
+        "field-records.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 2,
+      "generation_done_reasons": [
+        "stop",
+        "stop"
+      ],
+      "generator_output_tokens": [
+        32,
+        32
+      ],
+      "generator_prompt_tokens": [
+        876,
+        897
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "IF-019",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "verifier_rejected",
+      "rejected_attempts": [
+        [
+          "quote is not an exact source span"
+        ],
+        [
+          "quote is not an exact source span"
+        ]
+      ],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "verifier_rejected",
+      "schema_rejections": [
+        [],
+        []
+      ],
+      "scope_count": 16,
+      "secondary": [
+        "quote is not an exact source span"
+      ],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 7.929996967315674
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [
+            1
+          ],
+          "covered": true,
+          "supported": true
+        }
+      ],
+      "context_characters": 2571,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {
+        "F1": {
+          "literal_present": true,
+          "met": true
+        }
+      },
+      "final_documents": [
+        "expense-claims.txt",
+        "workplace-services.txt",
+        "equipment-checkout.txt",
+        "dispatch.txt",
+        "partner-access.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        33
+      ],
+      "generator_prompt_tokens": [
+        681
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "IF-004",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "grounded_answer",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "expense-claims.txt"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 16,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 6.515449523925781
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [
+            1
+          ],
+          "covered": true,
+          "supported": true
+        },
+        {
+          "citations": [],
+          "covered": false,
+          "supported": true
+        }
+      ],
+      "context_characters": 3772,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {
+        "F1": {
+          "literal_present": true,
+          "met": false
+        },
+        "F2": {
+          "literal_present": true,
+          "met": true
+        }
+      },
+      "final_documents": [
+        "purchasing.txt",
+        "supplier-and-delivery.txt",
+        "expense-claims.txt",
+        "warehouse-receiving.txt",
+        "incident-updates.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        57
+      ],
+      "generator_prompt_tokens": [
+        915
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "IF-008",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "wrong_or_incomplete_answer",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "purchasing.txt"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 16,
+      "secondary": [
+        "incomplete citation coverage",
+        "missing required fact"
+      ],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 4.047395706176758
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "expense-claims.txt",
+        "field-safety.txt",
+        "incident-ownership.txt",
+        "partner-orientation.txt",
+        "travel-booking.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": null,
+      "gold_context": null,
+      "gold_final": null,
+      "http_status": 200,
+      "id": "IF-030",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "correct_gate_refusal",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 16,
+      "secondary": [],
+      "should_abstain": true,
+      "source_map_matches": null,
+      "top_logit": -9.356348037719727
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [
+            1
+          ],
+          "covered": true,
+          "supported": true
+        }
+      ],
+      "context_characters": 3578,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {
+        "F1": {
+          "literal_present": true,
+          "met": true
+        }
+      },
+      "final_documents": [
+        "workplace-services.txt",
+        "expense-claims.txt",
+        "office-access.txt",
+        "partner-orientation.txt",
+        "supplier-and-delivery.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        50
+      ],
+      "generator_prompt_tokens": [
+        861
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "IF-017",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "grounded_answer",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "workplace-services.txt"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 16,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 8.929553985595703
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "incident-ownership.txt",
+        "incident-updates.txt",
+        "purchasing.txt",
+        "equipment-care.txt",
+        "partner-access.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": null,
+      "gold_context": null,
+      "gold_final": null,
+      "http_status": 200,
+      "id": "IF-028",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "correct_gate_refusal",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 16,
+      "secondary": [],
+      "should_abstain": true,
+      "source_map_matches": null,
+      "top_logit": 3.2740001678466797
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "workplace-services.txt",
+        "equipment-checkout.txt",
+        "field-records.txt",
+        "dispatch.txt",
+        "partner-access.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "IF-018",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 16,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": 2.3167500495910645
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [],
+          "covered": false,
+          "supported": false
+        }
+      ],
+      "context_characters": 2624,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {
+        "F1": {
+          "literal_present": true,
+          "met": true
+        }
+      },
+      "final_documents": [
+        "travel-booking.txt",
+        "equipment-checkout.txt",
+        "expense-claims.txt",
+        "field-safety.txt",
+        "partner-access.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        55
+      ],
+      "generator_prompt_tokens": [
+        690
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "IF-001",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "wrong_or_incomplete_answer",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "travel-booking.txt"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 16,
+      "secondary": [
+        "incomplete citation coverage",
+        "unsupported claim"
+      ],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 3.9319629669189453
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "expense-claims.txt",
+        "purchasing.txt",
+        "supplier-and-delivery.txt",
+        "workplace-services.txt",
+        "equipment-care.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "IF-003",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 16,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": -2.2711222171783447
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "workplace-services.txt",
+        "office-access.txt",
+        "travel-booking.txt",
+        "equipment-checkout.txt",
+        "field-safety.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          2
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 0.5,
+        "required": 1
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "IF-016",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 16,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": -0.16605229675769806
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": 3023,
+      "decision": "unresolved",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "incident-ownership.txt",
+        "incident-updates.txt",
+        "dispatch.txt",
+        "purchasing.txt",
+        "supplier-and-delivery.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 2,
+      "generation_done_reasons": [
+        "stop",
+        "stop"
+      ],
+      "generator_output_tokens": [
+        252,
+        49
+      ],
+      "generator_prompt_tokens": [
+        770,
+        791
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          2
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 0.5,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "IF-022",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "verifier_rejected",
+      "rejected_attempts": [
+        [
+          "quote is not an exact source span"
+        ],
+        [
+          "quote is not an exact source span"
+        ]
+      ],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "verifier_rejected",
+      "schema_rejections": [
+        [],
+        []
+      ],
+      "scope_count": 16,
+      "secondary": [
+        "quote is not an exact source span"
+      ],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 4.281367301940918
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": 3497,
+      "decision": "unresolved",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "purchasing.txt",
+        "supplier-and-delivery.txt",
+        "expense-claims.txt",
+        "travel-booking.txt",
+        "workplace-services.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 2,
+      "generation_done_reasons": [
+        "stop",
+        "stop"
+      ],
+      "generator_output_tokens": [
+        356,
+        53
+      ],
+      "generator_prompt_tokens": [
+        863,
+        884
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "IF-007",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "verifier_rejected",
+      "rejected_attempts": [
+        [
+          "quote is not an exact source span",
+          "duplicate source"
+        ],
+        [
+          "quote is not an exact source span"
+        ]
+      ],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "verifier_rejected",
+      "schema_rejections": [
+        [],
+        []
+      ],
+      "scope_count": 16,
+      "secondary": [
+        "duplicate source",
+        "quote is not an exact source span"
+      ],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 7.497873306274414
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [
+            1
+          ],
+          "covered": true,
+          "supported": true
+        }
+      ],
+      "context_characters": 3740,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {
+        "F1": {
+          "literal_present": true,
+          "met": true
+        }
+      },
+      "final_documents": [
+        "supplier-and-delivery.txt",
+        "purchasing.txt",
+        "expense-claims.txt",
+        "incident-ownership.txt",
+        "workplace-services.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        57
+      ],
+      "generator_prompt_tokens": [
+        895
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          2
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 0.5,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "IF-012",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "grounded_answer",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "supplier-and-delivery.txt"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 16,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 6.691043853759766
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "purchasing.txt",
+        "supplier-and-delivery.txt",
+        "partner-access.txt",
+        "equipment-checkout.txt",
+        "workplace-services.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": null,
+      "gold_context": null,
+      "gold_final": null,
+      "http_status": 200,
+      "id": "IF-026",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "correct_gate_refusal",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 16,
+      "secondary": [],
+      "should_abstain": true,
+      "source_map_matches": null,
+      "top_logit": -0.9617264270782471
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "office-access.txt",
+        "incident-ownership.txt",
+        "dispatch.txt",
+        "workplace-services.txt",
+        "incident-updates.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 2,
+        "ranks": [
+          1,
+          3
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 2
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 2,
+        "ranks": [
+          1,
+          2
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 2
+      },
+      "http_status": 200,
+      "id": "IF-024",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 16,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": -1.5797479152679443
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": 3405,
+      "decision": "unresolved",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "supplier-and-delivery.txt",
+        "purchasing.txt",
+        "expense-claims.txt",
+        "partner-access.txt",
+        "workplace-services.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 2,
+      "generation_done_reasons": [
+        "stop",
+        "stop"
+      ],
+      "generator_output_tokens": [
+        65,
+        211
+      ],
+      "generator_prompt_tokens": [
+        834,
+        855
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "IF-010",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "verifier_rejected",
+      "rejected_attempts": [
+        [
+          "quote is not an exact source span"
+        ],
+        [
+          "quote is not an exact source span"
+        ]
+      ],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "verifier_rejected",
+      "schema_rejections": [
+        [],
+        []
+      ],
+      "scope_count": 16,
+      "secondary": [
+        "quote is not an exact source span"
+      ],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 6.373156547546387
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [
+            1
+          ],
+          "covered": true,
+          "supported": true
+        }
+      ],
+      "context_characters": 3651,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {
+        "F1": {
+          "literal_present": true,
+          "met": true
+        },
+        "F2": {
+          "literal_present": true,
+          "met": true
+        }
+      },
+      "final_documents": [
+        "incident-updates.txt",
+        "incident-ownership.txt",
+        "field-records.txt",
+        "warehouse-receiving.txt",
+        "expense-claims.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        80
+      ],
+      "generator_prompt_tokens": [
+        901
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "IF-020",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "grounded_answer",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "incident-updates.txt"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 16,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 4.693965911865234
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "expense-claims.txt",
+        "workplace-services.txt",
+        "office-access.txt",
+        "supplier-and-delivery.txt",
+        "incident-ownership.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "IF-006",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 16,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": 2.202700138092041
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "office-access.txt",
+        "dispatch.txt",
+        "workplace-services.txt",
+        "field-records.txt",
+        "expense-claims.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "IF-014",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 16,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": -0.8632646799087524
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "travel-booking.txt",
+        "expense-claims.txt",
+        "dispatch.txt",
+        "incident-ownership.txt",
+        "incident-updates.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": null,
+      "gold_context": null,
+      "gold_final": null,
+      "http_status": 200,
+      "id": "IF-025",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "correct_gate_refusal",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 16,
+      "secondary": [],
+      "should_abstain": true,
+      "source_map_matches": null,
+      "top_logit": -9.87409782409668
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": 3278,
+      "decision": "unresolved",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "office-access.txt",
+        "workplace-services.txt",
+        "field-records.txt",
+        "equipment-care.txt",
+        "warehouse-receiving.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 2,
+      "generation_done_reasons": [
+        "stop",
+        "stop"
+      ],
+      "generator_output_tokens": [
+        30,
+        30
+      ],
+      "generator_prompt_tokens": [
+        830,
+        851
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "IF-013",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "verifier_rejected",
+      "rejected_attempts": [
+        [
+          "quote is not an exact source span"
+        ],
+        [
+          "quote is not an exact source span"
+        ]
+      ],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "verifier_rejected",
+      "schema_rejections": [
+        [],
+        []
+      ],
+      "scope_count": 16,
+      "secondary": [
+        "quote is not an exact source span"
+      ],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 5.9019012451171875
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [
+            1
+          ],
+          "covered": true,
+          "supported": true
+        }
+      ],
+      "context_characters": 3425,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {
+        "F1": {
+          "literal_present": true,
+          "met": true
+        },
+        "F2": {
+          "literal_present": true,
+          "met": false
+        }
+      },
+      "final_documents": [
+        "office-access.txt",
+        "field-records.txt",
+        "incident-ownership.txt",
+        "workplace-services.txt",
+        "expense-claims.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        56
+      ],
+      "generator_prompt_tokens": [
+        861
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "IF-015",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "wrong_or_incomplete_answer",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "office-access.txt"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 16,
+      "secondary": [
+        "missing required fact"
+      ],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 4.06125545501709
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "travel-booking.txt",
+        "dispatch.txt",
+        "field-safety.txt",
+        "office-access.txt",
+        "incident-ownership.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "IF-002",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 16,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": 2.3256092071533203
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [
+        {
+          "citations": [
+            1
+          ],
+          "covered": true,
+          "supported": true
+        }
+      ],
+      "context_characters": 2831,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {
+        "F1": {
+          "literal_present": true,
+          "met": true
+        }
+      },
+      "final_documents": [
+        "incident-updates.txt",
+        "incident-ownership.txt",
+        "workplace-services.txt",
+        "field-records.txt",
+        "dispatch.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 1,
+      "generation_done_reasons": [
+        "stop"
+      ],
+      "generator_output_tokens": [
+        99
+      ],
+      "generator_prompt_tokens": [
+        759
+      ],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_context": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "gold_final": {
+        "all_required": true,
+        "matched": 1,
+        "ranks": [
+          1
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 1
+      },
+      "http_status": 200,
+      "id": "IF-021",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "grounded_answer",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [
+        "incident-updates.txt"
+      ],
+      "review_method": "two blinded passes agreed",
+      "route_outcome": "answered",
+      "schema_rejections": [
+        []
+      ],
+      "scope_count": 16,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": true,
+      "top_logit": 4.730256080627441
+    },
+    {
+      "batch_pair_matches": true,
+      "claims": [],
+      "context_characters": null,
+      "decision": "verified",
+      "direct_error": null,
+      "document_embedding_probe": null,
+      "embedding_finite": true,
+      "facts": {},
+      "final_documents": [
+        "supplier-and-delivery.txt",
+        "expense-claims.txt",
+        "travel-booking.txt",
+        "purchasing.txt",
+        "dispatch.txt"
+      ],
+      "fusion_matches": true,
+      "generation_attempts": 0,
+      "generation_done_reasons": [],
+      "generator_output_tokens": [],
+      "generator_prompt_tokens": [],
+      "gold_candidates": {
+        "all_required": true,
+        "matched": 2,
+        "ranks": [
+          1,
+          2
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 2
+      },
+      "gold_context": null,
+      "gold_final": {
+        "all_required": true,
+        "matched": 2,
+        "ranks": [
+          1,
+          2
+        ],
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "required": 2
+      },
+      "http_status": 200,
+      "id": "IF-023",
+      "matched_direct_candidates": true,
+      "matched_direct_embeddings": true,
+      "matched_direct_final": true,
+      "primary": "low_confidence",
+      "rejected_attempts": [],
+      "reranker_probe": null,
+      "returned_citation_documents": [],
+      "review_method": null,
+      "route_outcome": "low_confidence",
+      "schema_rejections": [],
+      "scope_count": 16,
+      "secondary": [],
+      "should_abstain": false,
+      "source_map_matches": null,
+      "top_logit": 0.40332740545272827
+    }
+  ],
+  "configuration": {
+    "cache": false,
+    "chunk_overlap": 128,
+    "chunk_size": 512,
+    "concurrency": 1,
+    "format": {
+      "$defs": {
+        "ModelCitation": {
+          "additionalProperties": false,
+          "properties": {
+            "quote": {
+              "title": "Quote",
+              "type": "string"
+            },
+            "source_id": {
+              "exclusiveMinimum": 0,
+              "title": "Source Id",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "source_id",
+            "quote"
+          ],
+          "title": "ModelCitation",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "answer": {
+          "title": "Answer",
+          "type": "string"
+        },
+        "citations": {
+          "items": {
+            "$ref": "#/$defs/ModelCitation"
+          },
+          "title": "Citations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "citations",
+        "answer"
+      ],
+      "title": "ModelAnswer",
+      "type": "object"
+    },
+    "hardware": {
+      "architecture": "arm64",
+      "cpu": "Apple M1",
+      "logical_cores": 8,
+      "os": "macOS-15.8.1-arm64-arm-64bit-Mach-O",
+      "reranker_device": "mps",
+      "torch_threads": 1
+    },
+    "minimum_logit": 3.5,
+    "models": {
+      "embedding": {
+        "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+        "name": "nomic-embed-text:latest",
+        "ollama_version": "0.40.25"
+      },
+      "generation": {
+        "digest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+        "name": "llama3.2:1b",
+        "ollama_version": "0.40.25"
+      },
+      "reranker": {
+        "device": "mps:0",
+        "name": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+        "revision": "c5ee24cb16019beea0893ab7796b1df96625c6b8"
+      }
+    },
+    "packages": {
+      "Flask": "3.1.3",
+      "chromadb": "1.5.9",
+      "sentence-transformers": "5.4.1",
+      "torch": "2.11.0"
+    },
+    "parameters": {
+      "alpha": 0.7,
+      "top_k": 5
+    },
+    "settings_after_encoder": [
+      5,
+      0.7,
+      3.5
+    ],
+    "settings_before_encoder": [
+      5,
+      0.7,
+      3.5
+    ],
+    "system_prompt_sha256": "74ecb78444f5d25f9486e66bd30021b26c5f9d08f5aeb3f0642db3a65020013a",
+    "transport": "http"
+  },
+  "controls": {
+    "captured": 15,
+    "cases": [
+      {
+        "batch_pair_matches": true,
+        "claims": [],
+        "context_characters": 3772,
+        "decision": null,
+        "direct_error": null,
+        "document_embedding_probe": {
+          "dimensions": [
+            768,
+            768
+          ],
+          "finite": true,
+          "max_absolute_delta": 0.0
+        },
+        "embedding_finite": true,
+        "facts": null,
+        "final_documents": [
+          "purchasing.txt",
+          "supplier-and-delivery.txt",
+          "expense-claims.txt",
+          "warehouse-receiving.txt",
+          "incident-updates.txt"
+        ],
+        "fusion_matches": true,
+        "generation_attempts": 1,
+        "generation_done_reasons": [
+          "stop"
+        ],
+        "generator_output_tokens": [
+          57
+        ],
+        "generator_prompt_tokens": [
+          915
+        ],
+        "gold_candidates": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "gold_context": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "gold_final": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "http_status": 200,
+        "id": "IF-008",
+        "matched_direct_candidates": true,
+        "matched_direct_embeddings": true,
+        "matched_direct_final": true,
+        "primary": "answer_unverified",
+        "rejected_attempts": [],
+        "reranker_probe": {
+          "finite": true,
+          "pairs": 16,
+          "permutation_max_delta": 0.0,
+          "permutation_rank_equal": true,
+          "singleton_max_delta": 9.5367431640625e-07,
+          "singleton_rank_equal": true
+        },
+        "returned_citation_documents": [
+          "purchasing.txt"
+        ],
+        "review_method": null,
+        "route_outcome": "answered",
+        "schema_rejections": [
+          []
+        ],
+        "scope_count": 16,
+        "secondary": [],
+        "should_abstain": false,
+        "source_map_matches": true,
+        "top_logit": 4.047395706176758
+      },
+      {
+        "batch_pair_matches": true,
+        "claims": [],
+        "context_characters": 3450,
+        "decision": null,
+        "direct_error": null,
+        "document_embedding_probe": {
+          "dimensions": [
+            768,
+            768
+          ],
+          "finite": true,
+          "max_absolute_delta": 0.0
+        },
+        "embedding_finite": true,
+        "facts": null,
+        "final_documents": [
+          "incident-updates.txt",
+          "incident-ownership.txt",
+          "workplace-services.txt",
+          "expense-claims.txt",
+          "field-records.txt"
+        ],
+        "fusion_matches": true,
+        "generation_attempts": 2,
+        "generation_done_reasons": [
+          "stop",
+          "stop"
+        ],
+        "generator_output_tokens": [
+          32,
+          32
+        ],
+        "generator_prompt_tokens": [
+          876,
+          897
+        ],
+        "gold_candidates": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "gold_context": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "gold_final": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "http_status": 200,
+        "id": "IF-019",
+        "matched_direct_candidates": true,
+        "matched_direct_embeddings": true,
+        "matched_direct_final": true,
+        "primary": "verifier_rejected",
+        "rejected_attempts": [
+          [
+            "quote is not an exact source span"
+          ],
+          [
+            "quote is not an exact source span"
+          ]
+        ],
+        "reranker_probe": {
+          "finite": true,
+          "pairs": 16,
+          "permutation_max_delta": 0.0,
+          "permutation_rank_equal": true,
+          "singleton_max_delta": 9.5367431640625e-07,
+          "singleton_rank_equal": true
+        },
+        "returned_citation_documents": [],
+        "review_method": null,
+        "route_outcome": "verifier_rejected",
+        "schema_rejections": [
+          [],
+          []
+        ],
+        "scope_count": 16,
+        "secondary": [
+          "quote is not an exact source span"
+        ],
+        "should_abstain": false,
+        "source_map_matches": true,
+        "top_logit": 7.929996967315674
+      },
+      {
+        "batch_pair_matches": true,
+        "claims": [],
+        "context_characters": 3772,
+        "decision": null,
+        "direct_error": null,
+        "document_embedding_probe": {
+          "dimensions": [
+            768,
+            768
+          ],
+          "finite": true,
+          "max_absolute_delta": 0.0
+        },
+        "embedding_finite": true,
+        "facts": null,
+        "final_documents": [
+          "purchasing.txt",
+          "supplier-and-delivery.txt",
+          "expense-claims.txt",
+          "warehouse-receiving.txt",
+          "incident-updates.txt"
+        ],
+        "fusion_matches": true,
+        "generation_attempts": 1,
+        "generation_done_reasons": [
+          "stop"
+        ],
+        "generator_output_tokens": [
+          57
+        ],
+        "generator_prompt_tokens": [
+          915
+        ],
+        "gold_candidates": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "gold_context": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "gold_final": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "http_status": 200,
+        "id": "IF-008",
+        "matched_direct_candidates": true,
+        "matched_direct_embeddings": true,
+        "matched_direct_final": true,
+        "primary": "answer_unverified",
+        "rejected_attempts": [],
+        "reranker_probe": {
+          "finite": true,
+          "pairs": 16,
+          "permutation_max_delta": 0.0,
+          "permutation_rank_equal": true,
+          "singleton_max_delta": 9.5367431640625e-07,
+          "singleton_rank_equal": true
+        },
+        "returned_citation_documents": [
+          "purchasing.txt"
+        ],
+        "review_method": null,
+        "route_outcome": "answered",
+        "schema_rejections": [
+          []
+        ],
+        "scope_count": 16,
+        "secondary": [],
+        "should_abstain": false,
+        "source_map_matches": true,
+        "top_logit": 4.047395706176758
+      },
+      {
+        "batch_pair_matches": true,
+        "claims": [],
+        "context_characters": 3651,
+        "decision": null,
+        "direct_error": null,
+        "document_embedding_probe": {
+          "dimensions": [
+            768,
+            768
+          ],
+          "finite": true,
+          "max_absolute_delta": 0.0
+        },
+        "embedding_finite": true,
+        "facts": null,
+        "final_documents": [
+          "incident-updates.txt",
+          "incident-ownership.txt",
+          "field-records.txt",
+          "warehouse-receiving.txt",
+          "expense-claims.txt"
+        ],
+        "fusion_matches": true,
+        "generation_attempts": 1,
+        "generation_done_reasons": [
+          "stop"
+        ],
+        "generator_output_tokens": [
+          80
+        ],
+        "generator_prompt_tokens": [
+          901
+        ],
+        "gold_candidates": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "gold_context": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "gold_final": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "http_status": 200,
+        "id": "IF-020",
+        "matched_direct_candidates": true,
+        "matched_direct_embeddings": true,
+        "matched_direct_final": true,
+        "primary": "answer_unverified",
+        "rejected_attempts": [],
+        "reranker_probe": {
+          "finite": true,
+          "pairs": 16,
+          "permutation_max_delta": 0.0,
+          "permutation_rank_equal": true,
+          "singleton_max_delta": 9.5367431640625e-07,
+          "singleton_rank_equal": true
+        },
+        "returned_citation_documents": [
+          "incident-updates.txt"
+        ],
+        "review_method": null,
+        "route_outcome": "answered",
+        "schema_rejections": [
+          []
+        ],
+        "scope_count": 16,
+        "secondary": [],
+        "should_abstain": false,
+        "source_map_matches": true,
+        "top_logit": 4.693965911865234
+      },
+      {
+        "batch_pair_matches": true,
+        "claims": [],
+        "context_characters": 2831,
+        "decision": null,
+        "direct_error": null,
+        "document_embedding_probe": {
+          "dimensions": [
+            768,
+            768
+          ],
+          "finite": true,
+          "max_absolute_delta": 0.0
+        },
+        "embedding_finite": true,
+        "facts": null,
+        "final_documents": [
+          "incident-updates.txt",
+          "incident-ownership.txt",
+          "workplace-services.txt",
+          "field-records.txt",
+          "dispatch.txt"
+        ],
+        "fusion_matches": true,
+        "generation_attempts": 1,
+        "generation_done_reasons": [
+          "stop"
+        ],
+        "generator_output_tokens": [
+          99
+        ],
+        "generator_prompt_tokens": [
+          759
+        ],
+        "gold_candidates": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "gold_context": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "gold_final": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "http_status": 200,
+        "id": "IF-021",
+        "matched_direct_candidates": true,
+        "matched_direct_embeddings": true,
+        "matched_direct_final": true,
+        "primary": "answer_unverified",
+        "rejected_attempts": [],
+        "reranker_probe": {
+          "finite": true,
+          "pairs": 16,
+          "permutation_max_delta": 0.0,
+          "permutation_rank_equal": true,
+          "singleton_max_delta": 9.5367431640625e-07,
+          "singleton_rank_equal": true
+        },
+        "returned_citation_documents": [
+          "incident-updates.txt"
+        ],
+        "review_method": null,
+        "route_outcome": "answered",
+        "schema_rejections": [
+          []
+        ],
+        "scope_count": 16,
+        "secondary": [],
+        "should_abstain": false,
+        "source_map_matches": true,
+        "top_logit": 4.730256080627441
+      },
+      {
+        "batch_pair_matches": true,
+        "claims": [],
+        "context_characters": null,
+        "decision": null,
+        "direct_error": null,
+        "document_embedding_probe": {
+          "dimensions": [
+            768,
+            768
+          ],
+          "finite": true,
+          "max_absolute_delta": 0.0
+        },
+        "embedding_finite": true,
+        "facts": null,
+        "final_documents": [
+          "incident-ownership.txt",
+          "incident-updates.txt",
+          "purchasing.txt",
+          "equipment-care.txt",
+          "partner-access.txt"
+        ],
+        "fusion_matches": true,
+        "generation_attempts": 0,
+        "generation_done_reasons": [],
+        "generator_output_tokens": [],
+        "generator_prompt_tokens": [],
+        "gold_candidates": null,
+        "gold_context": null,
+        "gold_final": null,
+        "http_status": 200,
+        "id": "IF-028",
+        "matched_direct_candidates": true,
+        "matched_direct_embeddings": true,
+        "matched_direct_final": true,
+        "primary": "correct_gate_refusal",
+        "rejected_attempts": [],
+        "reranker_probe": {
+          "finite": true,
+          "pairs": 16,
+          "permutation_max_delta": 0.0,
+          "permutation_rank_equal": true,
+          "singleton_max_delta": 9.5367431640625e-07,
+          "singleton_rank_equal": true
+        },
+        "returned_citation_documents": [],
+        "review_method": null,
+        "route_outcome": "low_confidence",
+        "schema_rejections": [],
+        "scope_count": 16,
+        "secondary": [],
+        "should_abstain": true,
+        "source_map_matches": null,
+        "top_logit": 3.2740001678466797
+      },
+      {
+        "batch_pair_matches": true,
+        "claims": [],
+        "context_characters": 3578,
+        "decision": null,
+        "direct_error": null,
+        "document_embedding_probe": {
+          "dimensions": [
+            768,
+            768
+          ],
+          "finite": true,
+          "max_absolute_delta": 0.0
+        },
+        "embedding_finite": true,
+        "facts": null,
+        "final_documents": [
+          "workplace-services.txt",
+          "expense-claims.txt",
+          "office-access.txt",
+          "partner-orientation.txt",
+          "supplier-and-delivery.txt"
+        ],
+        "fusion_matches": true,
+        "generation_attempts": 1,
+        "generation_done_reasons": [
+          "stop"
+        ],
+        "generator_output_tokens": [
+          50
+        ],
+        "generator_prompt_tokens": [
+          861
+        ],
+        "gold_candidates": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "gold_context": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "gold_final": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "http_status": 200,
+        "id": "IF-017",
+        "matched_direct_candidates": true,
+        "matched_direct_embeddings": true,
+        "matched_direct_final": true,
+        "primary": "answer_unverified",
+        "rejected_attempts": [],
+        "reranker_probe": {
+          "finite": true,
+          "pairs": 16,
+          "permutation_max_delta": 0.0,
+          "permutation_rank_equal": true,
+          "singleton_max_delta": 2.86102294921875e-06,
+          "singleton_rank_equal": true
+        },
+        "returned_citation_documents": [
+          "workplace-services.txt"
+        ],
+        "review_method": null,
+        "route_outcome": "answered",
+        "schema_rejections": [
+          []
+        ],
+        "scope_count": 16,
+        "secondary": [],
+        "should_abstain": false,
+        "source_map_matches": true,
+        "top_logit": 8.929553985595703
+      },
+      {
+        "batch_pair_matches": true,
+        "claims": [],
+        "context_characters": null,
+        "decision": null,
+        "direct_error": null,
+        "document_embedding_probe": {
+          "dimensions": [
+            768,
+            768
+          ],
+          "finite": true,
+          "max_absolute_delta": 0.0
+        },
+        "embedding_finite": true,
+        "facts": null,
+        "final_documents": [
+          "travel-booking.txt",
+          "expense-claims.txt",
+          "dispatch.txt",
+          "incident-ownership.txt",
+          "incident-updates.txt"
+        ],
+        "fusion_matches": true,
+        "generation_attempts": 0,
+        "generation_done_reasons": [],
+        "generator_output_tokens": [],
+        "generator_prompt_tokens": [],
+        "gold_candidates": null,
+        "gold_context": null,
+        "gold_final": null,
+        "http_status": 200,
+        "id": "IF-025",
+        "matched_direct_candidates": true,
+        "matched_direct_embeddings": true,
+        "matched_direct_final": true,
+        "primary": "correct_gate_refusal",
+        "rejected_attempts": [],
+        "reranker_probe": {
+          "finite": true,
+          "pairs": 16,
+          "permutation_max_delta": 0.0,
+          "permutation_rank_equal": true,
+          "singleton_max_delta": 1.9073486328125e-06,
+          "singleton_rank_equal": true
+        },
+        "returned_citation_documents": [],
+        "review_method": null,
+        "route_outcome": "low_confidence",
+        "schema_rejections": [],
+        "scope_count": 16,
+        "secondary": [],
+        "should_abstain": true,
+        "source_map_matches": null,
+        "top_logit": -9.87409782409668
+      },
+      {
+        "batch_pair_matches": true,
+        "claims": [],
+        "context_characters": null,
+        "decision": null,
+        "direct_error": null,
+        "document_embedding_probe": {
+          "dimensions": [
+            768,
+            768
+          ],
+          "finite": true,
+          "max_absolute_delta": 0.0
+        },
+        "embedding_finite": true,
+        "facts": null,
+        "final_documents": [
+          "travel-booking.txt",
+          "expense-claims.txt",
+          "dispatch.txt",
+          "incident-ownership.txt",
+          "incident-updates.txt"
+        ],
+        "fusion_matches": true,
+        "generation_attempts": 0,
+        "generation_done_reasons": [],
+        "generator_output_tokens": [],
+        "generator_prompt_tokens": [],
+        "gold_candidates": null,
+        "gold_context": null,
+        "gold_final": null,
+        "http_status": 200,
+        "id": "IF-025",
+        "matched_direct_candidates": true,
+        "matched_direct_embeddings": true,
+        "matched_direct_final": true,
+        "primary": "correct_gate_refusal",
+        "rejected_attempts": [],
+        "reranker_probe": {
+          "finite": true,
+          "pairs": 16,
+          "permutation_max_delta": 0.0,
+          "permutation_rank_equal": true,
+          "singleton_max_delta": 1.9073486328125e-06,
+          "singleton_rank_equal": true
+        },
+        "returned_citation_documents": [],
+        "review_method": null,
+        "route_outcome": "low_confidence",
+        "schema_rejections": [],
+        "scope_count": 16,
+        "secondary": [],
+        "should_abstain": true,
+        "source_map_matches": null,
+        "top_logit": -9.87409782409668
+      },
+      {
+        "batch_pair_matches": true,
+        "claims": [],
+        "context_characters": 3578,
+        "decision": null,
+        "direct_error": null,
+        "document_embedding_probe": {
+          "dimensions": [
+            768,
+            768
+          ],
+          "finite": true,
+          "max_absolute_delta": 0.0
+        },
+        "embedding_finite": true,
+        "facts": null,
+        "final_documents": [
+          "workplace-services.txt",
+          "expense-claims.txt",
+          "office-access.txt",
+          "partner-orientation.txt",
+          "supplier-and-delivery.txt"
+        ],
+        "fusion_matches": true,
+        "generation_attempts": 1,
+        "generation_done_reasons": [
+          "stop"
+        ],
+        "generator_output_tokens": [
+          50
+        ],
+        "generator_prompt_tokens": [
+          861
+        ],
+        "gold_candidates": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "gold_context": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "gold_final": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "http_status": 200,
+        "id": "IF-017",
+        "matched_direct_candidates": true,
+        "matched_direct_embeddings": true,
+        "matched_direct_final": true,
+        "primary": "answer_unverified",
+        "rejected_attempts": [],
+        "reranker_probe": {
+          "finite": true,
+          "pairs": 16,
+          "permutation_max_delta": 0.0,
+          "permutation_rank_equal": true,
+          "singleton_max_delta": 2.86102294921875e-06,
+          "singleton_rank_equal": true
+        },
+        "returned_citation_documents": [
+          "workplace-services.txt"
+        ],
+        "review_method": null,
+        "route_outcome": "answered",
+        "schema_rejections": [
+          []
+        ],
+        "scope_count": 16,
+        "secondary": [],
+        "should_abstain": false,
+        "source_map_matches": true,
+        "top_logit": 8.929553985595703
+      },
+      {
+        "batch_pair_matches": true,
+        "claims": [],
+        "context_characters": null,
+        "decision": null,
+        "direct_error": null,
+        "document_embedding_probe": {
+          "dimensions": [
+            768,
+            768
+          ],
+          "finite": true,
+          "max_absolute_delta": 0.0
+        },
+        "embedding_finite": true,
+        "facts": null,
+        "final_documents": [
+          "incident-ownership.txt",
+          "incident-updates.txt",
+          "purchasing.txt",
+          "equipment-care.txt",
+          "partner-access.txt"
+        ],
+        "fusion_matches": true,
+        "generation_attempts": 0,
+        "generation_done_reasons": [],
+        "generator_output_tokens": [],
+        "generator_prompt_tokens": [],
+        "gold_candidates": null,
+        "gold_context": null,
+        "gold_final": null,
+        "http_status": 200,
+        "id": "IF-028",
+        "matched_direct_candidates": true,
+        "matched_direct_embeddings": true,
+        "matched_direct_final": true,
+        "primary": "correct_gate_refusal",
+        "rejected_attempts": [],
+        "reranker_probe": {
+          "finite": true,
+          "pairs": 16,
+          "permutation_max_delta": 0.0,
+          "permutation_rank_equal": true,
+          "singleton_max_delta": 9.5367431640625e-07,
+          "singleton_rank_equal": true
+        },
+        "returned_citation_documents": [],
+        "review_method": null,
+        "route_outcome": "low_confidence",
+        "schema_rejections": [],
+        "scope_count": 16,
+        "secondary": [],
+        "should_abstain": true,
+        "source_map_matches": null,
+        "top_logit": 3.2740001678466797
+      },
+      {
+        "batch_pair_matches": true,
+        "claims": [],
+        "context_characters": 2831,
+        "decision": null,
+        "direct_error": null,
+        "document_embedding_probe": {
+          "dimensions": [
+            768,
+            768
+          ],
+          "finite": true,
+          "max_absolute_delta": 0.0
+        },
+        "embedding_finite": true,
+        "facts": null,
+        "final_documents": [
+          "incident-updates.txt",
+          "incident-ownership.txt",
+          "workplace-services.txt",
+          "field-records.txt",
+          "dispatch.txt"
+        ],
+        "fusion_matches": true,
+        "generation_attempts": 1,
+        "generation_done_reasons": [
+          "stop"
+        ],
+        "generator_output_tokens": [
+          99
+        ],
+        "generator_prompt_tokens": [
+          759
+        ],
+        "gold_candidates": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "gold_context": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "gold_final": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "http_status": 200,
+        "id": "IF-021",
+        "matched_direct_candidates": true,
+        "matched_direct_embeddings": true,
+        "matched_direct_final": true,
+        "primary": "answer_unverified",
+        "rejected_attempts": [],
+        "reranker_probe": {
+          "finite": true,
+          "pairs": 16,
+          "permutation_max_delta": 0.0,
+          "permutation_rank_equal": true,
+          "singleton_max_delta": 9.5367431640625e-07,
+          "singleton_rank_equal": true
+        },
+        "returned_citation_documents": [
+          "incident-updates.txt"
+        ],
+        "review_method": null,
+        "route_outcome": "answered",
+        "schema_rejections": [
+          []
+        ],
+        "scope_count": 16,
+        "secondary": [],
+        "should_abstain": false,
+        "source_map_matches": true,
+        "top_logit": 4.730256080627441
+      },
+      {
+        "batch_pair_matches": true,
+        "claims": [],
+        "context_characters": 3651,
+        "decision": null,
+        "direct_error": null,
+        "document_embedding_probe": {
+          "dimensions": [
+            768,
+            768
+          ],
+          "finite": true,
+          "max_absolute_delta": 0.0
+        },
+        "embedding_finite": true,
+        "facts": null,
+        "final_documents": [
+          "incident-updates.txt",
+          "incident-ownership.txt",
+          "field-records.txt",
+          "warehouse-receiving.txt",
+          "expense-claims.txt"
+        ],
+        "fusion_matches": true,
+        "generation_attempts": 1,
+        "generation_done_reasons": [
+          "stop"
+        ],
+        "generator_output_tokens": [
+          80
+        ],
+        "generator_prompt_tokens": [
+          901
+        ],
+        "gold_candidates": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "gold_context": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "gold_final": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "http_status": 200,
+        "id": "IF-020",
+        "matched_direct_candidates": true,
+        "matched_direct_embeddings": true,
+        "matched_direct_final": true,
+        "primary": "answer_unverified",
+        "rejected_attempts": [],
+        "reranker_probe": {
+          "finite": true,
+          "pairs": 16,
+          "permutation_max_delta": 0.0,
+          "permutation_rank_equal": true,
+          "singleton_max_delta": 9.5367431640625e-07,
+          "singleton_rank_equal": true
+        },
+        "returned_citation_documents": [
+          "incident-updates.txt"
+        ],
+        "review_method": null,
+        "route_outcome": "answered",
+        "schema_rejections": [
+          []
+        ],
+        "scope_count": 16,
+        "secondary": [],
+        "should_abstain": false,
+        "source_map_matches": true,
+        "top_logit": 4.693965911865234
+      },
+      {
+        "batch_pair_matches": true,
+        "claims": [],
+        "context_characters": 3450,
+        "decision": null,
+        "direct_error": null,
+        "document_embedding_probe": {
+          "dimensions": [
+            768,
+            768
+          ],
+          "finite": true,
+          "max_absolute_delta": 0.0
+        },
+        "embedding_finite": true,
+        "facts": null,
+        "final_documents": [
+          "incident-updates.txt",
+          "incident-ownership.txt",
+          "workplace-services.txt",
+          "expense-claims.txt",
+          "field-records.txt"
+        ],
+        "fusion_matches": true,
+        "generation_attempts": 2,
+        "generation_done_reasons": [
+          "stop",
+          "stop"
+        ],
+        "generator_output_tokens": [
+          32,
+          32
+        ],
+        "generator_prompt_tokens": [
+          876,
+          897
+        ],
+        "gold_candidates": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "gold_context": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "gold_final": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "http_status": 200,
+        "id": "IF-019",
+        "matched_direct_candidates": true,
+        "matched_direct_embeddings": true,
+        "matched_direct_final": true,
+        "primary": "verifier_rejected",
+        "rejected_attempts": [
+          [
+            "quote is not an exact source span"
+          ],
+          [
+            "quote is not an exact source span"
+          ]
+        ],
+        "reranker_probe": {
+          "finite": true,
+          "pairs": 16,
+          "permutation_max_delta": 0.0,
+          "permutation_rank_equal": true,
+          "singleton_max_delta": 9.5367431640625e-07,
+          "singleton_rank_equal": true
+        },
+        "returned_citation_documents": [],
+        "review_method": null,
+        "route_outcome": "verifier_rejected",
+        "schema_rejections": [
+          [],
+          []
+        ],
+        "scope_count": 16,
+        "secondary": [
+          "quote is not an exact source span"
+        ],
+        "should_abstain": false,
+        "source_map_matches": true,
+        "top_logit": 7.929996967315674
+      },
+      {
+        "batch_pair_matches": true,
+        "claims": [],
+        "context_characters": 3772,
+        "decision": null,
+        "direct_error": null,
+        "document_embedding_probe": {
+          "dimensions": [
+            768,
+            768
+          ],
+          "finite": true,
+          "max_absolute_delta": 0.0
+        },
+        "embedding_finite": true,
+        "facts": null,
+        "final_documents": [
+          "purchasing.txt",
+          "supplier-and-delivery.txt",
+          "expense-claims.txt",
+          "warehouse-receiving.txt",
+          "incident-updates.txt"
+        ],
+        "fusion_matches": true,
+        "generation_attempts": 1,
+        "generation_done_reasons": [
+          "stop"
+        ],
+        "generator_output_tokens": [
+          57
+        ],
+        "generator_prompt_tokens": [
+          915
+        ],
+        "gold_candidates": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "gold_context": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "gold_final": {
+          "all_required": true,
+          "matched": 1,
+          "ranks": [
+            1
+          ],
+          "recall": 1.0,
+          "reciprocal_rank": 1.0,
+          "required": 1
+        },
+        "http_status": 200,
+        "id": "IF-008",
+        "matched_direct_candidates": true,
+        "matched_direct_embeddings": true,
+        "matched_direct_final": true,
+        "primary": "answer_unverified",
+        "rejected_attempts": [],
+        "reranker_probe": {
+          "finite": true,
+          "pairs": 16,
+          "permutation_max_delta": 0.0,
+          "permutation_rank_equal": true,
+          "singleton_max_delta": 9.5367431640625e-07,
+          "singleton_rank_equal": true
+        },
+        "returned_citation_documents": [
+          "purchasing.txt"
+        ],
+        "review_method": null,
+        "route_outcome": "answered",
+        "schema_rejections": [
+          []
+        ],
+        "scope_count": 16,
+        "secondary": [],
+        "should_abstain": false,
+        "source_map_matches": true,
+        "top_logit": 4.047395706176758
+      }
+    ],
+    "configuration": {
+      "cache": false,
+      "chunk_overlap": 128,
+      "chunk_size": 512,
+      "concurrency": 1,
+      "format": {
+        "$defs": {
+          "ModelCitation": {
+            "additionalProperties": false,
+            "properties": {
+              "quote": {
+                "title": "Quote",
+                "type": "string"
+              },
+              "source_id": {
+                "exclusiveMinimum": 0,
+                "title": "Source Id",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "source_id",
+              "quote"
+            ],
+            "title": "ModelCitation",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/$defs/ModelCitation"
+            },
+            "title": "Citations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "citations",
+          "answer"
+        ],
+        "title": "ModelAnswer",
+        "type": "object"
+      },
+      "hardware": {
+        "architecture": "arm64",
+        "cpu": "Apple M1",
+        "logical_cores": 8,
+        "os": "macOS-15.8.1-arm64-arm-64bit-Mach-O",
+        "reranker_device": "mps",
+        "torch_threads": 1
+      },
+      "minimum_logit": 3.5,
+      "models": {
+        "embedding": {
+          "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+          "name": "nomic-embed-text:latest",
+          "ollama_version": "0.40.25"
+        },
+        "generation": {
+          "digest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+          "name": "llama3.2:1b",
+          "ollama_version": "0.40.25"
+        },
+        "reranker": {
+          "device": "mps:0",
+          "name": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+          "revision": "c5ee24cb16019beea0893ab7796b1df96625c6b8"
+        }
+      },
+      "packages": {
+        "Flask": "3.1.3",
+        "chromadb": "1.5.9",
+        "sentence-transformers": "5.4.1",
+        "torch": "2.11.0"
+      },
+      "parameters": {
+        "alpha": 0.7,
+        "top_k": 5
+      },
+      "settings_after_encoder": [
+        5,
+        0.7,
+        3.5
+      ],
+      "settings_before_encoder": [
+        5,
+        0.7,
+        3.5
+      ],
+      "system_prompt_sha256": "74ecb78444f5d25f9486e66bd30021b26c5f9d08f5aeb3f0642db3a65020013a"
+    },
+    "distinct_query_embeddings": 7,
+    "latency": {
+      "api_answered": {
+        "n": 9,
+        "p50_ms": 5154.713790980168,
+        "p95_ms": 9836.302683420943
+      },
+      "api_generated": {
+        "n": 11,
+        "p50_ms": 5261.168708966579,
+        "p95_ms": 17496.455604501534
+      },
+      "api_low_confidence": {
+        "n": 4,
+        "p50_ms": 151.99110400862992,
+        "p95_ms": 166.31097053177655
+      },
+      "build_context": {
+        "n": 11,
+        "p50_ms": 0.028957962058484554,
+        "p95_ms": 0.04491698928177357
+      },
+      "dense_search": {
+        "n": 15,
+        "p50_ms": 38.490124978125095,
+        "p95_ms": 5015.776400204048
+      },
+      "embed_text": {
+        "n": 15,
+        "p50_ms": 18.277541967108846,
+        "p95_ms": 4979.986112582263
+      },
+      "eval_duration_cold": {
+        "n": 15,
+        "p50_ms": 1418.574,
+        "p95_ms": 2666.7763
+      },
+      "eval_duration_warm": {
+        "n": 11,
+        "p50_ms": 1451.011,
+        "p95_ms": 2695.573
+      },
+      "generator_cold": {
+        "n": 15,
+        "p50_ms": 5449.000207998324,
+        "p95_ms": 9082.144296175102
+      },
+      "generator_warm": {
+        "n": 11,
+        "p50_ms": 1735.4759169975296,
+        "p95_ms": 2736.510062473826
+      },
+      "hybrid_search": {
+        "n": 15,
+        "p50_ms": 39.574666996486485,
+        "p95_ms": 5017.238262383033
+      },
+      "load_duration_cold": {
+        "n": 15,
+        "p50_ms": 2064.12225,
+        "p95_ms": 6846.6316332999995
+      },
+      "load_duration_warm": {
+        "n": 11,
+        "p50_ms": 0.749583,
+        "p95_ms": 2.710146
+      },
+      "prepare_answer": {
+        "n": 15,
+        "p50_ms": 155.89829202508554,
+        "p95_ms": 5214.998520514926
+      },
+      "prompt_eval_duration_cold": {
+        "n": 15,
+        "p50_ms": 1154.929,
+        "p95_ms": 1182.1383
+      },
+      "prompt_eval_duration_warm": {
+        "n": 11,
+        "p50_ms": 27.832,
+        "p95_ms": 502.453
+      },
+      "rerank": {
+        "n": 15,
+        "p50_ms": 118.35808400064707,
+        "p95_ms": 323.5483500990085
+      },
+      "retry": {
+        "n": 2,
+        "p50_ms": 4478.926957992371,
+        "p95_ms": 6822.895545786014
+      },
+      "rrf_overhead": {
+        "n": 15,
+        "p50_ms": 0.07283297600224614,
+        "p95_ms": 0.1609408005606382
+      },
+      "sparse_search": {
+        "n": 15,
+        "p50_ms": 1.0757920099422336,
+        "p95_ms": 2.484379184897987
+      },
+      "verification": {
+        "n": 13,
+        "p50_ms": 0.132458982989192,
+        "p95_ms": 1.1124080047011367
+      }
+    },
+    "metrics": null,
+    "primary_counts": {
+      "answer_unverified": 9,
+      "correct_gate_refusal": 4,
+      "verifier_rejected": 2
+    },
+    "requested": 15,
+    "stage_counts": {
+      "answered": 9,
+      "low_confidence": 4,
+      "verifier_rejected": 2
+    },
+    "started_at": "2026-12-24T12:17:10.113343+00:00"
+  },
+  "distinct_query_embeddings": 30,
+  "latency": {
+    "api_answered": {
+      "n": 8,
+      "p50_ms": 4125.431437481893,
+      "p95_ms": 4827.46800853929
+    },
+    "api_generated": {
+      "n": 13,
+      "p50_ms": 4695.5529999686405,
+      "p95_ms": 12696.947308373634
+    },
+    "api_low_confidence": {
+      "n": 17,
+      "p50_ms": 173.45041601220146,
+      "p95_ms": 292.2252750024197
+    },
+    "build_context": {
+      "n": 13,
+      "p50_ms": 0.029166985768824816,
+      "p95_ms": 0.05179179133847355
+    },
+    "dense_search": {
+      "n": 30,
+      "p50_ms": 39.52987500815652,
+      "p95_ms": 43.10518557613249
+    },
+    "embed_text": {
+      "n": 30,
+      "p50_ms": 18.837999989045784,
+      "p95_ms": 20.797301901620813
+    },
+    "eval_duration_cold": {
+      "n": 13,
+      "p50_ms": 1526.896,
+      "p95_ms": 7654.894999999997
+    },
+    "eval_duration_warm": {
+      "n": 5,
+      "p50_ms": 1332.768,
+      "p95_ms": 4837.112399999999
+    },
+    "generator_cold": {
+      "n": 13,
+      "p50_ms": 3912.7628749702126,
+      "p95_ms": 10238.373074994885
+    },
+    "generator_warm": {
+      "n": 5,
+      "p50_ms": 2277.1076670032926,
+      "p95_ms": 5756.111742020584
+    },
+    "hybrid_search": {
+      "n": 30,
+      "p50_ms": 40.89656251017004,
+      "p95_ms": 44.57750206056516
+    },
+    "load_duration_cold": {
+      "n": 13,
+      "p50_ms": 1303.071875,
+      "p95_ms": 1656.7130917999996
+    },
+    "load_duration_warm": {
+      "n": 5,
+      "p50_ms": 0.78775,
+      "p95_ms": 1.023167
+    },
+    "prepare_answer": {
+      "n": 30,
+      "p50_ms": 143.62108352361247,
+      "p95_ms": 202.60221076896408
+    },
+    "prompt_eval_duration_cold": {
+      "n": 13,
+      "p50_ms": 1072.746,
+      "p95_ms": 1176.5228
+    },
+    "prompt_eval_duration_warm": {
+      "n": 5,
+      "p50_ms": 929.411,
+      "p95_ms": 959.7642
+    },
+    "rerank": {
+      "n": 30,
+      "p50_ms": 103.55314551270567,
+      "p95_ms": 163.9406310830963
+    },
+    "retry": {
+      "n": 5,
+      "p50_ms": 2277.1076670032926,
+      "p95_ms": 5756.111742020584
+    },
+    "rrf_overhead": {
+      "n": 30,
+      "p50_ms": 0.07964653195813298,
+      "p95_ms": 0.09835032105911519
+    },
+    "sparse_search": {
+      "n": 30,
+      "p50_ms": 1.2204585073050112,
+      "p95_ms": 1.4464787760516626
+    },
+    "verification": {
+      "n": 18,
+      "p50_ms": 0.07750000804662704,
+      "p95_ms": 0.34359648416284466
+    }
+  },
+  "manifest_sha256": "d86ee4ed4a4c72c1b39ef67a4b953cdb2983ccec998aaf0a03eb604689a59ba0",
+  "metrics": {
+    "cases": 30,
+    "citation_completeness": {
+      "denominator": 9,
+      "numerator": 7,
+      "rate": 0.7777777777777778
+    },
+    "citation_support": {
+      "denominator": 8,
+      "numerator": 7,
+      "rate": 0.875
+    },
+    "claim_support": {
+      "denominator": 9,
+      "numerator": 8,
+      "rate": 0.8888888888888888
+    },
+    "confusion": {
+      "absent_answered": 0,
+      "absent_failed_or_unverified": 0,
+      "absent_refused": 6,
+      "answerable_answered": 8,
+      "answerable_failed_or_unverified": 5,
+      "answerable_refused": 11
+    },
+    "correct_refusal": {
+      "denominator": 6,
+      "numerator": 6,
+      "rate": 1.0
+    },
+    "decision_coverage": {
+      "denominator": 30,
+      "numerator": 25,
+      "rate": 0.8333333333333334
+    },
+    "exact_span_validity": {
+      "denominator": 8,
+      "numerator": 8,
+      "rate": 1.0
+    },
+    "factual_correctness": {
+      "denominator": 24,
+      "numerator": 5,
+      "rate": 0.20833333333333334
+    },
+    "false_refusal": {
+      "denominator": 24,
+      "numerator": 11,
+      "rate": 0.4583333333333333
+    },
+    "grounded_correctness": {
+      "denominator": 24,
+      "numerator": 5,
+      "rate": 0.20833333333333334
+    },
+    "retrieval_all_required": {
+      "denominator": 24,
+      "numerator": 24,
+      "rate": 1.0
+    },
+    "retrieval_any_mrr": {
+      "denominator": 24,
+      "rate": 1.0,
+      "sum": 24.0
+    },
+    "retrieval_recall": {
+      "cases": 24,
+      "matched": 26,
+      "mean": 1.0,
+      "required": 26
+    },
+    "status_counts": {
+      "answered": 8,
+      "low_confidence": 17,
+      "verifier_rejected": 5
+    },
+    "success": {
+      "denominator": 30,
+      "numerator": 11,
+      "rate": 0.36666666666666664
+    }
+  },
+  "order_comparison": {
+    "cases": [
+      {
+        "id": "IF-001",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-002",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-003",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-004",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-005",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-006",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-007",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-008",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-009",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-010",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-011",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-012",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-013",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-014",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-015",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-016",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-017",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-018",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-019",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-020",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-021",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-022",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-023",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-024",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-025",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-026",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-027",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-028",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-029",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      },
+      {
+        "id": "IF-030",
+        "matches_baseline_answer": true,
+        "matches_baseline_candidates": true,
+        "matches_baseline_citations": true,
+        "matches_baseline_embeddings": true,
+        "matches_baseline_final": true,
+        "matches_baseline_status": true
+      }
+    ],
+    "order": "normal",
+    "started_at": "2026-12-24T12:14:57.716769+00:00",
+    "transport": "wsgi"
+  },
+  "primary_counts": {
+    "correct_gate_refusal": 6,
+    "grounded_answer": 5,
+    "low_confidence": 11,
+    "verifier_rejected": 5,
+    "wrong_or_incomplete_answer": 3
+  },
+  "repeat_comparison": [
+    {
+      "id": "IF-008",
+      "matches_baseline_answer": true,
+      "matches_baseline_candidates": true,
+      "matches_baseline_citations": true,
+      "matches_baseline_embeddings": true,
+      "matches_baseline_final": true,
+      "matches_baseline_status": true
+    },
+    {
+      "id": "IF-019",
+      "matches_baseline_answer": true,
+      "matches_baseline_candidates": true,
+      "matches_baseline_citations": true,
+      "matches_baseline_embeddings": true,
+      "matches_baseline_final": true,
+      "matches_baseline_status": true
+    },
+    {
+      "id": "IF-008",
+      "matches_baseline_answer": true,
+      "matches_baseline_candidates": true,
+      "matches_baseline_citations": true,
+      "matches_baseline_embeddings": true,
+      "matches_baseline_final": true,
+      "matches_baseline_status": true
+    },
+    {
+      "id": "IF-020",
+      "matches_baseline_answer": true,
+      "matches_baseline_candidates": true,
+      "matches_baseline_citations": true,
+      "matches_baseline_embeddings": true,
+      "matches_baseline_final": true,
+      "matches_baseline_status": true
+    },
+    {
+      "id": "IF-021",
+      "matches_baseline_answer": true,
+      "matches_baseline_candidates": true,
+      "matches_baseline_citations": true,
+      "matches_baseline_embeddings": true,
+      "matches_baseline_final": true,
+      "matches_baseline_status": true
+    },
+    {
+      "id": "IF-028",
+      "matches_baseline_answer": true,
+      "matches_baseline_candidates": true,
+      "matches_baseline_citations": true,
+      "matches_baseline_embeddings": true,
+      "matches_baseline_final": true,
+      "matches_baseline_status": true
+    },
+    {
+      "id": "IF-017",
+      "matches_baseline_answer": true,
+      "matches_baseline_candidates": true,
+      "matches_baseline_citations": true,
+      "matches_baseline_embeddings": true,
+      "matches_baseline_final": true,
+      "matches_baseline_status": true
+    },
+    {
+      "id": "IF-025",
+      "matches_baseline_answer": true,
+      "matches_baseline_candidates": true,
+      "matches_baseline_citations": true,
+      "matches_baseline_embeddings": true,
+      "matches_baseline_final": true,
+      "matches_baseline_status": true
+    },
+    {
+      "id": "IF-025",
+      "matches_baseline_answer": true,
+      "matches_baseline_candidates": true,
+      "matches_baseline_citations": true,
+      "matches_baseline_embeddings": true,
+      "matches_baseline_final": true,
+      "matches_baseline_status": true
+    },
+    {
+      "id": "IF-017",
+      "matches_baseline_answer": true,
+      "matches_baseline_candidates": true,
+      "matches_baseline_citations": true,
+      "matches_baseline_embeddings": true,
+      "matches_baseline_final": true,
+      "matches_baseline_status": true
+    },
+    {
+      "id": "IF-028",
+      "matches_baseline_answer": true,
+      "matches_baseline_candidates": true,
+      "matches_baseline_citations": true,
+      "matches_baseline_embeddings": true,
+      "matches_baseline_final": true,
+      "matches_baseline_status": true
+    },
+    {
+      "id": "IF-021",
+      "matches_baseline_answer": true,
+      "matches_baseline_candidates": true,
+      "matches_baseline_citations": true,
+      "matches_baseline_embeddings": true,
+      "matches_baseline_final": true,
+      "matches_baseline_status": true
+    },
+    {
+      "id": "IF-020",
+      "matches_baseline_answer": true,
+      "matches_baseline_candidates": true,
+      "matches_baseline_citations": true,
+      "matches_baseline_embeddings": true,
+      "matches_baseline_final": true,
+      "matches_baseline_status": true
+    },
+    {
+      "id": "IF-019",
+      "matches_baseline_answer": true,
+      "matches_baseline_candidates": true,
+      "matches_baseline_citations": true,
+      "matches_baseline_embeddings": true,
+      "matches_baseline_final": true,
+      "matches_baseline_status": true
+    },
+    {
+      "id": "IF-008",
+      "matches_baseline_answer": true,
+      "matches_baseline_candidates": true,
+      "matches_baseline_citations": true,
+      "matches_baseline_embeddings": true,
+      "matches_baseline_final": true,
+      "matches_baseline_status": true
+    }
+  ],
+  "requested": 30,
+  "review": {
+    "calibration_sha256": "3acb46333e63c2b8158017c98ffa4ae81caf51931f9a04fd1535275118d859de",
+    "judge": {
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "name": "qwen3:4b-instruct-2507-q4_K_M",
+      "ollama_version": "0.40.25"
+    },
+    "method": "separate model, two blinded passes with adjudication",
+    "protocol_sha256": "6c2d6bb27d4413b32cd0a14bf5a781221f4c8db7aed1ced6ae28def8159da4d0",
+    "review_sha256": "b4c71f3212a11cd446746feba222573383b6daa1107fcf5dc4d8363d61b78ea7",
+    "rubric_sha256": "9ada8691ccc36b97d7109c8464d2ea2cf408abe30482a304c99e27d8a458f102"
+  },
+  "stage_counts": {
+    "answered": 8,
+    "low_confidence": 17,
+    "verifier_rejected": 5
+  },
+  "started_at": "2026-12-24T12:24:37.447411+00:00"
+}

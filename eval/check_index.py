@@ -22,8 +22,8 @@ if TYPE_CHECKING:
     from app.services.rag import RAGService
 
 ChunkText = dict[str, list[tuple[int | None, str]]]
-CHUNK_SIZE = 512
-CHUNK_OVERLAP = 128
+CHUNK_SIZE = 250
+CHUNK_OVERLAP = 48
 
 
 @contextmanager
