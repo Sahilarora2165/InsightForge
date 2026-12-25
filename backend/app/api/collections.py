@@ -215,6 +215,7 @@ def add_member(actor: User, collection_id: str) -> tuple[Response, int]:
         role=CollectionMemberRole(data.role.value),
     )
     db.session.add(member)
+    collection.updated_at = datetime.utcnow()
     db.session.commit()
 
     return jsonify(member.to_dict()), 201
@@ -225,7 +226,7 @@ def add_member(actor: User, collection_id: str) -> tuple[Response, int]:
 def remove_member(
     actor: User, collection_id: str, membership_id: str
 ) -> tuple[Response, int]:
-    require_collection(collection_id, actor.id, MANAGE)
+    collection = require_collection(collection_id, actor.id, MANAGE)
 
     member = CollectionMember.query.get(membership_id)
     if not member or member.collection_id != collection_id:
@@ -237,6 +238,7 @@ def remove_member(
         ), 403
 
     db.session.delete(member)
+    collection.updated_at = datetime.utcnow()
     db.session.commit()
 
     return jsonify({"message": "Member removed from collection"}), 200
