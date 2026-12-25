@@ -55,7 +55,42 @@ Run `python -m pytest -q tests/test_authorized_retrieval.py tests/test_ask.py te
 
 Both ask routes resolve the caller's allowed document IDs before either engine ranks candidates. Chroma filters on the stored document ID. [Chroma metadata filters](https://docs.trychroma.com/docs/querying-collections/metadata-filtering)
 
-The answer cache and serialized BM25 cache are bypassed until Task 13. BM25 rebuilds its index from the authorized SQL rows on each query. Saved answers are eligible for future prompts only when their scope and source access can be verified.
+The exact-answer Redis cache is opt-in (see [versioned answer cache](#versioned-answer-cache)). BM25 still rebuilds its index from authorized SQL rows on each query. Saved answers are eligible for future prompts only when their scope and source access can be verified.
+
+## Versioned answer cache
+
+Set `ANSWER_CACHE_ENABLED=true` in the backend process environment and use an
+isolated Redis instance for tests. Configure `REDIS_URL`, `ANSWER_CACHE_TTL_SECONDS`
+(default 300, maximum 3600) and `ANSWER_CACHE_MAX_BYTES` (default 65536, maximum
+262144). In Compose, use a local override setting these environment variables
+on the backend service. Do not enable caching on an untrusted Redis; it contains
+answer and citation text. Use a unique production SECRET_KEY and private Redis.
+
+Only new-session JSON asks with validated citations are cached; streaming,
+follow-ups, refusals and errors use normal retrieval. Exact matching includes
+the user, collection or All Documents scope, SQL user/collection/member roles
+and timestamps, each visible document's active index version and metadata,
+question, configured models, prompt and retrieval settings. Membership changes
+update the collection timestamp in the same transaction. No Redis invalidation
+event is required: old keys become unreachable and expire naturally. Model
+developers must bump CACHE_VERSION when changing retrieval/grounding semantics
+or replacing model weights under the same tag. Signed JSON is size-limited,
+and Redis operations have short timeouts with no retry. Hits recheck SQL
+scope and cited passages and persist a fresh session/history entry.
+
+Run the Redis integration regression suite using an isolated running Redis:
+
+```sh
+cd backend
+REDIS_URL=redis://127.0.0.1:6379/0 python -m pytest -q -s tests/test_versioned_cache.py
+```
+
+The suite exercises two Python processes sharing Redis and SQL, invalidations,
+outages, corrupt/oversized values, TTL and context. It reports cold/warm latency
+with simulated inference, not live model performance. Redis cache analytics
+are deferred to Task 14; the admin metrics remain the existing placeholder.
+Rollback: disable ANSWER_CACHE_ENABLED and allow keys to expire; no migration
+or Redis flush is required. No semantic or BM25 cache is enabled.
 
 ## Scoped conversations
 
