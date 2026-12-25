@@ -25,6 +25,7 @@ from torch.nn import Identity
 
 from app.core.config import settings
 from app.core.database import db
+from app.core.telemetry import timed, timed_stage
 from app.models import ChatSession, Chunk, Document, QAHistory
 from app.services.answer_recovery import (
     EXTRACT,
@@ -394,6 +395,7 @@ class RAGService:
                 "Embedding digest mismatch. Check model and index generation."
             )
 
+    @timed_stage("embedding")
     def _embed(
         self, texts: list[str], prefix: str, batch_size: int
     ) -> list[list[float]]:
@@ -508,6 +510,7 @@ class RAGService:
         for start in range(0, len(stale_ids), VECTOR_BATCH_SIZE):
             self.collection.delete(ids=stale_ids[start : start + VECTOR_BATCH_SIZE])
 
+    @timed_stage("dense_search")
     def dense_search(
         self, query: str, top_k: int = 20, *, document_ids: Sequence[str]
     ) -> list[SearchResult]:
@@ -574,6 +577,7 @@ class RAGService:
             if chunk_id in chunks
         ]
 
+    @timed_stage("sparse_search")
     def sparse_search(
         self, query: str, top_k: int = 20, *, document_ids: Sequence[str]
     ) -> list[SearchResult]:
@@ -647,6 +651,7 @@ class RAGService:
         ranked = sorted(rrf_scores.values(), key=lambda item: item[1], reverse=True)
         return [replace(result, score=score) for result, score in ranked[:top_k]]
 
+    @timed_stage("reranking")
     def rerank(
         self, query: str, results: list[SearchResult], top_k: int = 5
     ) -> list[SearchResult]:
@@ -1065,32 +1070,34 @@ class RAGService:
         for attempt in range(2):
             if session is not None:
                 self._check_scope(prepared, session, history)
-            response = requests.post(
-                f"{self.ollama_host}/api/generate",
-                json={
-                    "model": self.model,
-                    "system": system,
-                    "prompt": prompt,
-                    "format": (
-                        Selection if correction else ModelAnswer
-                    ).model_json_schema(),
-                    "stream": False,
-                    "think": False,
-                    "keep_alive": settings.OLLAMA_KEEP_ALIVE,
-                    "options": {
-                        **GENERATION_OPTIONS,
-                        "num_predict": RETRY_TOKENS if attempt else limit,
+            with timed("llm") as timing:
+                response = requests.post(
+                    f"{self.ollama_host}/api/generate",
+                    json={
+                        "model": self.model,
+                        "system": system,
+                        "prompt": prompt,
+                        "format": (
+                            Selection if correction else ModelAnswer
+                        ).model_json_schema(),
+                        "stream": False,
+                        "think": False,
+                        "keep_alive": settings.OLLAMA_KEEP_ALIVE,
+                        "options": {
+                            **GENERATION_OPTIONS,
+                            "num_predict": RETRY_TOKENS if attempt else limit,
+                        },
                     },
-                },
-                timeout=120,
-            )
-            response.raise_for_status()
-            payload = response.json()
-            count = payload.get("prompt_eval_count")
-            if count is not None and (
-                type(count) is not int or not 0 < count <= INPUT_LIMIT
-            ):
-                raise ValueError("Generation exceeded prompt budget")
+                    timeout=120,
+                )
+                response.raise_for_status()
+                payload = response.json()
+                count = payload.get("prompt_eval_count")
+                timing.record_usage(count, payload.get("eval_count"))
+                if count is not None and (
+                    type(count) is not int or not 0 < count <= INPUT_LIMIT
+                ):
+                    raise ValueError("Generation exceeded prompt budget")
             if correction and session is not None:
                 self._check_scope(prepared, session, history, fallback.citations)
             raw = payload["response"]
@@ -1299,24 +1306,28 @@ class RAGService:
         cache = None
         # A session continuation may depend on prior turns, even if all its
         # history has since become invisible. Only new sessions are eligible.
-        if settings.ANSWER_CACHE_ENABLED and history is None:
-            key = self._answer_cache_key(question, session, document_ids, top_k, alpha)
-            if key is not None:
-                try:
-                    cache = AnswerCache()
-                    hit = self._cached_answer(cache.get(key), session)
-                except (ValueError, TypeError):
-                    # Invalid Redis configuration is also a cache miss.
-                    cache = None
-                finally:
-                    if cache is not None:
-                        cache.close()
-                # Re-read the full scope after Redis and citation validation.
-                if hit and self._answer_cache_key(
-                    question, session, document_ids, top_k, alpha
-                ) != key:
-                    hit = None
-                    key = None
+        with timed("cache_lookup") as timing:
+            if settings.ANSWER_CACHE_ENABLED and history is None:
+                key = self._answer_cache_key(question, session, document_ids, top_k, alpha)
+                if key is not None:
+                    try:
+                        cache = AnswerCache()
+                        hit = self._cached_answer(cache.get(key), session)
+                    except (ValueError, TypeError):
+                        # Invalid Redis configuration is also a cache miss.
+                        cache = None
+                    finally:
+                        if cache is not None:
+                            cache.close()
+                    # Re-read the full scope after Redis and citation validation.
+                    if hit and self._answer_cache_key(
+                        question, session, document_ids, top_k, alpha
+                    ) != key:
+                        hit = None
+                        key = None
+                timing.outcome = "hit" if hit else "miss"
+            else:
+                timing.outcome = "skipped"
 
         if hit:
             verified, context_chunks = hit
@@ -1358,14 +1369,15 @@ class RAGService:
         # Publish only committed, cited answers under the original snapshot.
         # A concurrent mutation makes the old key unreachable, not reusable.
         if publish and key and cache:
-            try:
-                cache.put(key, {
-                    "answer": verified.answer,
-                    "citations": citations,
-                    "context_chunks": context_chunks,
-                })
-            finally:
-                cache.close()
+            with timed("cache_write"):
+                try:
+                    cache.put(key, {
+                        "answer": verified.answer,
+                        "citations": citations,
+                        "context_chunks": context_chunks,
+                    })
+                finally:
+                    cache.close()
 
         return {
             "answer": verified.answer,

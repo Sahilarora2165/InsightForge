@@ -178,6 +178,22 @@ keep the original page text.
 | `JWT_ACCESS_EXPIRES` | Access token expiry (minutes) | `15` |
 | `JWT_REFRESH_EXPIRES` | Refresh token expiry (days) | `7` |
 
+### Request and ingestion traces
+
+Use the `X-Request-ID` response header to find the matching backend logs. JSON
+ask failures and streaming error events include the same ID. Each stage reports
+its duration in milliseconds and its outcome. Cache lookups report hit, miss or
+skipped, and model calls include prompt and completion counts when Ollama supplies
+them. Ingestion attempts have their own correlation IDs in worker logs.
+
+Local timings are available by default. To export stage metadata, set
+`LANGFUSE_ENABLED=true` and supply `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY`
+and `LANGFUSE_SECRET_KEY` for Langfuse Cloud or a compatible self-hosted
+instance. Restart the backend and worker after changing the export settings.
+The SDK sends batches in the background with a one-second export timeout.
+Requests and worker jobs do not wait for a batch to arrive. Stage records contain
+IDs, operation names, durations, outcomes and reported token counts.
+
 ### Swapping LLM Models
 
 ```bash

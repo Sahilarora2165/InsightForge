@@ -42,6 +42,21 @@ def published(branch):
     return ref
 
 
+def checkpoint_base(number: int) -> str:
+    base = published("main" if number == 1 else f"task/{number - 1:02d}")
+    base_commit = run("git", "rev-parse", base)
+    if run("git", "merge-base", base, "HEAD") != base_commit:
+        # A squash merge creates new ancestry but must preserve the entire checkpoint tree.
+        main = published("main")
+        fork = run("git", "merge-base", main, "HEAD")
+        require(
+            run("git", "rev-parse", f"{fork}^{{tree}}")
+            == run("git", "rev-parse", f"{base}^{{tree}}"),
+            f"HEAD must descend from {base} or a tree-identical checkpoint on {main}",
+        )
+    return base
+
+
 def task_cards(plan):
     return re.split(r"(?m)(?=^## \[)", plan)[1:]
 
@@ -56,8 +71,7 @@ def main(mode, allow_current_card_edit=False):
         head_plan = run("git", "show", f"HEAD:{PLAN}")
         next_number, card = current(head_plan)
         if number and next_number == number:
-            base = published("main" if number == 1 else f"task/{number - 1:02d}")
-            run("git", "merge-base", "--is-ancestor", base, "HEAD")
+            base = checkpoint_base(number)
             require(
                 current(run("git", "show", f"{base}:{PLAN}"))[0] == number,
                 f"{base} must complete exactly the previous tasks",
@@ -78,8 +92,7 @@ def main(mode, allow_current_card_edit=False):
         return
 
     require(number > 0, "Run this checkpoint on the current task branch")
-    base = published("main" if number == 1 else f"task/{number - 1:02d}")
-    run("git", "merge-base", "--is-ancestor", base, "HEAD")
+    base = checkpoint_base(number)
     plan = run("git", "show", f"{base}:{PLAN}")
     require(
         current(plan)[0] == number, f"{base} must complete exactly the previous tasks"

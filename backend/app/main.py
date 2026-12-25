@@ -12,6 +12,7 @@ from flask_cors import CORS
 from app.core.config import settings
 from app.core.database import db
 from app.core.extensions import jwt, migrate
+from app.core.telemetry import request_id
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -44,7 +45,10 @@ def create_app(config_name: str = None) -> Flask:
     jwt.init_app(app)
     migrate.init_app(app, db)
 
-    CORS(app, origins=settings.cors_origins_list, supports_credentials=True)
+    CORS(
+        app, origins=settings.cors_origins_list, supports_credentials=True,
+        expose_headers=["X-Request-ID"],
+    )
 
     register_blueprints(app)
     register_error_handlers(app)
@@ -60,15 +64,15 @@ def create_app(config_name: str = None) -> Flask:
 def register_timing_middleware(app: Flask) -> None:
     @app.before_request
     def start_timer():
-        g.start_time = time.time()
+        g.start_time = time.monotonic()
+        request_id()
 
     @app.after_request
     def log_request(response):
         if hasattr(g, 'start_time'):
-            elapsed = (time.time() - g.start_time) * 1000
+            elapsed = (time.monotonic() - g.start_time) * 1000
             endpoint = request.endpoint or 'unknown'
             method = request.method
-            path = request.path
             status = response.status_code
 
             api_metrics['requests'] += 1
@@ -88,7 +92,11 @@ def register_timing_middleware(app: Flask) -> None:
             ep['min_time'] = min(ep['min_time'], elapsed)
             ep['max_time'] = max(ep['max_time'], elapsed)
 
-            logger.info(f"{method} {path} - {status} - {elapsed:.2f}ms")
+            logger.info(
+                "request_id=%s method=%s endpoint=%s status=%s duration_ms=%.2f",
+                request_id(), method, endpoint, status, elapsed,
+            )
+            response.headers['X-Request-ID'] = request_id()
             response.headers['X-Response-Time'] = f"{elapsed:.2f}ms"
 
         return response

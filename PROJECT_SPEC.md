@@ -16,7 +16,7 @@ Use Python 3.10+, Git and an origin remote. Run `python3 scripts/task.py next` f
 
 > Complete one task at a time. Run its local proof, commit and push the task branch, and stop for confirmation.
 
-Each task branches from the preceding published checkpoint. The script checks order, ancestry and the published commit. Keep local test evidence with each handoff. During final delivery, submit the verified stack to main, observe CI on that head and merge only after checks pass and the merge is authorized.
+Each task branches from the preceding published checkpoint. After a squash merge, a task may branch from a published main checkpoint whose tree exactly matches its predecessor. The script checks order, the base and the published commit. Keep local test evidence with each handoff. During final delivery, submit the verified stack to main, observe CI on that head and merge only after checks pass and the merge is authorized.
 
 ## Workflow references
 

@@ -69,7 +69,7 @@ The accepted RAG checkpoint is `8255fab`. Its live development evaluation reache
 Replace the process-local answer dictionary with opt-in exact-match JSON caching. Recheck access first. Key by user, authorized scope and version, question, model, prompt and retrieval settings. Bypass contextual follow-ups. Invalidate on document or membership changes including All Documents. Limit TTL and payload size. Restore BM25 caching only if measured useful, using safe data formats.
 Proof — two processes share a hit. Verify misses after edits, deletion, revocation, changed settings and new context. Redis outage or corrupt data falls back to normal retrieval. Compare warm and cold latency separately.
 
-## [ ] 14 Trace latency and failures
+## [x] 14 Trace latency and failures
 
 Add request IDs and structured timing around embedding, sparse and dense search, reranking, LLM, cache and ingestion. Include model-reported token counts when available. Add optional Langfuse via the compatible official SDK, disabled by default. Capture metadata only and bound export time. Update .env.example.
 Proof — inspect one successful trace, refusal, timeout and cache hit. Verify IDs and timings, no raw content or tokens used for authentication, and continued operation with tracing disabled or unreachable.
