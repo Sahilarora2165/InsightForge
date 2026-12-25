@@ -26,6 +26,13 @@ from torch.nn import Identity
 from app.core.config import settings
 from app.core.database import db
 from app.models import ChatSession, Chunk, Document, QAHistory
+from app.services.answer_recovery import (
+    EXTRACT,
+    correction_prompt,
+    keywords,
+    paired_cells,
+    requirements,
+)
 from app.services.chat_history import PromptHistory
 from app.services.claim_grounding import (
     contains_detail,
@@ -33,6 +40,7 @@ from app.services.claim_grounding import (
     incomplete_comparison,
     missing_details,
     numeric_conflict,
+    qualifying_rule,
     relevance_terms,
     required_followup,
     scenario_rule,
@@ -149,6 +157,11 @@ class Claim(BaseModel):
 
     text: str = Field(min_length=1, max_length=CLAIM_LIMIT)
     evidence_ids: list[str] = Field(min_length=1, max_length=4)
+
+
+class Selection(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    choices: list[int] = Field(min_length=1, max_length=4)
 
 
 class ModelAnswer(BaseModel):
@@ -803,10 +816,35 @@ class RAGService:
             if re.match(r"who\b", question.strip(), re.I) and unsupported_actor(
                 question, text, [ref.quote for ref in refs]
             ):
-                return None
+                if len(output.claims) != 1 or len(refs) != 1:
+                    return None
+                # Rebind only when the same named actor and requested subject
+                # are explicitly linked in a single passive statement.
+                actor = re.match(r"(?:The )?([A-Z][a-z]+(?: [A-Z][a-z]+)+) \w+", text)
+                if not actor:
+                    return None
+                matches = [
+                    (candidate.citation, line.strip())
+                    for candidate in sources.values()
+                    for line in candidate.citation.quote.splitlines()
+                    if line.endswith(f" by the {actor[1]}.")
+                    and re.fullmatch(
+                        r"[^.!?]{1,300} (?:is|are) [a-z]+ed by the [A-Za-z ]+\.", line
+                    )
+                    and shares_topic(question, line, minimum=2)
+                    and candidate.citation.quote in candidate.citation.passage
+                    and supporting_passages(question, line, [candidate.citation.quote])
+                ]
+                if len(matches) != 1:
+                    return None
+                ref, text = matches[0]
+                refs = [ref]
             if len(output.claims) == len(refs) == 1:
                 followup = required_followup(text, refs[0].quote)
-                if followup:
+                rule = qualifying_rule(text, refs[0].quote)
+                if rule and rule.casefold() not in text.casefold():
+                    text = f"{text} {rule}"
+                elif followup:
                     separator = " " if text.endswith((".", "!", "?")) else ". "
                     text = f"{text}{separator}{followup}"
             for ref in refs:
@@ -900,6 +938,106 @@ class RAGService:
             if set(visible) != set(history.chunk_ids):
                 raise ValueError("History no longer available")
 
+    @staticmethod
+    def _compare_rows(question: str, prepared: PreparedAnswer) -> VerifiedAnswer | None:
+        """Render only cells extracted from unique named headers on one scoped page."""
+        cells = paired_cells(
+            question, {k: v.citation.quote for k, v in prepared.sources.items()}
+        )
+        if not cells:
+            return None
+        sources = [prepared.sources[key] for key, _ in cells]
+        refs = [source.citation for source in sources]
+        first, second = refs
+        if (
+            not sources[0].index_version
+            or sources[0].index_version != sources[1].index_version
+            or first.document_id != second.document_id
+            or not first.page_number
+            or first.page_number != second.page_number
+            or any(ref.quote not in ref.passage for ref in refs)
+        ):
+            return None
+        year = re.search(r"\b(?:19|20)\d{2}\b", question)
+        if year and year[0] not in first.document_name:
+            return None
+        # A row label alone cannot establish the subject of the comparison.
+        if not shares_topic(question, " ".join(r.quote for r in refs), minimum=3):
+            return None
+        answer = " ".join(
+            f"{value} [Source {ref.source_id}]"
+            for (_, value), ref in zip(cells, refs, strict=True)
+        )
+        return VerifiedAnswer(answer, refs if first != second else [first])
+
+    def _page_evidence(self, question: str, prepared: PreparedAnswer) -> None:
+        """Look for missing fields only within already scoped, active PDF versions."""
+        parts = requirements(question)
+        codes = set(re.findall(r"\b[A-Z]+-\d+[A-Z]*\b", question))
+        tables = re.search(r"\btables (\d+) and (\d+)\b", question, re.I)
+        if not codes and not tables and len(parts) == 1:
+            return
+        seen = set()
+        for source in list(prepared.sources.values()):
+            ref = source.citation
+            page = ref.page_number
+            if not page or not source.index_version or ref.document_id in seen:
+                continue
+            seen.add(ref.document_id)
+            if len(seen) > 2:
+                break
+            existing = [
+                s.citation.quote
+                for s in prepared.sources.values()
+                if s.citation.document_id == ref.document_id
+            ]
+            targets = [
+                keywords(p)
+                for p in parts
+                if len(parts) > 1
+                and len(keywords(p)) >= 2
+                and not any(keywords(p) <= keywords(t) for t in existing)
+            ]
+            missing = [code for code in codes if not any(code in t for t in existing)]
+            if not targets and not missing and not tables:
+                continue
+            rows = db.session.execute(
+                select(Chunk, Document.original_filename, Document.index_version)
+                .join(Document)
+                .where(
+                    Chunk.document_id == ref.document_id,
+                    Document.ready_for_search(),
+                    Document.index_version == source.index_version,
+                    Chunk.embedding_id == Chunk.id,
+                    Chunk.page_number.between(page - 1, page + 1),
+                )
+                .order_by(Chunk.chunk_index)
+                .limit(64)
+            )
+            additions = []
+            for chunk, name, version in rows:
+                if chunk.text in existing:
+                    continue
+                terms = keywords(chunk.text)
+                if (
+                    any(t <= terms for t in targets)
+                    or any(code in chunk.text for code in missing)
+                    and shares_topic(question, chunk.text, minimum=3)
+                    or tables
+                    and re.search(r"(?im)^table \d+\s*$", chunk.text)
+                    and "|" in table_rows(chunk.text)
+                    and shares_topic(question, chunk.text, minimum=2)
+                ):
+                    additions.append(
+                        self._search_result(chunk, name, version, score=0.0)
+                    )
+            _, extra = self.build_context(additions[:3])
+            for entry in extra.values():
+                n = len(prepared.sources) + 1
+                prepared.sources[f"E{n}"] = replace(
+                    entry, citation=replace(entry.citation, source_id=n)
+                )
+
     def generate_answer(
         self,
         question: str,
@@ -919,6 +1057,9 @@ class RAGService:
         limit = (
             384 if COMPLEX_QUERY.search(question) else GENERATION_OPTIONS["num_predict"]
         )
+        fallback = VerifiedAnswer(MODEL_REFUSAL, [])
+        correction = None
+        retained: list[Claim] = []
         for attempt in range(2):
             if session is not None:
                 self._check_scope(prepared, session, history)
@@ -928,7 +1069,9 @@ class RAGService:
                     "model": self.model,
                     "system": system,
                     "prompt": prompt,
-                    "format": ModelAnswer.model_json_schema(),
+                    "format": (
+                        Selection if correction else ModelAnswer
+                    ).model_json_schema(),
                     "stream": False,
                     "think": False,
                     "keep_alive": settings.OLLAMA_KEEP_ALIVE,
@@ -946,6 +1089,8 @@ class RAGService:
                 type(count) is not int or not 0 < count <= INPUT_LIMIT
             ):
                 raise ValueError("Generation exceeded prompt budget")
+            if correction and session is not None:
+                self._check_scope(prepared, session, history, fallback.citations)
             raw = payload["response"]
             if not isinstance(raw, str):
                 raise ValueError("Invalid generation envelope")
@@ -955,10 +1100,29 @@ class RAGService:
             ):
                 try:
                     data = json.loads(raw, object_pairs_hook=_unique_fields)
-                    output = ModelAnswer.model_validate(data)
+                    if correction:
+                        picks = Selection.model_validate(data).choices
+                        plan = json.loads(prompt)["requirements"]
+                        if len(picks) != len(plan) or any(
+                            pick not in part["options"]
+                            for pick, part in zip(picks, plan, strict=True)
+                        ):
+                            return fallback
+                        claims = retained.copy()
+                        for pick in dict.fromkeys(picks):
+                            key, rule = correction[pick - 1]
+                            claims.append(Claim(text=rule, evidence_ids=[key]))
+                        if len(claims) > 4:
+                            return fallback
+                        output = ModelAnswer(status="answered", claims=claims)
+                    else:
+                        output = ModelAnswer.model_validate(data)
                 except json.JSONDecodeError:
-                    pass
+                    if correction:
+                        return fallback
                 except ValidationError as exc:
+                    if correction:
+                        return fallback
                     # Only a missing status on otherwise valid claims is repairable.
                     errors = exc.errors(include_input=False, include_context=False)
                     if (
@@ -974,9 +1138,51 @@ class RAGService:
                     ):
                         return VerifiedAnswer(MODEL_REFUSAL, [])
                 except ValueError:
-                    return VerifiedAnswer(MODEL_REFUSAL, [])
+                    return fallback
                 else:
                     verified = self._verify_answer(output, prepared.sources, question)
+                    if (
+                        verified
+                        and not attempt
+                        and not history
+                        and not any(len(c.text) == CLAIM_LIMIT for c in output.claims)
+                    ):
+                        parts = requirements(question)
+                        if verified.citations:
+                            retained = output.claims
+                            parts = [
+                                p
+                                for p in parts
+                                if len(parts) > 1
+                                and len(relevance_terms(p)) >= 2
+                                and not shares_topic(p, verified.answer)
+                            ]
+                        if parts:
+                            if session is not None:
+                                self._page_evidence(question, prepared)
+                            quotes = {
+                                k: v.citation.quote for k, v in prepared.sources.items()
+                            }
+                            if not retained and (
+                                table := self._compare_rows(question, prepared)
+                            ):
+                                if session:
+                                    self._check_scope(
+                                        prepared, session, history, table.citations
+                                    )
+                                return table
+                            focused = correction_prompt(question, quotes, parts)
+                            if focused and prompt_cost(focused[0]) <= INPUT_LIMIT:
+                                fallback = verified
+                                prompt, correction = focused
+                                system = EXTRACT
+                                if re.match(
+                                    r"(?:does|is|should|can|do|are)\b", question, re.I
+                                ):
+                                    system += " A passage giving a negative answer is evidence. Select it even when the answer is no."
+                                continue
+                    if correction and not verified:
+                        return fallback
                     # The grammar can end a string at maxLength while reporting
                     # done_reason=stop and returning syntactically valid JSON.
                     if verified and any(
@@ -991,6 +1197,8 @@ class RAGService:
                             prepared, session, history, verified.citations
                         )
                     return verified or VerifiedAnswer(MODEL_REFUSAL, [])
+            if correction:
+                return fallback
             system = RETRY_SYSTEM
         raise ValueError("Incomplete structured generation")
 

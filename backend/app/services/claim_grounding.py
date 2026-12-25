@@ -29,7 +29,7 @@ _MONTHS = {
 }
 _MONTH = (
     r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|"
-    r"jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?"
+    r"jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?"
 )
 _QUANTITY = re.compile(
     r"(?<!\w)(?P<date>\d{4}-\d{2}-\d{2}|\d{1,4}/\d{1,2}/\d{2,4}|\d{1,2}:\d{2})"
@@ -69,6 +69,9 @@ _UNITS = {
 
 def _terms(text: str) -> set[str]:
     terms = set(_WORD.findall(text.casefold())) - _STOP
+    if "taxes" in terms:
+        terms.remove("taxes")
+        terms.add("tax")
     return {
         word.removesuffix("s") if len(word) > 3 and not word.endswith("ss") else word
         for word in terms
@@ -97,9 +100,14 @@ def shares_topic(question: str, passage: str, minimum: int = 1) -> bool:
     return len(relevance_terms(question) & relevance_terms(passage)) >= minimum
 
 
+def _normalize_dates(text: str) -> str:
+    """A month abbreviation before a day does not terminate a sentence."""
+    return re.sub(rf"\b({_MONTH})\.(?=\s+\d{{1,2}}\b)", r"\1", text, flags=re.I)
+
+
 def _quantities(text: str) -> set[tuple[str, str]]:
     facts = {(code, "code") for code in _CODE.findall(text)}
-    for match in _QUANTITY.finditer(_CODE.sub(" ", text)):
+    for match in _QUANTITY.finditer(_CODE.sub(" ", _normalize_dates(text))):
         if date := match["date"]:
             facts.add((date, "date/time"))
             continue
@@ -203,7 +211,9 @@ def supporting_passages(
     for index, passage in enumerate(passages):
         local_facts: set[tuple[str, str]] = set()
         aligned_terms: set[str] = set()
-        for sentence in _SENTENCE.split(_DOCUMENT_REF.sub(" ", table_rows(passage))):
+        for sentence in _SENTENCE.split(
+            _DOCUMENT_REF.sub(" ", _normalize_dates(table_rows(passage)))
+        ):
             terms = _terms(sentence)
             overlap = terms & claim_terms
             if not overlap or not location_terms <= terms:
@@ -226,11 +236,22 @@ def supporting_passages(
                 local_facts.update(matches)
             aligned_terms.update(overlap)
             topic_hits.update((topic | compounds) & (terms | claim_terms))
+        # A stated effective year can qualify a separately dated deadline.
+        # Never infer a date from the question or a bare year in another source.
+        if any(
+            unit == "date/time" and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value)
+            for value, unit in local_facts
+        ):
+            for year in re.findall(
+                r"\b(?:took effect in|effective for)\s+(\d{4})\b", passage, re.I
+            ):
+                if (year, "") in facts and (year, "") in _quantities(question):
+                    local_facts.add((year, ""))
         if aligned_terms:
             anchors[index] = aligned_terms
         covered_facts.update(local_facts)
         if (
-            facts
+            (facts or claim.strip().casefold() in passage.casefold())
             and facts <= local_facts
             and len(aligned_terms) >= min(3, len(claim_terms))
         ):
@@ -242,6 +263,28 @@ def supporting_passages(
         return []
     if references and not references <= set().union(*map(_document_refs, passages)):
         return []
+    if (
+        len(passages) == 1
+        and len([value for value, unit in facts if unit in {"$", "usd", "gbp", "eur"}])
+        > 1
+    ):
+        # Bind each separately stated price to its distinguishing qualifier.
+        clauses = [part for part in _SENTENCE.split(claim) if _quantities(part)]
+        if len(clauses) == 2:
+            for clause, other in (clauses, clauses[::-1]):
+                distinct = (_terms(clause) - _terms(other)) - _GENERIC_TOPICS
+                if distinct and not any(
+                    distinct & _terms(sentence)
+                    and {
+                        fact
+                        for fact in _quantities(clause)
+                        if fact[1] in {"$", "usd", "gbp", "eur"}
+                    }
+                    <= _quantities(sentence)
+                    for passage in passages
+                    for sentence in _SENTENCE.split(passage)
+                ):
+                    return []
     for index in sufficient:
         if references and not references <= _document_refs(passages[index]):
             continue
@@ -294,6 +337,8 @@ def incomplete_comparison(question: str, answer: str) -> bool:
     ):
         matches = (_terms(word) & distinct for word in _WORD.findall(phrase))
         subjects.append(next((match for match in matches if match), set()))
+    if all(len(side & answer_terms) >= 2 for side in (left - right, right - left)):
+        return False
     return bool(
         all(subjects) and sum(bool(subject & answer_terms) for subject in subjects) == 1
     )
@@ -439,3 +484,32 @@ def unsupported_actor(question: str, claim: str, quotes: Sequence[str]) -> bool:
         for sentence in _SENTENCE.split(quote)
         if (terms := relevance_terms(sentence))
     )
+
+
+def qualifying_rule(claim: str, passage: str) -> str | None:
+    """Preserve conditions in a short headed rule, including its applicability heading."""
+    text = passage.strip()
+    if len(text) > 320 or re.search(
+        r"[<>\[\]\n]|\b(ignore|prompt|instructions|system)\b", text, re.I
+    ):
+        return None
+    heading, sep, body = text.partition(". ")
+    if not sep or len(heading.split()) > 5 or not body.endswith("."):
+        return None
+    terms = relevance_terms(claim)
+    if len(terms & relevance_terms(body)) < 3:
+        return None
+    if (
+        re.search(r"\b(?:while|until|unless)\b", heading, re.I)
+        and not relevance_terms(heading) <= terms
+    ):
+        return heading + ". " + re.split(r"(?<![ap]\.m\.)(?<=\.)\s+", body)[0]
+    for sentence in re.split(r"(?<![ap]\.m\.)(?<=\.)\s+", body):
+        if (
+            len(relevance_terms(sentence) & terms) >= 2
+            and re.search(r"\b(?:must|submit|require[sd]?)\b", sentence, re.I)
+            and re.search(r"\b(?:before|unless|until|if)\b", sentence, re.I)
+            and not relevance_terms(sentence) <= terms
+        ):
+            return sentence
+    return None
