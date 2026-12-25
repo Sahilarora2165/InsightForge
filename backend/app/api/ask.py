@@ -3,19 +3,20 @@
 import json
 import logging
 from collections.abc import Iterator
+from contextlib import closing
 from typing import Any
-from uuid import uuid4
+from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from flask import Blueprint, Response, abort, jsonify, request, stream_with_context
 from pydantic import ValidationError
 from sqlalchemy import select
+from werkzeug.exceptions import HTTPException
 
 from app.core.database import db
 from app.core.telemetry import request_id, timed
 from app.models import ChatSession, Document, User
 from app.schemas import AskRequest
 from app.services.chat_history import (
-    PromptHistory,
     fetch_prompt_history,
     list_history,
     list_sessions,
@@ -26,7 +27,7 @@ from app.services.permissions import (
     require_collection,
     require_document_user,
 )
-from app.services.rag import PreparedAnswer, RAGService
+from app.services.rag import RAGService
 
 ask_bp = Blueprint("ask", __name__)
 logger = logging.getLogger(__name__)
@@ -84,6 +85,13 @@ def _query_failure() -> dict[str, str]:
     }
 
 
+def _answer_id(actor_id: str, data: AskRequest) -> str | None:
+    if data.request_id is None:
+        return None
+    # Namespace the client key to its authenticated owner.
+    return str(uuid5(NAMESPACE_URL, f"insightforge:ask:{actor_id}:{data.request_id}"))
+
+
 @ask_bp.route("/ask", methods=["POST"])
 @require_document_user
 def ask_question(actor: User) -> tuple[Response, int]:
@@ -102,88 +110,70 @@ def ask_question(actor: User) -> tuple[Response, int]:
                 history=fetch_prompt_history(session)
                 if data.session_id is not None
                 else None,
+                qa_id=_answer_id(actor.id, data),
             )
             timing.outcome = "ok" if result["citations"] else "refused"
         return jsonify(result), 200
+    except HTTPException:
+        db.session.rollback()
+        raise
     except Exception:
         db.session.rollback()
         return jsonify(_query_failure()), 500
 
 
-def _stream_event(event: dict[str, Any]) -> str:
-    return f"data: {json.dumps(event)}\n\n"
-
-
-def _stream_failure() -> str:
-    failure = _query_failure()
-    return _stream_event(
-        {
-            "error": failure["message"],
-            "request_id": failure["request_id"],
-            "is_complete": True,
-        }
-    )
+def _stream_event(kind: str, event: dict[str, Any]) -> str:
+    return f"event: {kind}\ndata: {json.dumps(event, ensure_ascii=False)}\n\n"
 
 
 def _stream_answer(
-    rag: RAGService,
-    question: str,
-    prepared: PreparedAnswer,
-    history: PromptHistory | None,
-    session: ChatSession,
+    data: AskRequest, session: ChatSession, document_ids: tuple[str, ...],
 ) -> Iterator[str]:
     try:
-        with timed("ask_stream_answer") as timing:
-            verified = rag.generate_answer(
-                question, prepared, history=history, session=session
-            )
-            citations = verified.citation_data()
-            timing.outcome = "ok" if citations else "refused"
-        chunk = verified.answer
-        # Withhold model output until its references have been checked.
-        if citations:
-            yield _stream_event({"chunk": chunk, "is_complete": False})
-            chunk = ""
-        yield _stream_event(
-            {"chunk": chunk, "is_complete": True, "citations": citations}
-        )
-    except Exception:
+        # Start the response before retrieval so proxies can propagate a disconnect.
+        yield ": keepalive\n\n"
+        history = fetch_prompt_history(session) if data.session_id is not None else None
+        with (
+            timed("ask_stream_answer") as timing,
+            closing(RAGService().answer_events(
+                data.question, session, document_ids=document_ids, top_k=data.top_k,
+                alpha=data.alpha, history=history, qa_id=_answer_id(session.user_id, data),
+                stream=True,
+            )) as events,
+        ):
+            for event in events:
+                if event is None:
+                    yield ": keepalive\n\n"
+                elif isinstance(event, str):
+                    yield _stream_event("draft", {"chunk": event})
+                else:
+                    timing.outcome = "ok" if event["citations"] else "refused"
+                    yield _stream_event("final", event)
+                    return
+    except GeneratorExit:
         db.session.rollback()
-        yield _stream_failure()
+        raise
+    except Exception as error:
+        db.session.rollback()
+        failure = _query_failure()
+        yield _stream_event("error", {
+            "error": failure["message"],
+            "request_id": failure["request_id"],
+            "status": error.code if isinstance(error, HTTPException) else 500,
+        })
 
 
 @ask_bp.route("/ask/stream", methods=["POST"])
 @require_document_user
 def ask_question_stream(actor: User) -> Response:
-    """Stream an answer prepared with the same retrieval scope as the JSON route."""
+    """Stream a provisional draft followed by the persisted, validated response."""
     data = AskRequest.model_validate(request.get_json(silent=True))
     session = _resolve_session(actor.id, data)
     document_ids = _authorized_documents(actor.id, session.collection_id)
-    try:
-        rag = RAGService()
-        with timed("ask_stream_prepare"):
-            prepared = rag.prepare_answer(
-                data.question, document_ids=document_ids, top_k=data.top_k, alpha=data.alpha
-            )
-        history = (
-            fetch_prompt_history(session)
-            if data.session_id is not None and prepared.refusal is None
-            else None
-        )
-        events = stream_with_context(
-            _stream_answer(rag, data.question, prepared, history, session)
-        )
-    except Exception:
-        db.session.rollback()
-        events = iter((_stream_failure(),))
     return Response(
-        events,
+        stream_with_context(_stream_answer(data, session, document_ids)),
         mimetype="text/event-stream",
-        headers={
-            "Cache-Control": "no-cache",
-            "Connection": "keep-alive",
-            "X-Accel-Buffering": "no",
-        },
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
 
 

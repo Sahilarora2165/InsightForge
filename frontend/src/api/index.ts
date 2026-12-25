@@ -1,4 +1,6 @@
 import api from './client'
+import { AskStreamError, readAskStream } from './askStream'
+import { useAuthStore } from '../store/authStore'
 import type {
   AuthResponse,
   User,
@@ -182,6 +184,40 @@ export const HISTORY_REFRESH_MS = 10_000
 export const askApi = {
   ask: async (request: AskRequest): Promise<AskResponse> => {
     const response = await api.post('/api/ask', request)
+    return response.data
+  },
+
+  stream: async (
+    request: AskRequest, signal: AbortSignal, onDraft: (chunk: string) => void,
+    onFallback: () => void,
+  ): Promise<AskResponse> => {
+    try {
+      const token = useAuthStore.getState().accessToken
+      const response = await fetch(api.getUri({ url: '/api/ask/stream' }), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'text/event-stream',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(request),
+        signal,
+      })
+      if (response.ok && response.body
+        && response.headers.get('Content-Type')?.split(';')[0] === 'text/event-stream') {
+        return await readAskStream(response.body, signal, onDraft)
+      }
+      void response.body?.cancel().catch(() => undefined)
+      // The JSON client can refresh credentials and handle routes without SSE support.
+      if (!response.ok && ![401, 405, 501, 502, 503, 504].includes(response.status)) {
+        throw new AskStreamError('Could not start the answer stream')
+      }
+    } catch (error) {
+      if (error instanceof AskStreamError) throw error
+    }
+    signal.throwIfAborted()
+    onFallback()
+    const response = await api.post<AskResponse>('/api/ask', request, { signal })
     return response.data
   },
 

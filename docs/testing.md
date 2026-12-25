@@ -66,8 +66,8 @@ isolated Redis instance for tests. Configure `REDIS_URL`, `ANSWER_CACHE_TTL_SECO
 on the backend service. Do not enable caching on an untrusted Redis; it contains
 answer and citation text. Use a unique production SECRET_KEY and private Redis.
 
-Only new-session JSON asks with validated citations are cached; streaming,
-follow-ups, refusals and errors use normal retrieval. Exact matching includes
+Only new-session asks with validated citations are cached.
+Follow-ups, refusals and errors use normal retrieval. Exact matching includes
 the user, collection or All Documents scope, SQL user/collection/member roles
 and timestamps, each visible document's active index version and metadata,
 question, configured models, prompt and retrieval settings. Membership changes
@@ -126,7 +126,7 @@ Run `npm test -- --run src/__tests__/UploadPage.test.tsx` from `frontend/`. On a
 
 ## Refusals and rank-only fallback
 
-JSON and streaming use the same preparation path and preserve their existing response shapes. No searchable documents and insufficient evidence return an explanatory answer with empty citations. Rank-only evidence produces a distinct unavailable message. Prediction or generation failures retain the request-ID error path.
+JSON and streaming use the same preparation and validated answer payload. No searchable documents and insufficient evidence return an explanatory answer with empty citations. Rank-only evidence produces a distinct unavailable message. Prediction or generation failures retain the request-ID error path.
 
 The reranker uses raw logits for the configured model snapshot. `RAG_RERANKER_MIN_LOGIT` defaults to 3.5 based on the [development calibration](../eval/README.md#development-refusal-calibration). The API retains the existing 0–1 citation relevance field for compatibility. Model generation takes trusted instructions through Ollama's separate `system` field and includes document excerpts as reference data in `prompt`. [Ollama generate API](https://docs.ollama.com/api/generate)
 
@@ -135,6 +135,22 @@ Run the refusal and route tests from `backend/` with `python -m pytest -q tests/
 
 ## Verifiable citations
 
-Both ask routes verify the generated source markers and verbatim quotes against the same authorized indexed passages. Ollama receives a JSON schema for the answer and its citations. An invalid response gets one retry, then an abstention if the references still fail validation. The SSE endpoint sends the answer only after validation finishes. [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs)
+Both ask routes verify the generated source markers and verbatim quotes against the same authorized indexed passages. Ollama receives a JSON schema for the answer and its citations. An invalid response gets one retry, then an abstention if the references still fail validation. The SSE endpoint labels provisional text as draft and sends citations only in its validated final event. [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs)
 
 New citations include the answer-local `source_id`, indexed `chunk_id`, full `passage`, and matching `quote`. Chat opens the indexed passage and highlights the quote beside the stored page or paragraph label. The index stores one location per chunk, which can span several paragraphs or pages. Older history can still open its stored excerpt. Exact matching verifies quote provenance. Assess whether each quote supports its claim by reading the evidence.
+
+## Streaming ask
+
+Chat sends an authenticated `POST /api/ask/stream` with a UUID `request_id`.
+The stream sends named `draft`, `final` and `error` events with JSON payloads.
+Draft text is provisional. `final` contains the same answer and citations as
+`POST /api/ask`, or a refusal with no citations and a null `qa_id`.
+Stop discards the draft and closes the stream. Retry and the JSON fallback reuse
+the original request ID. The database allows only one saved answer for that ID
+and user. Replay rechecks the saved evidence against the current scope.
+
+From `backend/`, run `python -m pytest -q tests/test_streaming.py
+tests/test_ask.py tests/test_authorized_retrieval.py`. From `frontend/`, run
+`npm test -- --run src/api/askStream.test.ts`. With the frontend routed through
+its API proxy and an indexed synthetic document, verify that a draft appears
+before the final answer and sources, then send another question and press Stop.
