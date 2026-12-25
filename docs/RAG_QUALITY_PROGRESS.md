@@ -113,3 +113,33 @@ with 38/84 before. False refusals fell from 43 to 15. The new four-PDF suite
 returned 24/30 complete answers. All 32 absent questions were refused.
 The 90% correctness, 10% false refusal and PDF latency goals remain open.
 This combined implementation has no final acceptance or deployment sign-off.
+
+## Accepted RAG checkpoint
+
+The frozen implementation at `8255fab` includes Task 12 and the accepted
+RAG remediation through targeted recovery and evidence alignment. One
+authenticated live pass covered 146 development questions. The same rubric
+was applied to the prior live run at `65bff1d`, reusing AI reviews for
+matching answers and evidence.
+
+| Metric | `65bff1d` | `8255fab` |
+|---|---:|---:|
+| Overall accuracy | 138/146 (94.52%) | 139/146 (95.21%) |
+| Answerable accuracy | 108/114 | 107/114 |
+| False refusals | 6/114 | 7/114 |
+| Correct refusals | 30/32 | 32/32 |
+| Claim support | 120/120 | 117/117 |
+| Citation support | 134/137 | 131/131 |
+
+`RQ2-072` and `PDF-32` now correctly refuse. All three previously
+unsupported citations were removed. `PDF-27` regressed because the
+verifier rejected a correct rule whose source states its condition using
+negation. The public-PDF suite had 26/30 correct answerable responses
+(86.67%) and 4/30 false refusals (13.33%). It missed the 90% accuracy and
+10% false-refusal targets applied to this suite. Original and stress
+development suites met their quality targets.
+
+The owner accepted this implementation for integration with the remaining
+quality limitations recorded. Full RQ-12 acceptance and deployment
+readiness remain open. The held-out split is reserved for Task 17.
+Task 13 remains the next roadmap card.
