@@ -39,6 +39,7 @@ from app.services.claim_grounding import (
     shares_topic,
     supporting_passages,
     table_rows,
+    unsupported_actor,
 )
 from app.services.permissions import document_scope
 
@@ -799,6 +800,10 @@ class RAGService:
             if not supported or numeric_conflict(text, passages):
                 return None
             refs = [refs[index] for index in supported]
+            if re.match(r"who\b", question.strip(), re.I) and unsupported_actor(
+                question, text, [ref.quote for ref in refs]
+            ):
+                return None
             if len(output.claims) == len(refs) == 1:
                 followup = required_followup(text, refs[0].quote)
                 if followup:

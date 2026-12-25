@@ -561,3 +561,54 @@ def test_bare_value_requires_exact_table_and_row(example):
         "What is the Basic cost in Table 13?",
     ):
         assert not service.generate_answer(question, prepared).citations
+
+
+def test_actor_must_be_linked_to_requested_task(example):
+    service, _, post = example
+    row = rag.SearchResult(
+        "c",
+        "d",
+        "Safety",
+        "Damaged goods are photographed. The clerk checks stock.",
+        1,
+        None,
+        1,
+    )
+    next_row = replace(
+        row, chunk_id="next", text="Send damage reports for goods to the claims team."
+    )
+    prepared = rag.PreparedAnswer(*service.build_context([row, next_row]))
+    wrong = response(
+        claim(
+            "E1",
+            text="The clerk handles damage reports because the clerk checks stock.",
+        )
+    )
+    right = response(claim("E2", text="Send damage reports to the claims team."))
+    question = "Who handles damage reports for goods?"
+    post.return_value.json.side_effect = [{"response": wrong}, {"response": right}]
+    assert not service.generate_answer(question, prepared).citations
+    post.assert_called_once()
+    result = service.generate_answer(question, prepared)
+    assert result.answer == "Send damage reports to the claims team. [Source 2]"
+    assert post.call_count == 2
+
+
+@pytest.mark.parametrize(
+    "ref,price,ok", [("81", "45", True), ("82", "45", False), ("81", "81", False)]
+)
+def test_numbered_publication_is_not_an_amount(example, ref, price, ok):
+    service, _, post = example
+    passage = "See Pub. 81 for revisions. Shipping charges are $45 per package."
+    row = rag.SearchResult("c", "d", "Guide", passage, 1, None, 1)
+    prepared = rag.PreparedAnswer(*service.build_context([row]))
+    post.return_value.json.return_value = {
+        "response": response(
+            claim(
+                "E1",
+                text=f"Publication {ref} lists shipping charges of ${price} per package.",
+            )
+        )
+    }
+    result = service.generate_answer("What are the shipping charges?", prepared)
+    assert bool(result.citations) is ok

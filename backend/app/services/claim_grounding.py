@@ -16,6 +16,9 @@ _GENERIC_TOPICS = frozenset(
     "allowance cap count date deadline duration limit maximum minimum number period rate time".split()
 )
 _CODE = re.compile(r"\b[A-Z][A-Z0-9]{1,11}(?:-[A-Z0-9]{1,10})+\b")
+_DOCUMENT_REF = re.compile(
+    r"\b(pub(?:lication|\.)|bulletin|manual|report no\.)\s+(\d+[a-z]?(?:-\w+)?)\b", re.I
+)
 _WORD = re.compile(r"[^\W\d_]+", re.UNICODE)
 _SENTENCE = re.compile(r"(?<=[.!?])\s+|\n\s*\n|\n(?=[^\n]*[|\t])")
 _MONTHS = {
@@ -148,6 +151,13 @@ def _covers_period(period: str, sentence: str) -> bool:
     )
 
 
+def _document_refs(text: str) -> set[tuple[str, str]]:
+    return {
+        ("publication" if label.startswith("pub") else label, number)
+        for label, number in _DOCUMENT_REF.findall(text.casefold())
+    }
+
+
 def supporting_passages(
     question: str, claim: str, passages: Sequence[str]
 ) -> list[int]:
@@ -165,7 +175,10 @@ def supporting_passages(
         for left, right in pairwise(words)
         if left not in _STOP and right not in _STOP
     }
-    facts = _quantities(claim)
+    # A document number can appear in a heading apart from the answer.
+    # Match it as an identifier, never as a measure or monetary amount.
+    references = _document_refs(claim)
+    facts = _quantities(_DOCUMENT_REF.sub(" ", claim))
     requested_periods = {
         (value, unit)
         for value, unit in facts & _quantities(question)
@@ -190,7 +203,7 @@ def supporting_passages(
     for index, passage in enumerate(passages):
         local_facts: set[tuple[str, str]] = set()
         aligned_terms: set[str] = set()
-        for sentence in _SENTENCE.split(table_rows(passage)):
+        for sentence in _SENTENCE.split(_DOCUMENT_REF.sub(" ", table_rows(passage))):
             terms = _terms(sentence)
             overlap = terms & claim_terms
             if not overlap or not location_terms <= terms:
@@ -227,7 +240,11 @@ def supporting_passages(
         len(topic) >= 2 and not (focus | compounds) & topic_hits
     ):
         return []
+    if references and not references <= set().union(*map(_document_refs, passages)):
+        return []
     for index in sufficient:
+        if references and not references <= _document_refs(passages[index]):
+            continue
         if all(terms <= anchors[index] for terms in anchors.values()):
             return [index]
     return list(anchors) if len(anchors) == len(passages) else []
@@ -399,3 +416,26 @@ def explicit_table_value(question: str, claim: str, passage: str) -> str | None:
     ):
         return None
     return f"{header} — {label} | {value}"
+
+
+def unsupported_actor(question: str, claim: str, quotes: Sequence[str]) -> bool:
+    """Check a named actor and its requested activity together, not across unrelated duties."""
+    subject = re.match(
+        r"(?:only )?(?:the )?([\w'’-]+(?: [\w'’-]+){0,5}?) "
+        r"(?:must|should|may|can|will|would|handles?|receives?|checks?|approves?|is|are)\b",
+        claim.strip(),
+        re.I,
+    )
+    if not subject:
+        return False
+    actor = relevance_terms(subject[1])
+    requested = relevance_terms(question)
+    topic = requested - actor
+    if not topic or actor <= requested:
+        return False
+    return not any(
+        actor <= terms and len(terms & topic) >= min(2, len(topic))
+        for quote in quotes
+        for sentence in _SENTENCE.split(quote)
+        if (terms := relevance_terms(sentence))
+    )
