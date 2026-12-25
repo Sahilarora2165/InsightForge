@@ -1,230 +1,156 @@
-"""
-Semantic caching for RAG queries.
-
-Uses embedding similarity to find cached answers for similar questions,
-reducing LLM calls and improving response time.
-"""
+"""Opt-in, bounded exact answer cache; SQL remains the authorization authority."""
 
 import hashlib
+import hmac
 import json
-from datetime import datetime, timedelta
+from collections.abc import Sequence
+from typing import Any
 
-import numpy as np
-import redis
+from redis import Redis
+from redis.backoff import NoBackoff
+from redis.exceptions import RedisError
+from redis.retry import Retry
+from sqlalchemy import and_, select
+from sqlalchemy.orm import aliased
 
 from app.core.config import settings
+from app.core.database import db
+from app.models import Collection, CollectionMember, Document, User
+from app.services.permissions import collection_scope, document_scope
+
+# Bump when retrieval, grounding or response semantics change.
+CACHE_VERSION = "v1"
+PREFIX = f"insightforge:answer:{CACHE_VERSION}:"
 
 
-class SemanticCache:
+def _json(value: Any) -> bytes:
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"), default=str, allow_nan=False
+    ).encode()
+
+
+def _digest(value: bytes) -> str:
+    return hmac.new(settings.SECRET_KEY.encode(), value, hashlib.sha256).hexdigest()
+
+
+def scope_version(
+    user_id: str, collection_id: str | None, document_ids: Sequence[str]
+) -> str | None:
+    """Read committed authorization and document generations, never Redis state.
+
+    Include non-ready documents too so additions, failures and replacements
+    invalidate even an All Documents answer. Reject a changed request scope.
     """
-    Semantic cache for RAG query results.
-
-    Uses Redis for storage with embedding-based similarity search.
-    Falls back to exact hash matching if embeddings unavailable.
-    """
-
-    def __init__(
-        self,
-        redis_client: redis.Redis | None = None,
-        similarity_threshold: float = 0.92,
-        ttl_hours: int = 24,
-        max_cache_size: int = 10000
-    ):
-        self.redis = redis_client or redis.from_url(settings.REDIS_URL)
-        self.similarity_threshold = similarity_threshold
-        self.ttl = timedelta(hours=ttl_hours)
-        self.max_cache_size = max_cache_size
-        self.cache_prefix = "semantic_cache:"
-        self.embedding_prefix = "cache_embedding:"
-        self.index_key = "cache_index"
-
-    def _compute_hash(self, question: str) -> str:
-        """Compute hash of normalized question for exact matching."""
-        normalized = question.lower().strip()
-        return hashlib.sha256(normalized.encode()).hexdigest()[:16]
-
-    def _cosine_similarity(self, a: list[float], b: list[float]) -> float:
-        """Compute cosine similarity between two embeddings."""
-        a_arr = np.array(a)
-        b_arr = np.array(b)
-        return float(np.dot(a_arr, b_arr) / (np.linalg.norm(a_arr) * np.linalg.norm(b_arr)))
-
-    def get(
-        self,
-        question: str,
-        embedding: list[float] | None = None
-    ) -> dict | None:
-        """
-        Retrieve cached answer for a question.
-
-        Args:
-            question: The question to look up
-            embedding: Optional embedding of the question for semantic matching
-
-        Returns:
-            Cached result dict with 'answer' and 'sources' if found, None otherwise
-        """
-        # Try exact hash match first (fast path)
-        question_hash = self._compute_hash(question)
-        exact_key = f"{self.cache_prefix}{question_hash}"
-
-        cached = self.redis.get(exact_key)
-        if cached:
-            result = json.loads(cached)
-            result["cache_hit"] = "exact"
-            return result
-
-        # Try semantic similarity if embedding provided
-        if embedding:
-            return self._semantic_lookup(embedding)
-
+    user: Any = db.session.execute(
+        select(User.role, User.is_active).where(User.id == user_id)
+    ).one_or_none()
+    if user is None or not user.is_active:
         return None
-
-    def _semantic_lookup(self, query_embedding: list[float]) -> dict | None:
-        """Find semantically similar cached question."""
-        # Get all cached embeddings
-        index_data = self.redis.hgetall(self.index_key)
-        if not index_data:
-            return None
-
-        best_match = None
-        best_similarity = 0.0
-
-        for cache_key, embedding_json in index_data.items():
-            try:
-                stored_embedding = json.loads(embedding_json)
-                similarity = self._cosine_similarity(query_embedding, stored_embedding)
-
-                if similarity > best_similarity and similarity >= self.similarity_threshold:
-                    best_similarity = similarity
-                    best_match = cache_key.decode() if isinstance(cache_key, bytes) else cache_key
-            except (json.JSONDecodeError, ValueError):
-                continue
-
-        if best_match:
-            cached = self.redis.get(best_match)
-            if cached:
-                result = json.loads(cached)
-                result["cache_hit"] = "semantic"
-                result["similarity"] = best_similarity
-                return result
-
+    member = aliased(CollectionMember)
+    collections: Any = (
+        select(
+            Collection.id,
+            Collection.updated_at,
+            Collection.is_default,
+            member.id,
+            member.role,
+        )
+        .outerjoin(
+            member,
+            and_(
+                member.collection_id == Collection.id,
+                member.user_id == user_id,
+            ),
+        )
+        .where(collection_scope(user_id))
+        .order_by(Collection.id, member.id)
+    )
+    documents: Any = (
+        select(
+            Document.id,
+            Document.collection_id,
+            Document.index_version,
+            Document.status,
+            Document.updated_at,
+            Document.checksum,
+            Document.index_attempt,
+            Document.processed_at,
+        )
+        .where(document_scope(user_id))
+        .order_by(Document.id)
+    )
+    if collection_id is not None:
+        collections = collections.where(Collection.id == collection_id)
+        documents = documents.where(Document.collection_id == collection_id)
+    collection_rows = [tuple(row) for row in db.session.execute(collections)]
+    if collection_id is not None and not collection_rows:
         return None
+    document_rows = [tuple(row) for row in db.session.execute(documents)]
+    if {row[0] for row in document_rows} != set(document_ids):
+        return None
+    return _digest(_json([tuple(user), collection_rows, document_rows]))
 
-    def set(
-        self,
-        question: str,
-        answer: str,
-        sources: list[dict],
-        embedding: list[float] | None = None,
-        metadata: dict | None = None
-    ) -> None:
-        """
-        Cache a question-answer pair.
 
-        Args:
-            question: The question
-            answer: The generated answer
-            sources: List of source documents/chunks
-            embedding: Optional question embedding for semantic matching
-            metadata: Optional additional metadata
-        """
-        question_hash = self._compute_hash(question)
-        cache_key = f"{self.cache_prefix}{question_hash}"
+class AnswerCache:
+    """Store signed JSON, not Python objects. Transport errors are cache misses."""
 
-        cache_data = {
-            "question": question,
-            "answer": answer,
-            "sources": sources,
-            "cached_at": datetime.utcnow().isoformat(),
-            "metadata": metadata or {}
-        }
-
-        # Store the cache entry
-        self.redis.setex(
-            cache_key,
-            self.ttl,
-            json.dumps(cache_data)
+    def __init__(self) -> None:
+        self.redis = Redis.from_url(
+            settings.REDIS_URL,
+            socket_connect_timeout=0.2,
+            socket_timeout=0.2,
+            retry=Retry(NoBackoff(), 0),
         )
 
-        # Store embedding for semantic matching
-        if embedding:
-            self.redis.hset(
-                self.index_key,
-                cache_key,
-                json.dumps(embedding)
+    @staticmethod
+    def key(
+        user_id: str,
+        collection_id: str | None,
+        version: str,
+        question: str,
+        recipe: dict[str, Any],
+    ) -> str:
+        # The database identity avoids collisions across deployments sharing Redis.
+        return PREFIX + _digest(
+            _json(
+                [
+                    settings.DATABASE_URL,
+                    user_id,
+                    collection_id,
+                    version,
+                    question,
+                    recipe,
+                ]
             )
+        )
 
-        # Prune if needed
-        self._prune_if_needed()
+    def get(self, key: str) -> dict[str, Any] | None:
+        try:
+            raw = self.redis.getrange(key, 0, settings.ANSWER_CACHE_MAX_BYTES)
+            if (
+                not isinstance(raw, bytes)
+                or not raw
+                or len(raw) > settings.ANSWER_CACHE_MAX_BYTES
+            ):
+                return None
+            signature, payload = raw.split(b".", 1)
+            if not hmac.compare_digest(
+                signature, _digest(key.encode() + payload).encode()
+            ):
+                return None
+            result = json.loads(payload)
+            return result if isinstance(result, dict) else None
+        except (RedisError, ValueError, TypeError, UnicodeError):
+            return None
 
-    def _prune_if_needed(self) -> None:
-        """Remove old entries if cache exceeds max size."""
-        cache_size = self.redis.hlen(self.index_key)
-        if cache_size > self.max_cache_size:
-            # Remove oldest 10% of entries
-            to_remove = int(cache_size * 0.1)
-            keys = list(self.redis.hkeys(self.index_key))[:to_remove]
+    def put(self, key: str, value: dict[str, Any]) -> None:
+        try:
+            payload = _json(value)
+            raw = _digest(key.encode() + payload).encode() + b"." + payload
+            if len(raw) <= settings.ANSWER_CACHE_MAX_BYTES:
+                self.redis.set(key, raw, ex=settings.ANSWER_CACHE_TTL_SECONDS)
+        except (RedisError, ValueError, TypeError, UnicodeError):
+            pass
 
-            if keys:
-                pipe = self.redis.pipeline()
-                for key in keys:
-                    pipe.delete(key)
-                    pipe.hdel(self.index_key, key)
-                pipe.execute()
-
-    def invalidate(self, question: str) -> bool:
-        """
-        Invalidate a cached entry.
-
-        Args:
-            question: The question to invalidate
-
-        Returns:
-            True if entry was found and removed
-        """
-        question_hash = self._compute_hash(question)
-        cache_key = f"{self.cache_prefix}{question_hash}"
-
-        deleted = self.redis.delete(cache_key)
-        self.redis.hdel(self.index_key, cache_key)
-
-        return deleted > 0
-
-    def invalidate_all(self) -> int:
-        """
-        Clear all cached entries.
-
-        Returns:
-            Number of entries removed
-        """
-        # Get all cache keys
-        keys = list(self.redis.scan_iter(f"{self.cache_prefix}*"))
-
-        if keys:
-            count = self.redis.delete(*keys)
-            self.redis.delete(self.index_key)
-            return count
-
-        return 0
-
-    def get_stats(self) -> dict:
-        """Get cache statistics."""
-        return {
-            "total_entries": self.redis.hlen(self.index_key),
-            "similarity_threshold": self.similarity_threshold,
-            "ttl_hours": self.ttl.total_seconds() / 3600,
-            "max_size": self.max_cache_size
-        }
-
-
-# Singleton instance
-_cache_instance: SemanticCache | None = None
-
-
-def get_semantic_cache() -> SemanticCache:
-    """Get or create semantic cache singleton."""
-    global _cache_instance
-    if _cache_instance is None:
-        _cache_instance = SemanticCache()
-    return _cache_instance
+    def close(self) -> None:
+        self.redis.close()
