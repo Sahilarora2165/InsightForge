@@ -1143,7 +1143,7 @@ class RAGService:
                         },
                     },
                     timeout=120,
-                    **({"stream": True} if streaming else {}),
+                    stream=streaming,
                 )
                 if streaming:
                     with closing(response):
