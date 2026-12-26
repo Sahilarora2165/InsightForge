@@ -223,10 +223,7 @@ def test_ask_returns_two_exact_passages_and_omits_unused_source(
 def test_model_refusal_has_no_citations(
     client: FlaskClient, auth_headers: dict[str, str], ollama_generate: Mock
 ) -> None:
-    ollama_generate.return_value.json.side_effect = [
-        generated(),
-        {"response": '{"choices":[0]}'},
-    ]
+    ollama_generate.return_value.json.return_value = generated()
     response = client.post(
         "/api/ask", headers=auth_headers, json={"question": QUESTION}
     )
@@ -234,8 +231,7 @@ def test_model_refusal_has_no_citations(
     assert response.json["answer"] == rag.MODEL_REFUSAL
     assert response.json["citations"] == []
     assert response.json["qa_id"] is None
-    assert ollama_generate.call_count == 2
-    assert ollama_generate.call_args.kwargs["json"]["system"] == rag.EXTRACT
+    ollama_generate.assert_called_once()
 
 
 def test_ask_adds_markers_from_verified_structured_citations(
@@ -380,9 +376,9 @@ def test_refusal_and_model_error_parity(
         )
         assert regular.json["answer"] == message
         assert regular.json["citations"] == []
-        assert len(chunks) == 1
-        assert chunks[0]["answer"] == message
-        assert chunks[0]["citations"] == [] and chunks[0]["qa_id"] is None
+        assert chunks[:-1] == [{"stage": "searching"}]
+        assert chunks[-1]["answer"] == message
+        assert chunks[-1]["citations"] == [] and chunks[-1]["qa_id"] is None
         ollama_generate.assert_not_called()
 
 

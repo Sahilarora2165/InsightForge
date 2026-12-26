@@ -83,3 +83,9 @@ temp/
 /FEATURES_AND_METRICS.md
 /evals/
 /taj mahal.pdf
+
+# Private PDF evaluation inputs and local outputs
+/eval/v2/corpus/*.pdf
+/eval/v2/*.jsonl
+/eval/v2/*.tsv
+/eval/v2/*.local.md

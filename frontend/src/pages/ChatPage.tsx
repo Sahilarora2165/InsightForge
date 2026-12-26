@@ -20,7 +20,7 @@ export default function ChatPage() {
   const userId = useAuthStore(state => state.user?.id)
   const [question, setQuestion] = useState('')
   const [completed, setCompleted] = useState<ChatMessage | null>(null)
-  const [pending, setPending] = useState<{ question: string; draft: string } | null>(null)
+  const [pending, setPending] = useState<{ question: string; progress: string } | null>(null)
   const [failedRequest, setFailedRequest] = useState<AskRequest | null>(null)
   const activeAsk = useRef<AbortController | null>(null)
   const [citationSelection, setCitationSelection] = useState<{ messageId: string; index: number } | null>(null)
@@ -101,20 +101,18 @@ export default function ChatPage() {
     if (activeAsk.current) return
     const controller = new AbortController()
     activeAsk.current = controller
-    setPending({ question: request.question, draft: '' })
+    setPending({ question: request.question, progress: 'Waiting for response' })
     setFailedRequest(null)
     setCompleted(null)
     const isCurrent = () => activeAsk.current === controller && !controller.signal.aborted
       && useAuthStore.getState().user?.id === userId
     try {
-      const response = await askApi.stream(request, controller.signal, chunk => {
+      const response = await askApi.stream(request, controller.signal, progress => {
         if (isCurrent()) {
-          setPending(current => current && {
-            ...current, draft: current.draft ? `${current.draft} ${chunk}` : chunk,
-          })
+          setPending(current => current && { ...current, progress })
         }
       }, () => {
-        if (isCurrent()) setPending({ question: request.question, draft: '' })
+        if (isCurrent()) setPending({ question: request.question, progress: 'Waiting for response' })
       })
       if (!isCurrent()) return
       useUIStore.setState({
@@ -158,7 +156,7 @@ export default function ChatPage() {
   const messages: ChatMessage[] = [...(activeHistory || [])]
   if (completed && !messages.some(message => message.id === completed.id)) messages.push(completed)
   if (pending) messages.push({
-    id: 'pending', question: pending.question, answer: pending.draft,
+    id: 'pending', question: pending.question, answer: '',
     citations: [], feedback: null, created_at: '', isLoading: true,
   })
 
@@ -393,10 +391,7 @@ export default function ChatPage() {
                     {message.isLoading ? (
                       <div className="flex items-center gap-2" style={{ color: '#555' }}>
                         <Loader2 size={13} className="animate-spin" />
-                        <div>
-                          <span className="text-xs">{message.answer ? 'Draft' : 'Searching...'}</span>
-                          {message.answer && <p className="whitespace-pre-wrap">{message.answer}</p>}
-                        </div>
+                        <span role="status" className="text-xs">{pending?.progress}</span>
                       </div>
                     ) : (
                       <>
