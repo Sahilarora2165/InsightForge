@@ -10,14 +10,16 @@ python3 -m venv .venv
 python -m pip install -r backend/requirements.txt pytest==9.2.0 pytest-cov==7.1.0 ruff==0.17.8 mypy==2.5.0
 cd backend
 python -m pytest -q tests/test_ask.py
+# Set REDIS_URL to a disposable test service before the full suite.
 python -m pytest -q --cov=app --cov-report=term
-ruff check tests
+ruff check .
 ruff format --check tests
+mypy app --ignore-missing-imports
 ```
 
 The first run needs network access if the `cl100k_base` tokenizer data is absent from the tiktoken cache. Tests use a per-test in-memory SQLite database and temporary directories. The JSON ask tests run the Flask route, RAG pipeline and history persistence with deterministic search, reranking and Ollama fixtures. They assert HTTP 200 with citations and HTTP 500 on a generation service failure in separate tests. The failure must leave no history row. Redis, Chroma and Ollama services are unnecessary for these tests.
 
-For the full 242-test backend suite, set `REDIS_URL` to a disposable Redis instance before running pytest. CI also checks the shared backend and worker image and the Compose demo. The workflow treats mypy findings as non-blocking.
+For the full backend suite, set `REDIS_URL` to a disposable Redis instance before running pytest. CI also checks the shared backend and worker image and the Compose demo. The workflow treats mypy findings as non-blocking. The release check reproduced 63 existing errors across nine files with the local environment.
 
 ## Frontend
 
@@ -130,22 +132,21 @@ Run the refusal and route tests from `backend/` with `python -m pytest -q tests/
 
 ## Verifiable citations
 
-Both ask routes verify the generated source markers and verbatim quotes against the same authorized indexed passages. Ollama receives a JSON schema for the answer and its citations. An invalid response gets one retry, then an abstention if the references still fail validation. The SSE endpoint labels provisional text as draft and sends citations only in its validated final event. [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs)
+Both ask routes check structured claims against request-scoped evidence IDs. The server derives verbatim quotes from indexed passages and checks numeric grounding. Incomplete generation can trigger one retry. Invalid references cause abstention. [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs)
 
 New citations include the answer-local `source_id`, indexed `chunk_id`, full `passage`, and matching `quote`. Chat opens the indexed passage and highlights the quote beside the stored page or paragraph label. The index stores one location per chunk, which can span several paragraphs or pages. Older history can still open its stored excerpt. Exact matching verifies quote provenance. Assess whether each quote supports its claim by reading the evidence.
 
 ## Streaming ask
 
 Chat sends an authenticated `POST /api/ask/stream` with a UUID `request_id`.
-The stream sends named `draft`, `final` and `error` events with JSON payloads.
-Draft text is provisional. `final` contains the same answer and citations as
+A `progress` event carries only a fixed stage code (`searching`, `generating` or `verifying`). Cache hits and replays can skip every stage. The UI ignores unknown codes and legacy drafts. A terminal `error` carries no generated answer. `final` contains the same answer and citations as
 `POST /api/ask`, or a refusal with no citations and a null `qa_id`.
-Stop discards the draft and closes the stream. Retry and the JSON fallback reuse
+Stop clears progress and closes the stream. A proxy may delay disconnect propagation, so a committed answer can still appear in history. Retry and the JSON fallback reuse
 the original request ID. The database allows only one saved answer for that ID
 and user. Replay rechecks the saved evidence against the current scope.
 
 From `backend/`, run `python -m pytest -q tests/test_streaming.py
 tests/test_ask.py tests/test_authorized_retrieval.py`. From `frontend/`, run
 `npm test -- --run src/api/askStream.test.ts`. With the frontend routed through
-its API proxy and an indexed synthetic document, verify that a draft appears
+its API proxy and an indexed synthetic document, verify that only progress appears
 before the final answer and sources, then send another question and press Stop.

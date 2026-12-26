@@ -5,7 +5,7 @@ export class AskStreamError extends Error {}
 export async function readAskStream(
   body: ReadableStream<Uint8Array>,
   signal: AbortSignal,
-  onDraft: (chunk: string) => void,
+  onProgress: (label: string) => void,
 ): Promise<AskResponse> {
   const reader = body.getReader()
   const decoder = new TextDecoder('utf-8', { fatal: true })
@@ -27,7 +27,14 @@ export async function readAskStream(
         const data = lines.filter(line => line.startsWith('data:')).map(line => line.slice(5).trimStart()).join('\n')
         if (!data) continue
         const event = JSON.parse(data)
-        if (kind === 'draft' && typeof event.chunk === 'string') onDraft(event.chunk)
+        if (kind === 'progress') {
+          // Only local labels may appear before final, including during rolling upgrades.
+          switch (event.stage) {
+            case 'searching': onProgress('Searching authorized documents'); break
+            case 'generating': onProgress('Generating answer'); break
+            case 'verifying': onProgress('Verifying citations'); break
+          }
+        }
         if (kind === 'error') throw new AskStreamError('Could not answer the question')
         if (kind === 'final') {
           if (typeof event.answer !== 'string' || !Array.isArray(event.citations)

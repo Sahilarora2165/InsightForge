@@ -9,32 +9,34 @@ const event = (name: string, data: object) =>
   `event: ${name}\r\ndata: ${JSON.stringify(data)}\r\n\r\n`
 
 it('decodes split UTF-8, quoted text and split frame boundaries', async () => {
-  const wire = encoder.encode(event('draft', { chunk: 'Café: "draft"' }) + event('final', final))
+  const wire = encoder.encode(event('draft', { chunk: 'Café: "draft"' })
+    + event('progress', { stage: 'invented answer' })
+    + event('progress', { stage: 'generating', chunk: 'private' }) + event('final', final))
   const body = new ReadableStream({
     start(controller) {
       for (const byte of wire) controller.enqueue(Uint8Array.of(byte))
       controller.close()
     },
   })
-  const draft = vi.fn()
-  await expect(readAskStream(body, new AbortController().signal, draft)).resolves.toEqual(final)
-  expect(draft.mock.calls).toEqual([['Café: "draft"']])
+  const progress = vi.fn()
+  await expect(readAskStream(body, new AbortController().signal, progress)).resolves.toEqual(final)
+  expect(progress.mock.calls).toEqual([['Generating answer']])
 })
 
 it('cancels a pending read and ignores frames after abort', async () => {
   const cancel = vi.fn()
   const abort = new AbortController()
-  const draft = vi.fn(() => abort.abort())
+  const progress = vi.fn(() => abort.abort())
   const body = new ReadableStream({
     start(controller) {
       controller.enqueue(encoder.encode(
-        event('draft', { chunk: 'first' }) + event('draft', { chunk: 'stale' }) + event('final', final),
+        event('progress', { stage: 'searching' }) + event('progress', { stage: 'verifying' }) + event('final', final),
       ))
     },
     cancel,
   })
-  await expect(readAskStream(body, abort.signal, draft)).rejects.toMatchObject({ name: 'AbortError' })
-  expect(draft.mock.calls).toEqual([['first']])
+  await expect(readAskStream(body, abort.signal, progress)).rejects.toMatchObject({ name: 'AbortError' })
+  expect(progress.mock.calls).toEqual([['Searching authorized documents']])
   expect(cancel).toHaveBeenCalledTimes(1)
 })
 

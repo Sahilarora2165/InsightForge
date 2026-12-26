@@ -188,7 +188,7 @@ export const askApi = {
   },
 
   stream: async (
-    request: AskRequest, signal: AbortSignal, onDraft: (chunk: string) => void,
+    request: AskRequest, signal: AbortSignal, onProgress: (label: string) => void,
     onFallback: () => void,
   ): Promise<AskResponse> => {
     try {
@@ -205,7 +205,7 @@ export const askApi = {
       })
       if (response.ok && response.body
         && response.headers.get('Content-Type')?.split(';')[0] === 'text/event-stream') {
-        return await readAskStream(response.body, signal, onDraft)
+        return await readAskStream(response.body, signal, onProgress)
       }
       void response.body?.cancel().catch(() => undefined)
       // The JSON client can refresh credentials and handle routes without SSE support.

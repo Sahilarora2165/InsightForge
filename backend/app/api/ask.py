@@ -27,7 +27,7 @@ from app.services.permissions import (
     require_collection,
     require_document_user,
 )
-from app.services.rag import RAGService
+from app.services.rag import AnswerStage, RAGService
 
 ask_bp = Blueprint("ask", __name__)
 logger = logging.getLogger(__name__)
@@ -144,8 +144,8 @@ def _stream_answer(
             for event in events:
                 if event is None:
                     yield ": keepalive\n\n"
-                elif isinstance(event, str):
-                    yield _stream_event("draft", {"chunk": event})
+                elif isinstance(event, AnswerStage):
+                    yield _stream_event("progress", {"stage": event.value})
                 else:
                     timing.outcome = "ok" if event["citations"] else "refused"
                     yield _stream_event("final", event)
@@ -166,7 +166,7 @@ def _stream_answer(
 @ask_bp.route("/ask/stream", methods=["POST"])
 @require_document_user
 def ask_question_stream(actor: User) -> Response:
-    """Stream a provisional draft followed by the persisted, validated response."""
+    """Stream progress and publish answer content only in the validated final event."""
     data = AskRequest.model_validate(request.get_json(silent=True))
     session = _resolve_session(actor.id, data)
     document_ids = _authorized_documents(actor.id, session.collection_id)

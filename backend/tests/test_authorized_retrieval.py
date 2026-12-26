@@ -384,7 +384,8 @@ def test_evidence_is_rechecked_before_delivery(
     )
     if path.endswith("stream"):
         frames = events(result)
-        assert len(frames) == 1 and frames[0]["error"] and "event: error" in result.get_data(as_text=True)
+        assert frames[:-1] == [{"stage": "searching"}, {"stage": "generating"}]
+        assert frames[-1]["error"] and "event: error" in result.get_data(as_text=True)
     else:
         assert result.status_code == 500 and result.json["request_id"]
     assert "Shared fixture answer" not in result.get_data(as_text=True)
